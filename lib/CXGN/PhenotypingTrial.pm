@@ -246,6 +246,44 @@ sub get_stock_entry_summary {
     return \@stock_entry_summary;
 }
 
+=head2 get_trial_family_count
+
+ Usage:        my $family_count = $trial->get_trial_family_count();
+ Desc:         count the unique families of the stocks planted in this trial. Families are
+               stored as a `family` stock_property on the accession.
+ Ret:          integer
+ Args:
+ Side Effects:
+ Example:
+
+=cut
+
+sub get_trial_family_count {
+    my $self = shift;
+    my $schema = $self->bcs_schema;
+    my $trial_id = $self->get_trial_id();
+
+    my $plot_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot', 'stock_type')->cvterm_id();
+    my $plot_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot_of', 'stock_relationship')->cvterm_id();
+    my $family_property_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'family', 'stock_property')->cvterm_id();
+
+    # A family is an accession property, so follow each planted plot to its
+    # accession parent and count the unique family values found there.
+    my $q = "SELECT count(DISTINCT accession_family.value)
+        FROM nd_experiment_project
+        JOIN nd_experiment_stock ON (nd_experiment_stock.nd_experiment_id = nd_experiment_project.nd_experiment_id)
+        JOIN stock AS plot ON (plot.stock_id = nd_experiment_stock.stock_id) AND plot.type_id = ?
+        JOIN stock_relationship AS plot_of ON (plot_of.subject_id = plot.stock_id) AND plot_of.type_id = ?
+        JOIN stockprop AS accession_family ON (accession_family.stock_id = plot_of.object_id) AND accession_family.type_id = ?
+        WHERE nd_experiment_project.project_id = ?;";
+
+    my $h = $schema->storage->dbh()->prepare($q);
+    $h->execute($plot_type_id, $plot_of_type_id, $family_property_id, $trial_id);
+    my ($family_count) = $h->fetchrow_array();
+
+    return $family_count || 0;
+}
+
 =head2 remove_treatment
 
  Usage:        my $trial_object->remove_treatment($treatment_id);

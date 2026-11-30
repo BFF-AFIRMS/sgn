@@ -25,6 +25,7 @@ $field_trial_is_planned_to_be_genotyped
 $field_trial_is_planned_to_cross
 $trial_stock_type
 $trial_stock_count
+$trial_family_count => undef;
 $trial_owner
 $latest_trial_activity => undef
 
@@ -137,6 +138,19 @@ my $map_props_attr = encode_entities($map_props_json, q{<>&"'});
 %     print "$trial_stock_count";
 % } else {
 % print "<span class='text-danger'>[No Stocks in Trial]</span>";
+% }
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <td><b>Number of Families</b></td>
+                <td>
+                    <div id="family_number_in_trial">
+% if ($trial_family_count) {
+%     print "$trial_family_count";
+% } else {
+%     print "0";
 % }
                     </div>
                 </td>
