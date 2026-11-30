@@ -92,7 +92,6 @@ export const DesignDetailsStep: React.FC<DesignDetailsStepProps> = ({ onOpenPrep
     return (
         <div
             className="tw:flex tw:flex-col tw:gap-4"
-            onInput={onLockForward}
             onChange={onLockForward}
         >
             <div id="pagetitle">
