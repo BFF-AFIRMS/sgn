@@ -42,16 +42,20 @@ sub transform {
     my @missing_order = @{$trait_ids_2_order ->{'missing'}};
     @trait_ids = @{$trait_ids_2_order->{'transform'}};
 
-    # Transform ordered trait ids back to names
-    my $trait_ids_2_name = $t->transform($schema, 'trait_ids_2_trait_names', \@trait_ids, $params);
-    my @missing_name = @{$trait_ids_2_name ->{'missing'}};
-    my %mapping = map {
-        my $display_name = $trait_ids_2_order->{'mapping'}->{$_}->{display_name};
-        $display_name => $trait_ids_2_order->{'mapping'}->{$_}
-    } @trait_ids;
-    $trait_ids_2_name->{mapping} = \%mapping;
+    # Transform ordered trait ids back to names, change 'transform' array and keys in 'mapping' hash
+    my @ordered_trait_ids = @{$trait_ids_2_order->{'transform'}};
+    my @ordered_trait_names = ();
+    foreach my $trait_id (@ordered_trait_ids) {
+        my $trait_mapping = $trait_ids_2_order->{mapping}->{$trait_id};
+        my $trait_name = $trait_mapping->{display_name};
+        $trait_ids_2_order->{mapping}->{$trait_name} = $trait_mapping;
+        delete $trait_ids_2_order->{mapping}->{$trait_id};
+        push(@ordered_trait_names, $trait_name);
+    }
+    $trait_ids_2_order->{transform} = \@ordered_trait_names;
 
     # Summarize missing
+    # TBD: Mix of IDs and names
     my @missing = (@missing_traits, @missing_order, @missing_name);
     $trait_ids_2_name->{missing} = \@missing;
 
