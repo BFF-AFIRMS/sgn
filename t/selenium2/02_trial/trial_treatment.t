@@ -6,7 +6,6 @@ use SGN::Test::Fixture;
 use SGN::Test::WWW::WebDriver;
 use Selenium::Waiter;
 use Selenium::Firefox::Profile;
-use File::Compare;
 
 # Create firefox profile for download options
 my $profile = Selenium::Firefox::Profile->new;
@@ -91,8 +90,11 @@ $w->while_logged_in_as("curator", sub {
     sleep(2);
     # Compare observed download to expected output.
     # Reminder: the path /downloads on the selenium host is mapped to /selenium/downloads on the breedbase host
-    my $result = compare("/home/production/cxgn/sgn/t/data/trial/download_layout_expected.csv", "/selenium/downloads/test_trial_layout.csv");
-    ok($result == 0, "observed trial layout matches expected");
+    $w->compare_files_ok(
+        "/home/production/cxgn/sgn/t/data/trial/download_layout_expected.csv",
+        "/selenium/downloads/test_trial_layout.csv",
+        "observed trial layout matches expected"
+    );
 
 });
 
