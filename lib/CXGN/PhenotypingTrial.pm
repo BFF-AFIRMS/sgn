@@ -265,7 +265,15 @@ sub get_trial_family_count {
 
     my $plot_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot', 'stock_type')->cvterm_id();
     my $plot_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot_of', 'stock_relationship')->cvterm_id();
-    my $family_property_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'family', 'stock_property')->cvterm_id();
+
+    # `family` is not part of the chado schema: it is a stock_property that is
+    # autocreated (db "null", accession "autocreated:family") when breeding data
+    # containing a family column is uploaded. A database that has never
+    # received such a file has no cvterm, in which case no accession can have a
+    # family and the count is legitimately zero.
+    my $family_property = SGN::Model::Cvterm->get_cvterm_row($schema, 'family', 'stock_property');
+    return 0 if !$family_property;
+    my $family_property_id = $family_property->cvterm_id();
 
     # A family is an accession property, so follow each planted plot to its
     # accession parent and count the unique family values found there.

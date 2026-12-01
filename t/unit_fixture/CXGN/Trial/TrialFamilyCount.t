@@ -14,10 +14,14 @@ my $f = SGN::Test::Fixture->new();
 my $schema = $f->bcs_schema;
 
 my $accession_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'accession', 'stock_type')->cvterm_id();
-my $family_cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, 'family', 'stock_property');
-ok($family_cvterm, 'family stock_property cvterm exists in the fixture database')
-    or BAIL_OUT('fixture database is missing the family stock_property cvterm; rebuild it from the current schema');
-my $family_type_id = $family_cvterm->cvterm_id();
+
+# `family` is deliberately NOT looked up here. It is not created by any db
+# patch: it is a stock_property that is autocreated when breeding data with a
+# family column is uploaded, so a freshly rebuilt fixture does not have it.
+# The test below therefore exercises the method with the cvterm absent, and
+# creates it afterwards (the same way a real upload does) so that the
+# remaining tests can store family values on accessions.
+my $family_type_id; # assigned further down, once the cvterm exists
 
 # Reuse an existing organism so that no row is created in a table that
 # clean_up_db does not know how to remove.
@@ -88,11 +92,37 @@ my $add_trial = sub {
 };
 
 # -----------------------------------------------------------------------------
+# Family cvterm absent: the method must return 0, not die
+# -----------------------------------------------------------------------------
+my @none_names = map { $add_accession->("famcount_none_$_", undef) } (1 .. 3);
+my $trial_id = $add_trial->('famcount_none_trial', \@none_names);
+my $trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
+
+# Guard against an empty pass: this trial has a real field layout, so a
+# failure here cannot be explained away by the project having no plots.
+my $none_plots = $trial->get_plots();
+is(scalar(@$none_plots), 3, 'trial created while family cvterm was absent has three plots');
+
+my $no_cvterm_count = eval { $trial->get_trial_family_count() };
+ok(!$@, 'get_trial_family_count does not die when the family cvterm is absent')
+    or diag("died with: $@");
+is($no_cvterm_count, 0, 'returns 0 when the family cvterm is absent');
+
+# Now create the cvterm, mirroring what a data upload does on a real database.
+my $family_cvterm = $schema->resultset('Cv::Cvterm')->create_with({
+    name => 'family',
+    cv   => 'stock_property',
+});
+ok($family_cvterm, 'created family stock_property cvterm for the remaining tests');
+$family_type_id = $family_cvterm->cvterm_id();
+is($trial->get_trial_family_count(), 0, 'still counts 0 once the cvterm exists but no accession has a family');
+
+# -----------------------------------------------------------------------------
 # One accession per family: each distinct family is counted once
 # -----------------------------------------------------------------------------
 my @uniq_names = map { $add_accession->("famcount_uniq_$_", "famcount_fam_$_") } (1 .. 3);
-my $trial_id = $add_trial->('famcount_uniq_trial', \@uniq_names);
-my $trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
+$trial_id = $add_trial->('famcount_uniq_trial', \@uniq_names);
+$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
 is($trial->get_trial_family_count(), 3, 'three accessions in three families counts 3');
 
 # -----------------------------------------------------------------------------
@@ -108,13 +138,10 @@ $trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
 is($trial->get_trial_family_count(), 2, 'two accessions sharing a family collapse to a single count');
 
 # -----------------------------------------------------------------------------
-# No family properties at all
+# Accessions with no family property, on a database that HAS the cvterm
 # -----------------------------------------------------------------------------
-my @none_names = map { $add_accession->("famcount_none_$_", undef) } (1 .. 3);
-$trial_id = $add_trial->('famcount_none_trial', \@none_names);
-$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
-my $no_family_count = $trial->get_trial_family_count();
-is($no_family_count, 0, 'trial whose accessions have no family property counts 0');
+my $no_family_count = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id })
+    ->get_trial_family_count();
 ok(defined $no_family_count, 'count is a defined value rather than undef');
 
 # -----------------------------------------------------------------------------
