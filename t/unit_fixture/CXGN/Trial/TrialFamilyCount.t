@@ -6,55 +6,132 @@ use lib 't/lib';
 use Test::More;
 use SGN::Test::Fixture;
 use SGN::Model::Cvterm;
+
+use Bio::GeneticRelationships::Individual;
+use Bio::GeneticRelationships::Pedigree;
+use CXGN::Pedigree::AddCrossingtrial;
+use CXGN::Pedigree::AddCrosses;
+use CXGN::Pedigree::AddFamilyNames;
+use CXGN::Pedigree::AddProgeny;
 use CXGN::Trial;
 use CXGN::Trial::TrialDesign;
 use CXGN::Trial::TrialCreate;
+use CXGN::Trial::TrialLayoutSearch;
 
 my $f = SGN::Test::Fixture->new();
 my $schema = $f->bcs_schema;
+my $dbh = $f->dbh;
+my $phenome_schema = $f->phenome_schema();
 
-my $accession_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'accession', 'stock_type')->cvterm_id();
+my $breeding_program_name = 'test';
+my $breeding_program_id = $schema->resultset('Project::Project')->find({ name => $breeding_program_name })->project_id();
+my $location_name = 'test_location';
+my $location_id = $schema->resultset('NaturalDiversity::NdGeolocation')->find({ description => $location_name })->nd_geolocation_id();
 
-# `family` is deliberately NOT looked up here. It is not created by any db
-# patch: it is a stock_property that is autocreated when breeding data with a
-# family column is uploaded, so a freshly rebuilt fixture does not have it.
-# The test below therefore exercises the method with the cvterm absent, and
-# creates it afterwards (the same way a real upload does) so that the
-# remaining tests can store family values on accessions.
-my $family_type_id; # assigned further down, once the cvterm exists
+my $family_name_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'family_name', 'stock_type')->cvterm_id();
+my $cross_member_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'cross_member_of', 'stock_relationship')->cvterm_id();
+ok($family_name_type_id, 'family_name stock type cvterm exists in the fixture database');
 
-# Reuse an existing organism so that no row is created in a table that
-# clean_up_db does not know how to remove.
-my $organism = $schema->resultset('Organism::Organism')->first();
-ok($organism, 'an organism exists in the fixture database')
-    or BAIL_OUT('fixture database contains no organisms');
+# -----------------------------------------------------------------------------
+# Build a real family lineage: crossing trial -> crosses -> family names ->
+# progeny. Same setup as t/unit_fixture/CXGN/Trial/TrialSeedlots.t, because
+# get_trial_family_count() counts the family_name stock the fieldmap reports,
+# not an accession level "family" stock property.
+# -----------------------------------------------------------------------------
 
-# Create a fresh accession, optionally tagged with a family property.
-# Returns the uniquename so it can be passed straight to a trial design.
-my $add_accession = sub {
-    my ($name, $family) = @_;
-    my $stock = $schema->resultset('Stock::Stock')->create({
-        organism_id => $organism->organism_id,
-        name        => $name,
-        uniquename  => $name,
-        type_id     => $accession_type_id,
+my $crossing_trial_name = 'famcount_crossing_trial';
+my $add_crossingtrial = CXGN::Pedigree::AddCrossingtrial->new({
+    chado_schema        => $schema,
+    dbh                 => $dbh,
+    breeding_program_id => $breeding_program_id,
+    year                => '2026',
+    crossingtrial_name  => $crossing_trial_name,
+    project_description => 'crossing trial for the get_trial_family_count test',
+    nd_geolocation_id   => $location_id,
+    owner_id            => 41,
+});
+ok($add_crossingtrial->save_crossingtrial(), 'create crossing trial');
+
+my $crossing_trial_id = $schema->resultset('Project::Project')->find({ name => $crossing_trial_name })->project_id();
+
+my $female_parent = Bio::GeneticRelationships::Individual->new(name => 'test_accession1');
+my $male_parent = Bio::GeneticRelationships::Individual->new(name => 'test_accession2');
+
+my @cross_names = ('famcount_cross_1', 'famcount_cross_2');
+my @crosses = map {
+    Bio::GeneticRelationships::Pedigree->new(
+        name          => $_,
+        cross_type    => 'biparental',
+        female_parent => $female_parent,
+        male_parent   => $male_parent,
+    )
+} @cross_names;
+
+my $add_cross = CXGN::Pedigree::AddCrosses->new({
+    chado_schema      => $schema,
+    phenome_schema    => $phenome_schema,
+    dbh               => $dbh,
+    crossing_trial_id => $crossing_trial_id,
+    crosses           => \@crosses,
+    user_id           => 41,
+});
+ok($add_cross->add_crosses(), 'add crosses to the crossing trial');
+
+# One family per cross, each created from its own cross with the same parents
+my @family_names = ('famcount_family_1', 'famcount_family_2');
+for my $i (0 .. $#family_names) {
+    my $family_name_add = CXGN::Pedigree::AddFamilyNames->new({
+        chado_schema   => $schema,
+        phenome_schema => $phenome_schema,
+        dbh            => $dbh,
+        cross_name     => $cross_names[$i],
+        family_name    => $family_names[$i],
+        owner_name     => 'janedoe',
+        family_type    => 'same_parents',
     });
-    if (defined $family) {
-        $schema->resultset('Stock::Stockprop')->create({
-            stock_id => $stock->stock_id,
-            type_id  => $family_type_id,
-            value    => $family,
-            rank     => 0,
-        });
-    }
-    return $stock->uniquename;
-};
+    my $family_result = $family_name_add->add_family_name();
+    ok(!$family_result->{error}, "create family name $family_names[$i]")
+        or diag('error: ' . $family_result->{error});
+}
 
-# Build and save a trial from the given accession names, returning the new id.
+for my $family_name (@family_names) {
+    my $family_stock = $schema->resultset('Stock::Stock')->find({
+        uniquename => $family_name,
+        type_id    => $family_name_type_id,
+    });
+    ok($family_stock, "family name $family_name was stored as a family_name stock");
+}
+
+# Two progeny from the first cross, one from the second, so the progeny trial
+# below covers three accessions spread over two families.
+my %progeny_by_cross = (
+    'famcount_cross_1' => [ 'famcount_progeny_1', 'famcount_progeny_2' ],
+    'famcount_cross_2' => [ 'famcount_progeny_3' ],
+);
+for my $cross_name (sort keys %progeny_by_cross) {
+    my $add_progeny = CXGN::Pedigree::AddProgeny->new({
+        chado_schema   => $schema,
+        phenome_schema => $phenome_schema,
+        owner_name     => 'janedoe',
+        dbh            => $dbh,
+        cross_name     => $cross_name,
+        progeny_names  => $progeny_by_cross{$cross_name},
+    });
+    ok($add_progeny->add_progeny(), "add progeny to $cross_name");
+}
+
+my @progeny_names = map { @{$progeny_by_cross{$_}} } sort keys %progeny_by_cross;
+
+# -----------------------------------------------------------------------------
+# Helpers: create a trial from a list of stock names
+# -----------------------------------------------------------------------------
+
 my $add_trial = sub {
-    my ($trial_name, $stock_names, %opts) = @_;
-    my $design_type = $opts{design_type} || 'CRD';
-    my $reps        = $opts{reps} || 1;
+    my ($trial_name, $stock_names, $trial_stock_type, $reps) = @_;
+    $trial_stock_type ||= 'accession';
+    $reps             ||= 1;
+
+    my $design_type = $reps > 1 ? 'RCBD' : 'CRD';
 
     my $td = CXGN::Trial::TrialDesign->new();
     $td->set_trial_name($trial_name);
@@ -71,18 +148,17 @@ my $add_trial = sub {
 
     my $trial_create = CXGN::Trial::TrialCreate->new({
         chado_schema      => $schema,
-        dbh               => $f->dbh,
+        dbh               => $dbh,
         owner_id          => 41,
+        operator          => 'janedoe',
         design            => $td->get_design(),
-        program           => 'test',
+        design_type       => $design_type,
+        program           => $breeding_program_name,
         trial_year        => '2026',
         trial_description => 'get_trial_family_count test trial',
-        trial_location    => 'test_location',
+        trial_location    => $location_name,
         trial_name        => $trial_name,
-        design_type       => $design_type,
-        operator          => 'janedoe',
-        trial_type        => '',
-        trial_stock_type  => 'accession',
+        trial_stock_type  => $trial_stock_type,
     });
     my $save = $trial_create->save_trial();
     ok($save->{trial_id}, "saved trial $trial_name")
@@ -91,90 +167,88 @@ my $add_trial = sub {
     return $save->{trial_id};
 };
 
+my $load_trial = sub {
+    return CXGN::Trial->new({ bcs_schema => $schema, trial_id => shift });
+};
+
+# The reported count must agree with the families the fieldmap exposes for the
+# same plots, since CXGN::Trial::TrialLayoutSearch is what feeds the fieldmap.
+my $is_consistent_with_fieldmap = sub {
+    my ($trial, $description) = @_;
+    my $layout_search = CXGN::Trial::TrialLayoutSearch->new({
+        bcs_schema => $schema,
+        data_level => 'plot',
+        trial_list => [ $trial->get_trial_id() ],
+    });
+    my ($plots) = $layout_search->search();
+    my %fieldmap_families = map { $_->{family_stock_id} => 1 } grep { $_->{family_stock_id} } @$plots;
+    is($trial->get_trial_family_count(), scalar(keys %fieldmap_families), $description);
+};
+
 # -----------------------------------------------------------------------------
-# Family cvterm absent: the method must return 0, not die
+# Trial planted with family names, replicated
 # -----------------------------------------------------------------------------
-my @none_names = map { $add_accession->("famcount_none_$_", undef) } (1 .. 3);
-my $trial_id = $add_trial->('famcount_none_trial', \@none_names);
-my $trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
+my $family_trial = $load_trial->($add_trial->('famcount_family_trial', \@family_names, 'family_name', 2));
+is(scalar(@{$family_trial->get_plots()}), 4, 'family trial has four plots (two families, two reps)');
+is($family_trial->get_trial_family_count(), 2, 'two replicated family names count 2');
+$is_consistent_with_fieldmap->($family_trial, 'family trial count matches the family ids the fieldmap reports');
 
-# Guard against an empty pass: this trial has a real field layout, so a
-# failure here cannot be explained away by the project having no plots.
-my $none_plots = $trial->get_plots();
-is(scalar(@$none_plots), 3, 'trial created while family cvterm was absent has three plots');
-
-my $no_cvterm_count = eval { $trial->get_trial_family_count() };
-ok(!$@, 'get_trial_family_count does not die when the family cvterm is absent')
-    or diag("died with: $@");
-is($no_cvterm_count, 0, 'returns 0 when the family cvterm is absent');
-
-# Now create the cvterm, mirroring what a data upload does on a real database.
-my $family_cvterm = $schema->resultset('Cv::Cvterm')->create_with({
-    name => 'family',
-    cv   => 'stock_property',
+# -----------------------------------------------------------------------------
+# A family_name that is a member of no cross must still count. This is how
+# t/unit_fixture/CXGN/Trial/TrialForCrossesFamilyNames.t creates its families:
+# only family_name_for_trial1 is ever linked to a cross, and the trial is then
+# planted with all of them. Deriving families from cross membership alone would
+# report 0 for such a trial.
+# -----------------------------------------------------------------------------
+my $unlinked_family_name = 'famcount_family_unlinked';
+my $unlinked_family = $schema->resultset('Stock::Stock')->create({
+    uniquename  => $unlinked_family_name,
+    name        => $unlinked_family_name,
+    type_id     => $family_name_type_id,
+    organism_id => $schema->resultset('Organism::Organism')->first()->organism_id(),
 });
-ok($family_cvterm, 'created family stock_property cvterm for the remaining tests');
-$family_type_id = $family_cvterm->cvterm_id();
-is($trial->get_trial_family_count(), 0, 'still counts 0 once the cvterm exists but no accession has a family');
-
-# -----------------------------------------------------------------------------
-# One accession per family: each distinct family is counted once
-# -----------------------------------------------------------------------------
-my @uniq_names = map { $add_accession->("famcount_uniq_$_", "famcount_fam_$_") } (1 .. 3);
-$trial_id = $add_trial->('famcount_uniq_trial', \@uniq_names);
-$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
-is($trial->get_trial_family_count(), 3, 'three accessions in three families counts 3');
-
-# -----------------------------------------------------------------------------
-# Two accessions sharing one family collapse to a single count
-# -----------------------------------------------------------------------------
-my @dupe_names = (
-    $add_accession->('famcount_dupe_1', 'famcount_shared'),
-    $add_accession->('famcount_dupe_2', 'famcount_shared'),
-    $add_accession->('famcount_dupe_3', 'famcount_other'),
+ok($unlinked_family, "created $unlinked_family_name as a family_name stock");
+is(
+    $schema->resultset('Stock::StockRelationship')->search({
+        subject_id => $unlinked_family->stock_id(),
+        type_id    => $cross_member_of_type_id,
+    })->count(),
+    0,
+    "$unlinked_family_name is a member of no cross"
 );
-$trial_id = $add_trial->('famcount_dupe_trial', \@dupe_names);
-$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
-is($trial->get_trial_family_count(), 2, 'two accessions sharing a family collapse to a single count');
+
+my $unlinked_family_trial = $load_trial->($add_trial->('famcount_unlinked_family_trial', [ $family_names[0], $unlinked_family_name ], 'family_name'));
+is(scalar(@{$unlinked_family_trial->get_plots()}), 2, 'unlinked family trial has two plots');
+is($unlinked_family_trial->get_trial_family_count(), 2, 'a family_name with no cross member still counts');
+$is_consistent_with_fieldmap->($unlinked_family_trial, 'unlinked family count matches the family ids the fieldmap reports');
 
 # -----------------------------------------------------------------------------
-# Accessions with no family property, on a database that HAS the cvterm
+# Trial planted with progeny accessions that descend from crosses in two families
 # -----------------------------------------------------------------------------
-my $no_family_count = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id })
-    ->get_trial_family_count();
-ok(defined $no_family_count, 'count is a defined value rather than undef');
+my $progeny_trial = $load_trial->($add_trial->('famcount_progeny_trial', \@progeny_names));
+is(scalar(@{$progeny_trial->get_plots()}), 3, 'progeny trial has three plots');
+is($progeny_trial->get_trial_family_count(), 2, 'three progeny descending from two crosses in two families count 2');
+$is_consistent_with_fieldmap->($progeny_trial, 'progeny trial count matches the family ids the fieldmap reports');
 
 # -----------------------------------------------------------------------------
-# Replication must not inflate the count
+# Accession with no family lineage at all
 # -----------------------------------------------------------------------------
-my @rep_names = (
-    $add_accession->('famcount_rep_1', 'famcount_rep_fam_1'),
-    $add_accession->('famcount_rep_2', 'famcount_rep_fam_1'),
-    $add_accession->('famcount_rep_3', 'famcount_rep_fam_2'),
-);
-$trial_id = $add_trial->('famcount_rep_trial', \@rep_names, design_type => 'RCBD', reps => 2);
-$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
-
-# Guard against an empty pass: confirm the trial really does have replicated plots
-my $plots = $trial->get_plots();
-is(scalar(@$plots), 6, 'RCBD trial with two reps has six plots');
-is($trial->get_trial_family_count(), 2, 'six plots from three accessions in two families counts 2');
+my $no_family_trial = $load_trial->($add_trial->('famcount_no_family_trial', ['test_accession3']));
+is($no_family_trial->get_trial_family_count(), 0, 'an accession without a family lineage counts 0');
 
 # -----------------------------------------------------------------------------
 # Plant entries must not inflate the count
 # -----------------------------------------------------------------------------
-$trial->create_plant_entities('2');
-$trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $trial_id });
-my $plants = $trial->get_plants();
-is(scalar(@$plants), 12, 'twelve plant entries were created (six plots, two plants each)');
-is($trial->get_trial_family_count(), 2, 'plant entries do not inflate the family count');
+$progeny_trial->create_plant_entities('2');
+my $progeny_trial_with_plants = $load_trial->($progeny_trial->get_trial_id());
+is(scalar(@{$progeny_trial_with_plants->get_plants()}), 6, 'six plant entries were created (three plots, two plants each)');
+is($progeny_trial_with_plants->get_trial_family_count(), 2, 'plant entries do not inflate the family count');
 
 # -----------------------------------------------------------------------------
 # Projects without a field layout
 # -----------------------------------------------------------------------------
-my $breeding_program_id = $schema->resultset('Project::Project')->find({ name => 'test' })->project_id();
 my $non_trial = CXGN::Trial->new({ bcs_schema => $schema, trial_id => $breeding_program_id });
-is($non_trial->get_trial_family_count(), 0, 'a project with no field layout returns 0');
+is($non_trial->get_trial_family_count(), 0, 'a project without a field layout returns 0');
 
 $f->clean_up_db();
 
