@@ -1429,7 +1429,7 @@ sub get_traits_select : Path('/ajax/html/select/traits') Args(0) {
     @traits = map {
         [
             $traits_2_order->{mapping}->{$_}->{id},
-            $traits_2_order->{mapping}->{$_}->{name}
+            $traits_2_order->{mapping}->{$_}->{display_name}
         ]
     } @{$traits_2_order->{transform}};
     if ($empty) { unshift @traits, [ "", "Please select a trait" ]; }

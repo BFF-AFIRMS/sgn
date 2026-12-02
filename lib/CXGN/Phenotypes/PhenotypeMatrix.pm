@@ -341,8 +341,8 @@ sub get_phenotype_matrix {
         } else {
             my $traits_2_order = $t->transform($self->bcs_schema, 'traits_2_order', \@unsorted_traits, {method => 'name', treatment_first => 1});
             my @sorted_trait_ids = @{$traits_2_order->{transform}};
-            @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{name}} @sorted_trait_ids;
-            @sorted_traits = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
+            @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
+            @sorted_traits = \@sorted_traits_header;
         }
 
         foreach my $trait (@sorted_traits_header) {
@@ -741,8 +741,8 @@ sub get_phenotype_matrix {
         } else {
             my $traits_2_order = $t->transform($self->bcs_schema, 'traits_2_order', \@unsorted_traits, {method => 'name', treatment_first => 1});
             my @sorted_trait_ids = @{$traits_2_order->{transform}};
-            @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{name}} @sorted_trait_ids;
-            @sorted_traits = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
+            @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
+            @sorted_traits = \@sorted_traits_header;
         }
         foreach my $trait (@sorted_traits_header) {
             push @line, $trait;
