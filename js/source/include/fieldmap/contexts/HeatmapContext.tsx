@@ -142,9 +142,9 @@ export const HeatmapProvider: React.FC<FieldMapContextProps> = ({ trialId, authT
 
             const sortParams = JSON.stringify({method: "name", treatment_first: 0});
             const sortItems = JSON.stringify(variableIds);
-            const sortResponse = await fetch(`/list/transform/temp?type=traits_2_order&items=${sortItems}&params=${sortParams}`);
+            const sortResponse = await fetch(`/list/transform/temp?type=trait_ids_2_order&items=${sortItems}&params=${sortParams}`);
             const sortBody = await sortResponse.json();
-            let sortedTraits: string[] = sortBody?.transform || [];
+            let sortedTraits: string[] = sortBody?.transform.map(function(trait_id: number) {return sortBody?.mapping[trait_id].display_name;}) || [];
             setVariableOrder(sortedTraits);
 
         } catch (e) {
