@@ -55,11 +55,11 @@ sub transform {
     $trait_ids_2_order->{transform} = \@ordered_trait_names;
 
     # Summarize missing
-    # TBD: Mix of IDs and names
-    my @missing = (@missing_traits, @missing_order, @missing_name);
-    $trait_ids_2_name->{missing} = \@missing;
+    # TBD: Mix of IDs and names?
+    my @missing = (@missing_traits, @missing_order);
+    $trait_ids_2_order->{missing} = \@missing;
 
-    return $trait_ids_2_name;
+    return $trait_ids_2_order;
 }
 
 1;
