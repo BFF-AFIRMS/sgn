@@ -399,12 +399,12 @@ sub get_layout_output {
         @overall_trait_header = map { $overall_traits_2_order->{mapping}->{$_}->{synonym}} @{$overall_traits_2_order->{transform}};
     } else {
         my $params = {method => "name", treatment_first => 1};
-        my $exact_traits_2_order = $t->transform($schema, 'traits_2_order_name', \@exact_trait_names, $params);
-        my $overall_traits_2_order = $t->transform($schema, 'traits_2_order_name', \@overall_trait_names, $params);
+        my $exact_traits_2_order = $t->transform($schema, 'traits_2_order', \@exact_trait_names, $params);
+        my $overall_traits_2_order = $t->transform($schema, 'traits_2_order', \@overall_trait_names, $params);
         @exact_trait_order = map { $exact_traits_2_order->{mapping}->{$_}->{display_name}} @{$exact_traits_2_order->{transform}};
-        @exact_trait_header = map { $exact_traits_2_order->{mapping}->{$_}->{name}} @{$exact_traits_2_order->{transform}};
+        @exact_trait_header = map { $exact_traits_2_order->{mapping}->{$_}->{display_name}} @{$exact_traits_2_order->{transform}};
         @overall_trait_order = map { $overall_traits_2_order->{mapping}->{$_}->{display_name}} @{$overall_traits_2_order->{transform}};
-        @overall_trait_header = map { $overall_traits_2_order->{mapping}->{$_}->{name}} @{$overall_traits_2_order->{transform}};
+        @overall_trait_header = map { $overall_traits_2_order->{mapping}->{$_}->{display_name}} @{$overall_traits_2_order->{transform}};
     }
     my @trait_header = (@exact_trait_header,@overall_trait_header);
 
