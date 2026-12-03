@@ -342,7 +342,7 @@ sub get_phenotype_matrix {
             my $traits_2_order = $t->transform($self->bcs_schema, 'traits_2_order', \@unsorted_traits, {method => 'name', treatment_first => 1});
             my @sorted_trait_ids = @{$traits_2_order->{transform}};
             @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
-            @sorted_traits = \@sorted_traits_header;
+            @sorted_traits = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
         }
 
         foreach my $trait (@sorted_traits_header) {
@@ -373,6 +373,7 @@ sub get_phenotype_matrix {
 	    #print STDERR "DATA = ".Dumper($data);
 
         foreach my $obs_unit (@$data){
+
             my $entry_type = $obs_unit->{obsunit_is_a_control} ? 'check' : 'test';
             my $synonyms = $obs_unit->{germplasm_synonyms};
             my $synonym_string = $synonyms ? join ("," , @$synonyms) : '';
@@ -742,7 +743,7 @@ sub get_phenotype_matrix {
             my $traits_2_order = $t->transform($self->bcs_schema, 'traits_2_order', \@unsorted_traits, {method => 'name', treatment_first => 1});
             my @sorted_trait_ids = @{$traits_2_order->{transform}};
             @sorted_traits_header = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
-            @sorted_traits = \@sorted_traits_header;
+            @sorted_traits = map { $traits_2_order->{mapping}->{$_}->{display_name}} @sorted_trait_ids;
         }
         foreach my $trait (@sorted_traits_header) {
             push @line, $trait;
