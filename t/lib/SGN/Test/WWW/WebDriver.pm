@@ -60,6 +60,8 @@ use Moose;
 use Try::Tiny;
 use Test::More;
 use File::Spec::Functions;
+use File::Compare qw(compare);
+use Text::Diff qw(diff);
 use Selenium::Remote::Driver;
 use Selenium::Waiter qw(wait_until);
 use Selenium::Remote::WDKeys 'KEYS';
@@ -474,6 +476,80 @@ sub download_linked_file {
 
 }
 
+=item compare_files_ok($self, $expected_file, $actual_file, $test_name)
+Compares the contents of two files and reports the result with a single
+ok() test. To make mismatches debuggable, a timestamped and labelled log
+containing the expected contents, the actual contents and a unified diff
+between them is written to the /screenshots directory. The path to that
+log is included in the test name.
+=cut
+sub compare_files_ok {
+    my ($self, $expected_file, $actual_file, $test_name) = @_;
+
+    $test_name ||= "file contents match: $expected_file vs $actual_file";
+
+    my $log_path = $self->log_file_comparison($expected_file, $actual_file, $test_name);
+
+    my $match = compare($expected_file, $actual_file) == 0;
+
+    ok($match, "$test_name (comparison log: $log_path)");
+
+    return $match;
+}
+
+=item log_file_comparison($self, $expected_file, $actual_file, $label)
+Writes the expected and actual file contents, along with a unified diff,
+to a timestamped and labelled log file in the /screenshots directory.
+Returns the path to the log file that was written.
+=cut
+sub log_file_comparison {
+    my ($self, $expected_file, $actual_file, $label) = @_;
+
+    my $dir = '/screenshots';
+    mkdir $dir unless -d $dir;
+
+    my $timestamp = time() * 100000;
+    my $action    = _sanitize_action($label || 'file_comparison');
+    my $log_path  = "${dir}/${timestamp}_file_compare_${action}.log";
+
+    my $expected_exists   = -f $expected_file;
+    my $actual_exists     = -f $actual_file;
+    my $expected_contents = $expected_exists ? _slurp($expected_file) : undef;
+    my $actual_contents   = $actual_exists   ? _slurp($actual_file)   : undef;
+
+    my $diff_text = '';
+    if (defined $expected_contents && defined $actual_contents) {
+        $diff_text = diff(
+            \$expected_contents,
+            \$actual_contents,
+            {
+                STYLE      => 'Unified',
+                FILENAME_A => $expected_file,
+                FILENAME_B => $actual_file,
+            }
+        );
+    }
+
+    open my $fh, '>', $log_path or die "Could not open comparison log '$log_path' $!";
+    print $fh "=== File comparison ===\n";
+    print $fh "Label:         $label\n";
+    print $fh "Expected file: $expected_file" . ($expected_exists ? '' : ' (MISSING)') . "\n";
+    print $fh "Actual file:   $actual_file"   . ($actual_exists   ? '' : ' (MISSING)') . "\n";
+    print $fh "Date:          " . localtime() . "\n";
+    print $fh "\n=== Unified diff (expected -> actual) ===\n";
+    print $fh (length $diff_text ? $diff_text : "(no differences)\n");
+    print $fh "\n=== Expected contents ($expected_file) ===\n";
+    print $fh (defined $expected_contents ? $expected_contents : "(file not found)\n");
+    print $fh "\n=== Actual contents ($actual_file) ===\n";
+    print $fh (defined $actual_contents ? $actual_contents : "(file not found)\n");
+    print $fh "\n";
+    close $fh;
+
+    print STDERR "compare_files_ok: comparison details written to $log_path\n";
+
+    return $log_path;
+}
+
 =item set_value_ok($self, $name, $method, $test_name, $value)
 Uses JavaScript to set the value of an input element more reliably
 than sending keys.
@@ -682,6 +758,15 @@ sub _maybe_unwrap {
         return @$param;
     }
     return $param;
+}
+
+sub _slurp {
+    my $path = shift;
+    open my $fh, '<', $path or die "Could not open '$path' $!";
+    local $/;
+    my $contents = <$fh>;
+    close $fh;
+    return $contents;
 }
 
 sub _sanitize_action {
