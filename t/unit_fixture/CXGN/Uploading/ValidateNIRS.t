@@ -16,6 +16,17 @@ use Data::Dumper;
 use JSON;
 local $Data::Dumper::Indent = 0;
 
+# !DEBUG: When a request fails, emit the HTTP status and response body through diag()
+sub response_ok {
+    my ($response, $name) = @_;
+    ok($response->is_success, $name);
+    return if $response->is_success;
+    diag "HTTP status: ".$response->status_line;
+    my $body = $response->decoded_content;
+    $body = substr($body, 0, 5000)."... [truncated]" if length($body) > 5000;
+    diag "Response body: $body";
+}
+
 my $f = SGN::Test::Fixture->new();
 
 for my $extension ("xls", "xlsx") {
@@ -99,15 +110,9 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'nirs_upload_verify');
     my $message = $response->decoded_content;
     print STDERR Dumper $message;
-
-    # !DEBUG: Emit the HTTP status and body through diag() so the server-side error from nirs_upload_verify is visible
-    diag "nirs_upload_verify status: ".$response->status_line;
-    my $ci_verify_body = $message;
-    $ci_verify_body = substr($ci_verify_body, 0, 5000)."... [truncated]" if length($ci_verify_body) > 5000;
-    diag "nirs_upload_verify body: $ci_verify_body";
 
     my $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
@@ -129,7 +134,7 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'nirs_upload_store');
     my $message = $response->decoded_content;
     my $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
@@ -175,7 +180,7 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'generate_spectral_plot');
     my $message = $response->decoded_content;
     my $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
@@ -196,7 +201,7 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'download_file data_matrix');
     $message = $response->decoded_content;
     $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
@@ -217,7 +222,7 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'download_file identifier_metadata');
     $message = $response->decoded_content;
     $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
@@ -237,7 +242,7 @@ for my $extension ("xls", "xlsx") {
     );
 
     #print STDERR Dumper $response;
-    ok($response->is_success);
+    response_ok($response, 'download_relationship_matrix_file');
     $message = $response->decoded_content;
     $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
