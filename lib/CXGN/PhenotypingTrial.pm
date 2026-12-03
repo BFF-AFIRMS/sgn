@@ -246,6 +246,55 @@ sub get_stock_entry_summary {
     return \@stock_entry_summary;
 }
 
+=head2 get_trial_family_count
+
+ Usage:        my $family_count = $trial->get_trial_family_count();
+ Desc:         count the unique families of the stocks planted in this trial. Families come
+               from the family_name stock type, resolved through the same stock relationships
+               that the fieldmap uses (see CXGN::Trial::TrialLayoutSearch).
+ Ret:          integer
+ Args:
+ Side Effects:
+ Example:
+
+=cut
+
+sub get_trial_family_count {
+    my $self = shift;
+    my $schema = $self->bcs_schema;
+
+    my $plot_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot', 'stock_type')->cvterm_id();
+    my $plot_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot_of', 'stock_relationship')->cvterm_id();
+    my $family_name_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'family_name', 'stock_type')->cvterm_id();
+    my $offspring_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'offspring_of', 'stock_relationship')->cvterm_id();
+    my $cross_member_of_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'cross_member_of', 'stock_relationship')->cvterm_id();
+
+    # A family is reachable from a plot in two ways:
+    #   1. the plot is planted with a family_name stock directly, or
+    #   2. the plot is planted with a stock that descends from a cross, and that
+    #      cross is a member of a family_name
+    #      (offspring_of -> cross_member_of).
+    # These are the paths CXGN::Trial::TrialLayoutSearch uses to feed the
+    # fieldmap. 
+    my $q = "SELECT count(DISTINCT COALESCE(family_from_stock.stock_id, family_from_cross.stock_id))
+        FROM nd_experiment_project
+        JOIN nd_experiment_stock ON (nd_experiment_stock.nd_experiment_id = nd_experiment_project.nd_experiment_id)
+        JOIN stock AS plot ON (plot.stock_id = nd_experiment_stock.stock_id) AND plot.type_id = ?
+        JOIN stock_relationship AS plot_of ON (plot_of.subject_id = plot.stock_id) AND plot_of.type_id = ?
+        JOIN stock AS germplasm ON (germplasm.stock_id = plot_of.object_id)
+        LEFT JOIN stock AS family_from_stock ON (family_from_stock.stock_id = germplasm.stock_id) AND family_from_stock.type_id = ?
+        LEFT JOIN stock_relationship AS offspring ON (offspring.subject_id = germplasm.stock_id) AND offspring.type_id = ?
+        LEFT JOIN stock_relationship AS cross_member_of ON (cross_member_of.subject_id = offspring.object_id) AND cross_member_of.type_id = ?
+        LEFT JOIN stock AS family_from_cross ON (family_from_cross.stock_id = cross_member_of.object_id) AND family_from_cross.type_id = ?
+        WHERE nd_experiment_project.project_id = ?;";
+
+    my $h = $schema->storage->dbh()->prepare($q);
+    $h->execute($plot_type_id, $plot_of_type_id, $family_name_type_id, $offspring_of_type_id, $cross_member_of_type_id, $family_name_type_id, $self->get_trial_id());
+    my ($family_count) = $h->fetchrow_array();
+
+    return $family_count || 0;
+}
+
 =head2 remove_treatment
 
  Usage:        my $trial_object->remove_treatment($treatment_id);

@@ -499,6 +499,7 @@ sub trial_info : Chained('trial_init') PathPart('') Args(0) {
         $c->stash->{management_factor_types} = \@management_factor_types;
         $c->stash->{trial_stock_type} = $trial->get_trial_stock_type();
         $c->stash->{trial_plot_type} = $trial->get_trial_plot_type();
+        $c->stash->{trial_family_count} = $trial->get_trial_family_count();
 	$c->stash->{trial_stock_count} = $trial->get_trial_stock_count();
         $c->stash->{template} = '/breeders_toolbox/trial.mas';
     }
