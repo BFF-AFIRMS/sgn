@@ -102,6 +102,13 @@ for my $extension ("xls", "xlsx") {
     ok($response->is_success);
     my $message = $response->decoded_content;
     print STDERR Dumper $message;
+
+    # !DEBUG: Emit the HTTP status and body through diag() so the server-side error from nirs_upload_verify is visible
+    diag "nirs_upload_verify status: ".$response->status_line;
+    my $ci_verify_body = $message;
+    $ci_verify_body = substr($ci_verify_body, 0, 5000)."... [truncated]" if length($ci_verify_body) > 5000;
+    diag "nirs_upload_verify body: $ci_verify_body";
+
     my $message_hash = decode_json $message;
     print STDERR Dumper $message_hash;
     ok($message_hash->{figure});
