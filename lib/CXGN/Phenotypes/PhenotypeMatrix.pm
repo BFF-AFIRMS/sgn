@@ -373,7 +373,6 @@ sub get_phenotype_matrix {
 	    #print STDERR "DATA = ".Dumper($data);
 
         foreach my $obs_unit (@$data){
-
             my $entry_type = $obs_unit->{obsunit_is_a_control} ? 'check' : 'test';
             my $synonyms = $obs_unit->{germplasm_synonyms};
             my $synonym_string = $synonyms ? join ("," , @$synonyms) : '';
