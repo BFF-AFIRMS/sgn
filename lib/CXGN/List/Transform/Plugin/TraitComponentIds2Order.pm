@@ -57,6 +57,7 @@ sub transform {
             my @component_split = split(' ', $component_name);
             my ($time_unit, $time_value) = ($component_split[0], $component_split[1] + 0);
             if ($component_name =~ /day /) { $component_order = $time_value; }
+            if ($component_name =~ /week /) { $component_order = $time_value * 7; }
             if ($component_name =~ /month /) { $component_order = $time_value * 30 }
             if ($component_name =~ /year /) { $component_order = $time_value * 365; }
             $components->{$component_id}->{base} = $time_unit;
