@@ -23,7 +23,7 @@ $t->while_logged_in_as('user', sub {
         'innerHTML',
         "find content of graphical filter table"
     );
-    my $expected_order = "Accession.*Count.*dry matter content percentage.*fresh root weight.*fresh shoot weight measurement in kg.*harvest index variable";
+    my $expected_order = "Accession.*Count.*dm.*HI.*rtwt.*shtwt";
     like($graphical_filter_columns, qr/$expected_order/, 'graphical filter columns match expected order');
 
     # Check that row 1 has correct values
@@ -33,7 +33,7 @@ $t->while_logged_in_as('user', sub {
         'innerHTML',
         "find content of graphical filter table"
     ); 
-    my $expected_row = "UG120001.*6.*14.049999.*6.583333.*8.5.*0.45";
+    my $expected_row = "UG120001.*6.*14.049999.*0.45.*6.583333.*8.5";
     like($graphical_filter_row, qr/$expected_row/, 'graphical filter row 1 match expected content');
 });
 
