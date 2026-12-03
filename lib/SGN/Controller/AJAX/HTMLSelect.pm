@@ -1476,6 +1476,7 @@ sub get_phenotyped_trait_components_select : Path('/ajax/html/select/phenotyped_
     foreach my $id (keys %unique_trait_components){
         push @unique_components, [$id, $unique_trait_components{$id}];
     }
+    #print STDERR Dumper \@unique_components;
     my @component_ids = map {$_->[0]} @unique_components;
     my $t = CXGN::List::Transform->new();
     my $components_2_order = $t->transform($schema, 'trait_component_ids_2_order', \@component_ids);
