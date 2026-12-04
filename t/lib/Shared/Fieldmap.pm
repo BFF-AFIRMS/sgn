@@ -36,9 +36,15 @@ use Selenium::Waiter qw(wait_until);
 use SGN::Model::Cvterm;
 use CXGN::Trial::TrialCreate;
 use CXGN::Trial::TrialLayout;
+use SGN::Test::Fixture;
+use SGN::Test::WWW::WebDriver;
+use Selenium::Firefox::Profile;
+use Selenium::Remote::Driver;
 
 our @EXPORT = qw/
     init_fieldmap_tests
+    new_fieldmap_driver
+    setup_fieldmap_fixture
 
     $svg_id
     $download_dir
@@ -106,26 +112,139 @@ our $download_dir = '/selenium/downloads';
 # Id of the SVG element containing the rendered field map
 our $svg_id = 'fieldmap_chart_svg';
 
+=head2 new_fieldmap_driver
+
+  my $driver = new_fieldmap_driver();
+
+Builds a Selenium Firefox driver configured to save CSV and PNG downloads
+automatically into L</$download_dir>. Called by L</init_fieldmap_tests>; only
+needed directly by a test that builds its own session.
+
+=cut
+
+sub new_fieldmap_driver {
+	my $profile = Selenium::Firefox::Profile->new;
+	$profile->set_preference( 'browser.download.folderList', 2 );
+	$profile->set_preference( 'browser.download.dir', $download_dir );
+	$profile->set_preference( 'browser.helperApps.neverAsk.saveToDisk', 'application/csv,text/csv,image/png' );
+	$profile->set_preference( 'dom.disable_open_during_load', \0 );
+
+	return Selenium::Remote::Driver->new(
+		firefox_profile    => $profile,
+		base_url           => $ENV{SGN_TEST_SERVER},
+		remote_server_addr => $ENV{SGN_REMOTE_SERVER_ADDR} || 'localhost'
+	);
+}
+
 =head2 init_fieldmap_tests
 
-  init_fieldmap_tests(t => $t, f => $f);
+  my ($t, $f) = init_fieldmap_tests();
 
-Registers the browser session (C<t>) and database fixture (C<f>) that the
-helpers in this module operate on.
+  # or, to supply your own session and/or fixture:
+  my ($t, $f) = init_fieldmap_tests(t => $t, f => $f);
+
+Builds (or accepts) the browser session and database fixture that the helpers
+in this module operate on, registers them, and returns them for the calling
+test. The returned list is the same pair that was registered, so the common
+case is a single call and no repeated bookkeeping.
+
+When C<t> is not supplied the session is given a driver configured for these
+tests by L</new_fieldmap_driver>. When C<t> is supplied it is used as-is: the
+caller owns its driver, which is what allows a test to run against a
+differently configured browser. The same applies to C<f>.
 
 =cut
 
 sub init_fieldmap_tests {
 	my (%args) = @_;
 
-	for my $required (qw(t f)) {
-		die "init_fieldmap_tests: '$required' is required\n" if !defined $args{$required};
+	if (defined $args{t}) {
+		$t = $args{t};
+	} else {
+		$t = SGN::Test::WWW::WebDriver->new();
+		$t->driver(new_fieldmap_driver());
 	}
 
-	$t = $args{t};
-	$f = $args{f};
+	$f = defined $args{f} ? $args{f} : SGN::Test::Fixture->new();
 
-	return;
+	return ($t, $f);
+}
+
+=head2 setup_fieldmap_fixture
+
+  my $spatial_trait_id = setup_fieldmap_fixture($f, 165);
+
+Applies the fixture mutations shared by the field map tests: marks plot
+C<CASS_6Genotypes_107> as a control, and stores spatial adjustments for the
+given trial. Returns the assayed trait id the adjustments are stored against.
+
+Both operations are idempotent, so any number of test files may call this
+without depending on one another having run first.
+
+=cut
+
+sub setup_fieldmap_fixture {
+	my ($fixture, $trial_id) = @_;
+	$fixture ||= $f;
+	$trial_id ||= 165;
+
+	# Mark plot CASS_6Genotypes_107 as a control
+	my $plot = $fixture->bcs_schema->resultset('Stock::Stock')->find({ uniquename => 'CASS_6Genotypes_107' });
+	$plot->create_stockprops({
+		'is a control'          => 1,
+		'stock_additional_info' => '{"is_a_control": 1}',
+	});
+
+	# Get an assayed trait id
+	my $trait_sth = $fixture->dbh->prepare(<<'EOSQL');
+	SELECT DISTINCT pheno.observable_id
+	FROM project p
+	JOIN nd_experiment_project nep ON p.project_id = nep.project_id
+	JOIN nd_experiment_phenotype nep2 ON nep.nd_experiment_id = nep2.nd_experiment_id
+	JOIN phenotype pheno ON nep2.phenotype_id = pheno.phenotype_id
+	JOIN cvterm ON pheno.observable_id = cvterm.cvterm_id
+	WHERE p.project_id = ? AND cvterm.name LIKE 'cass sink leaf%3-phosphoglyceric acid%'
+	LIMIT 1;
+EOSQL
+	$trait_sth->execute($trial_id);
+	my ($spatial_trait_id) = $trait_sth->fetchrow_array();
+	if (!$spatial_trait_id) {
+		die "No assayed trait matching 'cass sink leaf%3-phosphoglyceric acid%' found for trial $trial_id in fixture database";
+	}
+
+	# Get all plot uniquenames
+	my $plot_sth = $fixture->dbh->prepare(<<'EOSQL');
+	SELECT DISTINCT s.uniquename
+	FROM project p
+	JOIN nd_experiment_project nep ON p.project_id = nep.project_id
+	JOIN nd_experiment_stock nes ON nep.nd_experiment_id = nes.nd_experiment_id
+	JOIN stock s ON nes.stock_id = s.stock_id
+	JOIN cvterm t ON s.type_id = t.cvterm_id
+	WHERE p.project_id = ? AND t.name = 'plot';
+EOSQL
+	$plot_sth->execute($trial_id);
+
+	# Assign spatial adjustments to each plot
+	my %spatial_adj;
+	while (my ($plot_uniquename) = $plot_sth->fetchrow_array()) {
+		$spatial_adj{$plot_uniquename} = { "$spatial_trait_id" => 5.0 };
+	}
+	$spatial_adj{'CASS_6Genotypes_103'} = { "$spatial_trait_id" => -5.0 };
+
+	# Store spatial adjustments for the trial
+	my $spatial_cvterm = SGN::Model::Cvterm->get_cvterm_row($fixture->bcs_schema, 'spatially_corrected_trait_adjustments_json', 'project_property');
+	$fixture->bcs_schema->resultset('Project::Projectprop')->search({
+		project_id => $trial_id,
+		type_id    => $spatial_cvterm->cvterm_id(),
+	})->delete_all();
+	$fixture->bcs_schema->resultset('Project::Projectprop')->create({
+		project_id => $trial_id,
+		type_id    => $spatial_cvterm->cvterm_id(),
+		value      => encode_json(\%spatial_adj),
+		rank       => 0,
+	});
+
+	return $spatial_trait_id;
 }
 
 # Grid cell dimensions and label positioning offsets (in SVG units/pixels)
