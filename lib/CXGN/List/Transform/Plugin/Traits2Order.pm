@@ -34,12 +34,11 @@ sub transform {
 
     # Transform full trait names to trait ids (cvterm_id)
     my $traits_2_trait_ids = $t->transform($schema, 'traits_2_trait_ids', $list, $params);
-    my @missing_traits = @{$traits_2_trait_ids->{'missing'}};
+    my @missing = @{$traits_2_trait_ids->{'missing'}};
     my @trait_ids = @{$traits_2_trait_ids->{'transform'}};
 
     # Transform trait ids to order (both relative and absolute)
     my $trait_ids_2_order = $t->transform($schema, 'trait_ids_2_order', \@trait_ids, $params);
-    my @missing_order = @{$trait_ids_2_order ->{'missing'}};
     @trait_ids = @{$trait_ids_2_order->{'transform'}};
 
     # Transform ordered trait ids back to names, change 'transform' array and keys in 'mapping' hash
@@ -54,9 +53,7 @@ sub transform {
     }
     $trait_ids_2_order->{transform} = \@ordered_trait_names;
 
-    # Summarize missing
-    # TBD: Mix of IDs and names?
-    my @missing = (@missing_traits, @missing_order);
+    # Add missing trait names from first step
     $trait_ids_2_order->{missing} = \@missing;
 
     return $trait_ids_2_order;
