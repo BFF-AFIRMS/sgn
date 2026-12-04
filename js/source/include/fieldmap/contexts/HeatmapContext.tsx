@@ -8,8 +8,8 @@ import { useModals } from './ModalsContext';
 export interface HeatmapContextType {
     heatmapData: Record<string, HeatmapValue>;
     setHeatmapData: React.Dispatch<React.SetStateAction<Record<string, HeatmapValue>>>;
-    variables: Record<string, string>;
-    setVariables: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+    variables: Array<[number, string]>;
+    setVariables: React.Dispatch<React.SetStateAction<Array<[number, string]>>>;
     spatialAdjustments: Record<string, Record<string, number>>;
     setSpatialAdjustments: React.Dispatch<React.SetStateAction<Record<string, Record<string, number>>>>;
 	valueColorScale: {
@@ -36,7 +36,7 @@ export const HeatmapProvider: React.FC<FieldMapContextProps> = ({ trialId, authT
 	} = useView();
 
     const [heatmapData, setHeatmapData] = useState<Record<string, HeatmapValue>>({});
-    const [variables, setVariables] = useState<Record<string, string>>({});
+    const [variables, setVariables] = useState<Array<[number, string]>>([]);
     const [spatialAdjustments, setSpatialAdjustments] = useState<Record<string, Record<string, number>>>({});
 
     const valueColorScale = useMemo(() => {
@@ -133,7 +133,16 @@ export const HeatmapProvider: React.FC<FieldMapContextProps> = ({ trialId, authT
                     vars[v.observationVariableName] = v.observationVariableDbId;
                 }
             });
-            setVariables(vars);
+            const sortParams = JSON.stringify({method: "name", treatment_first: 0});
+            const sortItems = JSON.stringify(Object.values(vars));
+            const sortResponse = await fetch(`/list/transform/temp?type=trait_ids_2_order&items=${sortItems}&params=${sortParams}`);
+            const sortBody = await sortResponse.json();
+            const sortedVars = sortBody?.transform.map(function(traitId: number) {
+                const observationVariableName = sortBody?.mapping[traitId].display_name;
+                return [traitId, observationVariableName];
+            }) || [];
+            setVariables(sortedVars);
+
         } catch (e) {
 			console.error('Error loading variables:', e);
         }
