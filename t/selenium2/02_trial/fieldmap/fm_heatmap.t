@@ -4,11 +4,16 @@ Coverage of the phenotype heatmap views: an assayed trait, the spatially
 corrected and adjustment views, the controls/check plots panel, the print and
 PNG download actions, and the heatmap hover tooltip.
 
-This file only reads phenotype data; nothing is written to the database. It
-uses the 'cass sink leaf|3-phosphoglyceric acid' trait, which is also the trait
-the spatial adjustments are stored against, so the spatial correction options
-are present. The destructive phenotype tests use a different trait and live in
-a separate file.
+No phenotype data is written: the heatmap views are only read. The fixture
+setup does write trial 165's layout state, though. setup_fieldmap_fixture()
+marks a plot as a control and replaces the trial's spatial adjustments, and
+reset_trial_layout_state() clears the stored display options. Both are
+idempotent, so repeated runs converge.
+
+The 'cass sink leaf|3-phosphoglyceric acid' trait is used because it is the
+trait those adjustments are stored against, so the spatial correction options
+are present. The destructive phenotype tests use a different trait and live in a
+separate file.
 
 =cut
 

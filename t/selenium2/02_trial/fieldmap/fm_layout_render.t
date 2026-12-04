@@ -1,13 +1,15 @@
 =head1 DESCRIPTION
 
-Read-only coverage of the field map rendering surface: the initial load, zoom
-and pan controls, the field layout hover tooltip, and the Color By / Label By
-options.
+Coverage of the field map rendering surface: the initial load, zoom and pan
+controls, the field layout hover tooltip, and the Color By / Label By options.
 
-Nothing here is submitted to the database, so this file leaves trial 165's
-stored layout state untouched. It resets that state first so that its
-assertions about the widget's defaults hold regardless of which other field map
-file ran before it.
+No layout is submitted, so nothing here depends on the layout the widget saves.
+To make the assertions about the widget's defaults hold regardless of which
+other field map file ran before it, the file first resets trial 165's stored
+state: reset_trial_layout_state() clears the display options kept in each plot's
+additional info and deletes the layout project properties, and
+setup_fieldmap_fixture() replaces the trial's spatial adjustments. Both writes
+are idempotent, so repeated runs converge.
 
 =cut
 
