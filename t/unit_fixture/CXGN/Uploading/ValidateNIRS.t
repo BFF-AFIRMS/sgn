@@ -16,15 +16,15 @@ use Data::Dumper;
 use JSON;
 local $Data::Dumper::Indent = 0;
 
-# !DEBUG: When a request fails, emit the HTTP status and response body through diag()
+# !DEBUG: When a request fails, emit the HTTP status and response body
 sub response_ok {
     my ($response, $name) = @_;
-    ok($response->is_success, $name);
-    return if $response->is_success;
-    diag "HTTP status: ".$response->status_line;
+    my $success = $response->is_success;
+    ok($success, $success ? $name : "$name - ".$response->status_line);
+    return if $success;
     my $body = $response->decoded_content;
     $body = substr($body, 0, 5000)."... [truncated]" if length($body) > 5000;
-    diag "Response body: $body";
+    note "Response body: $body";
 }
 
 my $f = SGN::Test::Fixture->new();
