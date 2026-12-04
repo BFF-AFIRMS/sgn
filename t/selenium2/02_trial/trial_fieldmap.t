@@ -37,13 +37,14 @@ my $driver = Selenium::Remote::Driver->new(
 );
 $t->driver($driver);
 
-my $download_dir = '/selenium/downloads';
 my $upload_dir = '/home/seluser/Downloads';
 
 # -----------------------------------------------------------------------------
-# Field Map Layout Constants & Color Definitions
+# Field Map Test Context
 # -----------------------------------------------------------------------------
-my $svg_id = 'fieldmap_chart_svg';
+# Share the browser session and fixture with the helper functions (and reuse the
+# layout constants, such as the SVG id and plot fill colors, that they define)
+init_fieldmap_tests(t => $t, f => $f);
 
 # -----------------------------------------------------------------------------
 # Fixture Setup: Mark plot CASS_6Genotypes_107 as a control

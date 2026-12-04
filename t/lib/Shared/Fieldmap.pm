@@ -1,4 +1,132 @@
+=head1 NAME
+
+Shared::Fieldmap - Shared helper functions for the fieldmap Selenium tests
+
+=head1 SYNOPSIS
+
+  use Shared::Fieldmap;
+
+  my $t = SGN::Test::WWW::WebDriver->new();
+  my $f = SGN::Test::Fixture->new();
+  init_fieldmap_tests(t => $t, f => $f);
+
+  find_plot_cell_ok(0, 2, $odd_block_fill);
+  find_plot_label_ok('103', 0, 2);
+
+=head1 DESCRIPTION
+
+Helpers for driving the field map widget from Selenium: locating plot cells,
+labels and axis ticks in the rendered SVG, interacting with the settings panel
+and modals, and creating trials to render.
+
+The browser session (C<SGN::Test::WWW::WebDriver>) and the database fixture
+(C<SGN::Test::Fixture>) are shared by every helper, and must be registered with
+L</init_fieldmap_tests> before any helper is called.
+
+=cut
+
 package Shared::Fieldmap;
+
+use strict;
+use warnings;
+use Exporter qw(import);
+use Test::More;
+use JSON qw(encode_json);
+use Selenium::Waiter qw(wait_until);
+use SGN::Model::Cvterm;
+use CXGN::Trial::TrialCreate;
+use CXGN::Trial::TrialLayout;
+
+our @EXPORT = qw/
+    init_fieldmap_tests
+
+    $svg_id
+    $download_dir
+
+    $border_fill
+    $even_block_fill
+    $odd_block_fill
+    $check_fill
+    $overlap_fill
+    $overlap_stroke
+    @palette
+
+    find_svg_text_ok
+    find_svg_square_ok
+    click_svg_square_ok
+    cell_pos
+    find_plot_cell_ok
+    click_plot_cell_ok
+    double_click_plot_cell_ok
+    find_overlapping_cell_ok
+    plot_cell_xpath
+    hover_element
+    unhover_element
+    hover_plot_cell
+    unhover_plot_cell
+    click_synthetic
+    find_plot_label_ok
+    find_x_val_ok
+    find_y_val_ok
+    find_sec_x_label_ok
+    find_sec_y_label_ok
+    find_sec_x_val_ok
+    find_sec_y_val_ok
+    set_dimensions
+    set_secondary_axis
+    clear_secondary_axis
+    set_layout_view
+    set_color_by
+    set_label_by
+    set_label_size
+    find_north_arrow_ok
+    set_north_arrow_angle
+    get_svg_transform
+    mouse_wheel_zoom
+    drag_svg
+    setup_window_open_handler
+    test_print_field_map_ok
+    test_download_heatmap_image_ok
+    download_spatial_layout_ok
+    create_test_trial
+    create_trial_with_stock_type
+    create_trial_with_overlapping_plots
+    create_trial_with_intercrop_plots
+    create_trial_with_direct_plants
+    create_trial_with_geo_coordinates
+    reload_trial_fieldmap
+/;
+
+# Browser session and database fixture used by the helpers below
+our ($t, $f);
+
+# Path used by the browser profile to save downloaded files
+our $download_dir = '/selenium/downloads';
+
+# Id of the SVG element containing the rendered field map
+our $svg_id = 'fieldmap_chart_svg';
+
+=head2 init_fieldmap_tests
+
+  init_fieldmap_tests(t => $t, f => $f);
+
+Registers the browser session (C<t>) and database fixture (C<f>) that the
+helpers in this module operate on.
+
+=cut
+
+sub init_fieldmap_tests {
+	my (%args) = @_;
+
+	for my $required (qw(t f)) {
+		die "init_fieldmap_tests: '$required' is required\n" if !defined $args{$required};
+	}
+
+	$t = $args{t};
+	$f = $args{f};
+
+	return;
+}
 
 # Grid cell dimensions and label positioning offsets (in SVG units/pixels)
 my $CELL_SIZE                       = 52;
@@ -24,13 +152,13 @@ my $SEC_Y_VAL_LEFT_OFFSET_X     = -40;
 my $SEC_Y_VAL_RIGHT_OFFSET_X    = 40;
 
 # Plot fill colors
-my $border_fill     = '#ecefef';
-my $even_block_fill = '#c7e9b4';
-my $odd_block_fill  = '#41b6c4';
-my $check_fill      = '#6a5acd';
-my $overlap_fill    = '#000000';
-my $overlap_stroke  = '#ff0000';
-my @palette = (
+our $border_fill     = '#ecefef';
+our $even_block_fill = '#c7e9b4';
+our $odd_block_fill  = '#41b6c4';
+our $check_fill      = '#6a5acd';
+our $overlap_fill    = '#000000';
+our $overlap_stroke  = '#ff0000';
+our @palette = (
 	'#8dd3c7', '#ffffb3', '#bebada', '#fb8072', '#80b1d3',
 	'#fdb462', '#b3de69', '#fccde5', '#d9d9d9', '#bc80bd',
 	'#ccebc5', '#ffed6f'
