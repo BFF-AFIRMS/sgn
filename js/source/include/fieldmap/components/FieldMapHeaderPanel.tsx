@@ -17,7 +17,6 @@ export const FieldMapHeaderPanel: React.FC<FieldMapHeaderPanelProps> = ({
     const {
         setHeatmapData,
         variables,
-        variableOrder,
         spatialAdjustments,
         fetchHeatmapObservations,
     } = useHeatmap();
@@ -51,14 +50,13 @@ export const FieldMapHeaderPanel: React.FC<FieldMapHeaderPanelProps> = ({
                                 <option value="geofieldmap">View Geo Field Layout</option>
                             </optgroup>
                             <optgroup label="Assayed Traits">
-                                {variableOrder.map(name => (
-                                    <option key={variables[name]} value={variables[name]}>{name}</option>
+                                {variables.map(([id, name]) => (
+                                    <option key={id} value={id}>{name}</option>
                                 ))}
                             </optgroup>
                             {Object.keys(spatialAdjustments).length > 0 && (
                                 <optgroup label="Spatial Corrections">
-                                    {Object.keys(variables).sort().map(name => {
-                                        const id = variables[name];
+                                    {variables.map(([id, name]) => {
                                         return (
                                             <React.Fragment key={id}>
                                                 <option value={`${id} (corrected)`}>{name} (corrected)</option>
