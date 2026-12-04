@@ -31,7 +31,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Test::More;
-use JSON qw(encode_json);
+use JSON qw(decode_json encode_json);
 use Selenium::Waiter qw(wait_until);
 use SGN::Model::Cvterm;
 use CXGN::Trial::TrialCreate;
@@ -45,6 +45,7 @@ our @EXPORT = qw/
     init_fieldmap_tests
     new_fieldmap_driver
     setup_fieldmap_fixture
+    reset_trial_layout_state
 
     $svg_id
     $download_dir
@@ -245,6 +246,110 @@ EOSQL
 	});
 
 	return $spatial_trait_id;
+}
+
+=head2 reset_trial_layout_state
+
+  reset_trial_layout_state($f, 165);
+
+Clears the stored display state of a trial so that a test can assert the
+widget's defaults without depending on which other file ran first.
+
+Two different stores have to be cleared:
+
+=over 4
+
+=item * The layout display options (C<plot_layout>, C<plot_color_var>,
+C<plot_label_var>, C<plot_label_size>, the invert flags and the four border
+selections) are kept in each plot's C<stock_additional_info> JSON blob. There
+are no C<project_property> cvterms for them, so they are removed from the blob
+and any other keys in it - such as C<is_a_control> - are left alone.
+
+=item * The north arrow angle, the secondary axis labels and values, and the
+axis orientation are stored as C<project_property> rows, which are deleted.
+
+=back
+
+=cut
+
+sub reset_trial_layout_state {
+	my ($fixture, $trial_id) = @_;
+	$fixture ||= $f;
+	$trial_id ||= 165;
+
+	my @layout_keys = qw(
+		plot_layout plot_color_var plot_label_var plot_label_size
+		invert_row_checkmark invert_col_checkmark
+		top_border_selection bottom_border_selection
+		left_border_selection right_border_selection
+	);
+	my %is_layout_key = map { $_ => 1 } @layout_keys;
+
+	my $schema = $fixture->bcs_schema;
+	my $dbh = $fixture->dbh;
+	my $additional_info_cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, 'stock_additional_info', 'stock_property');
+
+	# EXISTS keeps this to one row per stockprop even when a plot takes part in
+	# several experiments of the same trial.
+	my $sth = $dbh->prepare(<<'EOSQL');
+SELECT sp.stockprop_id, sp.value
+FROM stockprop sp
+WHERE sp.type_id = ?
+  AND EXISTS (
+    SELECT 1
+    FROM nd_experiment_stock nes
+    JOIN nd_experiment_project nep ON nep.nd_experiment_id = nes.nd_experiment_id
+    WHERE nes.stock_id = sp.stock_id AND nep.project_id = ?
+  )
+EOSQL
+	$sth->execute($additional_info_cvterm->cvterm_id(), $trial_id);
+
+	my (@update_ids, @update_values, @delete_ids);
+	while (my ($stockprop_id, $value) = $sth->fetchrow_array()) {
+		next unless defined $value && length $value;
+		my $info = eval { decode_json($value) };
+		next unless $info && ref $info eq 'HASH';
+
+		my $changed = 0;
+		for my $key (keys %$info) {
+			next unless $is_layout_key{$key};
+			delete $info->{$key};
+			$changed = 1;
+		}
+		next unless $changed;
+
+		if (keys %$info) {
+			push @update_ids, $stockprop_id;
+			push @update_values, encode_json($info);
+		} else {
+			push @delete_ids, $stockprop_id;
+		}
+	}
+
+	if (@update_ids) {
+		my $update = $dbh->prepare('UPDATE stockprop SET value = ? WHERE stockprop_id = ?');
+		$update->execute($update_values[$_], $update_ids[$_]) for 0 .. $#update_ids;
+	}
+	if (@delete_ids) {
+		my $delete = $dbh->prepare('DELETE FROM stockprop WHERE stockprop_id = ?');
+		$delete->execute($_) for @delete_ids;
+	}
+
+	for my $cvterm_name (qw(
+		north_arrow_angle
+		secondary_x_axis_label secondary_y_axis_label
+		secondary_x_axis_values secondary_y_axis_values
+		x_axis_orientation y_axis_orientation
+	)) {
+		my $cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, $cvterm_name, 'project_property');
+		next unless $cvterm;
+		$schema->resultset('Project::Projectprop')->search({
+			project_id => $trial_id,
+			type_id    => $cvterm->cvterm_id(),
+		})->delete_all();
+	}
+
+	return;
 }
 
 # Grid cell dimensions and label positioning offsets (in SVG units/pixels)
