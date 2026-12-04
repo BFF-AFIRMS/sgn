@@ -16,6 +16,36 @@ my $schema = $f->bcs_schema();
 my $dbh = $f->dbh();
 
 # -----------------------------------------------------------------------------
+# Simple Tests
+
+my $t = CXGN::List::Transform->new();
+
+# Trait ids that don't exist in database
+my $missing_traits = $t->transform($schema, 'trait_ids_2_order', [999998, 999999]);
+
+is_deeply(\@{$missing_traits->{missing}}, [999998, 999999], 'Non-existent trait ids have expected missing');
+is_deeply(\@{$missing_traits->{transform}}, [], 'Non-existent trait ids have expected transform');
+is_deeply(\%{$missing_traits->{mapping}}, {}, 'Non-existent trait ids have expected mapping');
+
+# No trait ids provided
+my $empty_traits = $t->transform($schema, 'trait_ids_2_order', []);
+is_deeply(\@{$empty_traits->{missing}}, [], 'Empty trait ids have expected missing');
+is_deeply(\@{$empty_traits->{transform}}, [], 'Empty trait ids have expected transform');
+is_deeply(\%{$empty_traits->{mapping}}, {}, 'Empty trait ids have expected mapping');
+
+# Component ids that don't exist in database
+my $missing_components = $t->transform($schema, 'trait_component_ids_2_order', [999998, 999999]);
+is_deeply(\@{$missing_components->{missing}}, [999998, 999999], 'Non-existent component ids have expected missing');
+is_deeply(\@{$missing_components->{transform}}, [], 'Non-existent component ids have expected transform');
+is_deeply(\%{$missing_components->{mapping}}, {}, 'Non-existent component ids have expected mapping');
+
+# No component ids provided
+my $empty_components = $t->transform($schema, 'trait_component_ids_2_order', []);
+is_deeply(\@{$empty_components->{missing}}, [], 'Empty component ids have expected missing');
+is_deeply(\@{$empty_components->{transform}}, [], 'Empty component ids have expected transform');
+is_deeply(\%{$empty_components->{mapping}}, {}, 'Empty component ids have expected mapping');
+
+# -----------------------------------------------------------------------------
 # Create composed traits and treatments with time ontology
 
 my $weight_id = $schema->resultset('Cv::Cvterm')->find({name => 'weight of mashed cassava cake in kg'})->cvterm_id();
@@ -89,8 +119,6 @@ while (my $record = $traits_rs->next){
     push(@trait_display_names, $trait->display_name());
 }
 
-my $t = CXGN::List::Transform->new();
-
 # Order Trait IDs by Name
 my $trait_ids_2_order_name = $t->transform($schema, 'trait_ids_2_order', \@trait_ids, {method => 'name', treatment_first => 0});
 my @observed_name_order = map { $trait_ids_2_order_name->{mapping}->{$_}->{name} } @{$trait_ids_2_order_name->{transform}};
@@ -130,7 +158,6 @@ is_deeply(\@observed_synonym_order, \@expected_synonym_order, 'Order Trait Names
 my $traits_2_order_synonym = $t->transform($schema, 'traits_2_order', \@trait_display_names, {method => 'synonym', treatment_first => 1});
 my @observed_synonym_order = map { $traits_2_order_synonym->{mapping}->{$_}->{name} } @{$traits_2_order_synonym->{transform}};
 is_deeply(\@observed_synonym_order, \@expected_synonym_treatment_first_order, 'Order Trait Names by Synonym with Treatment First');
-
 
 # -----------------------------------------------------------------------------
 # Cleanup

@@ -2,6 +2,7 @@ package CXGN::List::Transform::Plugin::TraitIds2Order;
 
 use Moose;
 use CXGN::Trait;
+use Try::Tiny;
 
 sub name {
     return "trait_ids_2_order";
@@ -52,7 +53,8 @@ sub transform {
     # -------------------------------------------------------------------------
     # Initialize basic information about each trait (name, synonym, treatment, etc.)
 
-    my @traits = map {CXGN::Trait->new({bcs_schema=>$schema, cvterm_id=>$_})} @$list;
+    # try to convert to trait, try-catch is used if input id is a cvterm but not in a trait ontology
+    my @traits = map { try { CXGN::Trait->new({bcs_schema=>$schema, cvterm_id=>$_}) } catch { () } } @$list;
     my $traits = {};
     my $unique_components = {};
 
