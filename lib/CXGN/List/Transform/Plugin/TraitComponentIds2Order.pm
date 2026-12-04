@@ -29,7 +29,7 @@ sub transform {
     my $other = shift;
 
     # -------------------------------------------------------------------------
-    # Identify the time ontology
+    # Identify the time ontologies
 
     my @time_ontologies = [];
     my $time_ontology_cvterm_id = $schema->resultset('Cv::Cvterm')->find({name => 'time_ontology'})->cvterm_id();

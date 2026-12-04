@@ -39,7 +39,9 @@ sub transform {
     my $method = defined $params->{method} ? $params->{method} : 'name';
     my $treatment_first = defined $params->{treatment_first} ? $params->{treatment_first} : 0;
 
+    # -------------------------------------------------------------------------
     # Identify the time ontologies
+
     my @time_ontologies = [];
     my $time_ontology_cvterm_id = $schema->resultset('Cv::Cvterm')->find({name => 'time_ontology'})->cvterm_id();
     my $time_ontologies_rs = $schema->resultset('Cv::Cvprop')->search({type_id => $time_ontology_cvterm_id});
@@ -47,7 +49,9 @@ sub transform {
         push(@time_ontologies, $record->cv_id());
     }
 
+    # -------------------------------------------------------------------------
     # Initialize basic information about each trait (name, synonym, treatment, etc.)
+
     my @traits = map {CXGN::Trait->new({bcs_schema=>$schema, cvterm_id=>$_})} @$list;
     my $traits = {};
     my $unique_components = {};
@@ -70,10 +74,10 @@ sub transform {
         foreach my $component_id (@$components){
             # Check whether we've already encountered this component before to save on db calls
             # for example, we may see the 'year 10' component across multiple traits
+            my $component_order = 0;
             if (!$unique_components->{$component_id}){
                 my $component_cvterm = $schema->resultset('Cv::Cvterm')->find({cvterm_id => $component_id});
                 my $component_cv = $component_cvterm->cv_id();
-                my $component_order = 0;
                 if ( grep( /^$component_cv$/, @time_ontologies ) ) {
                     my $component_name = $component_cvterm->name();
                     my @component_split = split(' ', $component_name);
@@ -84,15 +88,16 @@ sub transform {
                     if ($component_name =~ /year /) { $component_order = $time_value * 365; }
                 }
                 $unique_components->{$component_id}->{order} = $component_order;
+            } else {
+                $component_order = $unique_components->{$component_id}->{order};
             }
             # It's possible there are multiple time components (ex. Tree height|year 9|month 3)
             # So sum all the time components for a trait
-            my $component_order = $unique_components->{$component_id}->{order};
-            my $relative_order = $traits->{$trait_id}->{relative_order};
-            $traits->{$trait_id}->{relative_order} = $relative_order + $component_order;
+            $traits->{$trait_id}->{relative_order} += $component_order;
         }
     }
 
+    # -------------------------------------------------------------------------
     # Sort elements
     my $base_key = $method eq 'synonym' ? 'base_synonym' : 'base_name';
     my $name_key = $method eq 'synonym' ? 'synonym' : 'name';
