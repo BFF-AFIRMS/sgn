@@ -8,8 +8,10 @@ To make the assertions about the widget's defaults hold regardless of which
 other field map file ran before it, the file first resets trial 165's stored
 state: reset_trial_layout_state() clears the display options kept in each plot's
 additional info and deletes the layout project properties, and
-setup_fieldmap_fixture() replaces the trial's spatial adjustments. Both writes
-are idempotent, so repeated runs converge.
+setup_fieldmap_fixture() replaces the trial's spatial adjustments. Both helpers
+replace the rows they own rather than adding to them, so the state this file
+starts from is the same on a clean database and on one an earlier run already
+touched.
 
 =cut
 

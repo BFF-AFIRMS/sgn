@@ -179,8 +179,10 @@ Applies the fixture mutations shared by the field map tests: marks plot
 C<CASS_6Genotypes_107> as a control, and stores spatial adjustments for the
 given trial. Returns the assayed trait id the adjustments are stored against.
 
-Both operations are idempotent, so any number of test files may call this
-without depending on one another having run first.
+Both operations replace what they own rather than adding to it, so calling this
+again - from another test file, or on a database a previous run already touched
+- leaves one C<is a control> row, one C<stock_additional_info> row holding
+C<{"is_a_control": 1}>, and one spatial adjustment row for the trial.
 
 =cut
 
@@ -189,8 +191,22 @@ sub setup_fieldmap_fixture {
 	$fixture ||= $f;
 	$trial_id ||= 165;
 
-	# Mark plot CASS_6Genotypes_107 as a control
-	my $plot = $fixture->bcs_schema->resultset('Stock::Stock')->find({ uniquename => 'CASS_6Genotypes_107' });
+	my $schema = $fixture->bcs_schema;
+
+	# Mark plot CASS_6Genotypes_107 as a control. Existing rows for these two
+	# properties are removed first: create_stockprops only skips creation when
+	# an identical value is already stored, and appends a new ranked row for a
+	# differing one. Two stock_additional_info rows would make the plot come
+	# back twice from the layout query, so replace rather than add.
+	my $plot = $schema->resultset('Stock::Stock')->find({ uniquename => 'CASS_6Genotypes_107' })
+		or die "Plot CASS_6Genotypes_107 not found in fixture database";
+	my @control_prop_type_ids = map {
+		SGN::Model::Cvterm->get_cvterm_row($schema, $_, 'stock_property')->cvterm_id()
+	} ('is a control', 'stock_additional_info');
+	$schema->resultset('Stock::Stockprop')->search({
+		stock_id => $plot->stock_id(),
+		type_id  => \@control_prop_type_ids,
+	})->delete_all();
 	$plot->create_stockprops({
 		'is a control'          => 1,
 		'stock_additional_info' => '{"is_a_control": 1}',

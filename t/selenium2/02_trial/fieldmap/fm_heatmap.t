@@ -6,9 +6,11 @@ PNG download actions, and the heatmap hover tooltip.
 
 No phenotype data is written: the heatmap views are only read. The fixture
 setup does write trial 165's layout state, though. setup_fieldmap_fixture()
-marks a plot as a control and replaces the trial's spatial adjustments, and
-reset_trial_layout_state() clears the stored display options. Both are
-idempotent, so repeated runs converge.
+replaces the control marking on plot CASS_6Genotypes_107 and the trial's spatial
+adjustments, and reset_trial_layout_state() clears the stored display options.
+Each of those replaces the rows it owns rather than adding to them, so running
+this file again on a database an earlier run already touched leaves the same
+rows it would leave on a clean one.
 
 The 'cass sink leaf|3-phosphoglyceric acid' trait is used because it is the
 trait those adjustments are stored against, so the spatial correction options
