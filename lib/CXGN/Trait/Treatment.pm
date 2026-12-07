@@ -37,7 +37,8 @@ BEGIN {extends 'CXGN::Trait'};
 
 sub BUILD {
     my $self = shift;
-    $self->db('EXPERIMENT_TREATMENT');
+    my $dbname = $self->db() || 'EXPERIMENT_TREATMENT';
+    $self->db($dbname);
 }
 
 sub store {
