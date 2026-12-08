@@ -74,6 +74,13 @@ $t->while_logged_in_as("curator", sub {
 	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"Filler")]', 'xpath', 'Plot details modal opens for unsaved filler plot');
 	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
+	# Colour by germplasm before submitting. The filler plots come back from
+	# BrAPI with entryType 'test' (ObservationUnits.pm derives entryType from
+	# is_a_control alone), so after a reload they are classified as data plots
+	# and take their fill from the germplasm palette rather than the filler
+	# grey. Without this the persisted plot_color_var would be parity.
+	set_color_by('germplasm');
+
 	# Submit layout changes to create filler plots in the database
 	$t->click_ok('//button[contains(text(),"Submit Layout Changes")]', 'xpath', 'Click Submit Layout Changes button to create filler plots');
 	my $confirm_filler_prompt = $t->get_alert_text();
