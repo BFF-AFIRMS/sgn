@@ -4,6 +4,8 @@ use warnings;
 
 use Test::More;
 
+use Try::Tiny;
+
 use File::Copy;
 use File::Slurp;
 use SGN::Test::WWW::WebDriver;
