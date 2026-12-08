@@ -30,7 +30,8 @@ my $trait_display = 'cass sink leaf|ADP|ug/g|week 16|COMP:0000010';
 
 # Only a plot carrying a value for the trait can have one suppressed, so the
 # plots the assertions below touch are all given a value.
-my %phenotype_values = map { "FM_PD_$_" => 100 + $_ } (103, 104, 105, 106, 107);
+my %phenotype_values;
+$phenotype_values{"FM_PD_$_"} = 100 + $_ for (103, 104, 105, 106, 107);
 
 add_trial_phenotypes($f, $trial_id, $trait_name, \%phenotype_values);
 
