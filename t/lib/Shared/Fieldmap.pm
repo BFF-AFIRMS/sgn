@@ -96,6 +96,8 @@ our @EXPORT = qw/
     test_download_heatmap_image_ok
     download_spatial_layout_ok
     create_test_trial
+    cassava_demo_layout
+    create_trial_from_plots
     create_trial_with_stock_type
     create_trial_with_overlapping_plots
     create_trial_with_intercrop_plots
@@ -1088,6 +1090,104 @@ sub create_test_trial {
 	});
 
 	return $trial_id;
+}
+
+=head2 cassava_demo_layout
+
+  my $plots = cassava_demo_layout('FM_LR_');
+
+Returns the plot specification of the fixture's cassava trial as a data
+structure: 19 plots in three blocks, laid out over a 3 row by 7 column grid
+with two empty cells at the end of the first row. Block is the hundreds digit
+of the plot number, every plot is in replicate 1, and plot 107 is the check.
+
+C<$prefix> is prepended to each plot number to name the plot, so several trials
+built from this layout can coexist in one database without sharing stocks.
+
+This exists so that a test can create a trial with this geometry for itself
+instead of depending on the fixture trial and whatever state an earlier run
+left it in. See L</create_trial_from_plots>.
+
+=cut
+
+sub cassava_demo_layout {
+	my ($prefix) = @_;
+	$prefix = 'Plot_' unless defined $prefix;
+
+	# [ plot_number, block, row, col, accession ], all in replicate 1
+	my @spec = (
+		[ 103, 1, 1, 1, 'IITA-TMS-IBA980581' ],
+		[ 104, 1, 1, 2, 'IITA-TMS-IBA980002' ],
+		[ 105, 1, 1, 3, 'IITA-TMS-IBA30572'  ],
+		[ 106, 1, 1, 4, 'IITA-TMS-IBA011412' ],
+		[ 107, 1, 1, 5, 'TMEB693' ],
+		[ 201, 2, 2, 1, 'BLANK' ],
+		[ 202, 2, 2, 2, 'TMEB693' ],
+		[ 203, 2, 2, 3, 'IITA-TMS-IBA980002' ],
+		[ 204, 2, 2, 4, 'IITA-TMS-IBA980581' ],
+		[ 205, 2, 2, 5, 'IITA-TMS-IBA011412' ],
+		[ 206, 2, 2, 6, 'IITA-TMS-IBA30572'  ],
+		[ 207, 2, 2, 7, 'TMEB419' ],
+		[ 301, 3, 3, 1, 'BLANK' ],
+		[ 302, 3, 3, 2, 'TMEB419' ],
+		[ 303, 3, 3, 3, 'IITA-TMS-IBA30572'  ],
+		[ 304, 3, 3, 4, 'TMEB693' ],
+		[ 305, 3, 3, 5, 'IITA-TMS-IBA011412' ],
+		[ 306, 3, 3, 6, 'IITA-TMS-IBA980002' ],
+		[ 307, 3, 3, 7, 'IITA-TMS-IBA980581' ],
+	);
+
+	my @plots;
+	for my $s (@spec) {
+		my ($number, $block, $row, $col, $accession) = @$s;
+		push @plots, {
+			plot_name    => $prefix . $number,
+			number       => $number,
+			block        => $block,
+			rep          => 1,
+			row          => $row,
+			col          => $col,
+			accession    => $accession,
+			is_control   => $number == 107 ? 1 : 0,
+		};
+	}
+
+	return \@plots;
+}
+
+=head2 create_trial_from_plots
+
+  my $trial_id = create_trial_from_plots('FM_Some_Trial', cassava_demo_layout('FM_Some_'));
+
+Creates a field trial from an explicit list of plot specifications, as returned
+by L</cassava_demo_layout>, and returns its id. Each specification is a hashref
+of C<plot_name>, C<number>, C<block>, C<rep>, C<row>, C<col>, C<accession> and
+C<is_control>.
+
+Any options not understood here are passed through to L</create_test_trial>, so
+C<description> and C<stock_type> work as they do there.
+
+=cut
+
+sub create_trial_from_plots {
+	my ($trial_name, $plots, %opts) = @_;
+
+	my %design;
+	my $index = 0;
+	for my $p (@$plots) {
+		$design{ ++$index } = {
+			plot_name    => $p->{plot_name},
+			stock_name   => $p->{accession},
+			plot_number  => $p->{number},
+			block_number => $p->{block},
+			rep_number   => $p->{rep},
+			row_number   => $p->{row},
+			col_number   => $p->{col},
+			is_a_control => $p->{is_control} ? 1 : 0,
+		};
+	}
+
+	return create_test_trial($trial_name, %opts, design => \%design);
 }
 
 sub create_trial_with_stock_type {

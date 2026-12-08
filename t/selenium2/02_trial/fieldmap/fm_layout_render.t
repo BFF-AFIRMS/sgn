@@ -3,15 +3,11 @@
 Coverage of the field map rendering surface: the initial load, zoom and pan
 controls, the field layout hover tooltip, and the Color By / Label By options.
 
-No layout is submitted, so nothing here depends on the layout the widget saves.
-To make the assertions about the widget's defaults hold regardless of which
-other field map file ran before it, the file first resets trial 165's stored
-state: reset_trial_layout_state() clears the display options kept in each plot's
-additional info and deletes the layout project properties, and
-setup_fieldmap_fixture() replaces the trial's spatial adjustments. Both helpers
-replace the rows they own rather than adding to them, so the state this file
-starts from is the same on a clean database and on one an earlier run already
-touched.
+The trial is created by this file from cassava_demo_layout(), so the geometry
+and the widget's starting state are known without clearing, restoring or
+ordering anything: three blocks of plots over a 3 row by 7 column grid, two
+empty cells at the end of the first row, and plot 107 as the check. Nothing is
+submitted, so the trial is left exactly as created and clean_up_db removes it.
 
 =cut
 
@@ -25,14 +21,13 @@ use Shared::Fieldmap;
 
 my ($t, $f) = init_fieldmap_tests();
 
-setup_fieldmap_fixture($f);
-reset_trial_layout_state($f, 165);
+my $trial_id = create_trial_from_plots('FM_Layout_Render_Trial', cassava_demo_layout('FM_LR_'));
 
 $t->while_logged_in_as("curator", sub {
 	# =========================================================================
 	# Navigation & Initial Field Map Loading
 	# =========================================================================
-	$t->get_ok('/breeders/trial/165', 'Navigate to trial page');
+	$t->get_ok("/breeders/trial/$trial_id", 'Navigate to trial page');
 
 	$t->click_ok('pheno_heatmap_onswitch', 'id', 'Open fieldmap section');
 	$t->wait_for_working_dialog();
@@ -102,7 +97,7 @@ $t->while_logged_in_as("curator", sub {
 	# =========================================================================
 	hover_plot_cell(0, 2);
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]', 'xpath', 'Tooltip is visible on plot hover');
-	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Name:")]/parent::div[contains(.,"CASS_6Genotypes_103")]', 'xpath', 'Tooltip displays Plot Name');
+	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Name:")]/parent::div[contains(.,"FM_LR_103")]', 'xpath', 'Tooltip displays Plot Name');
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Number:")]/parent::div[contains(.,"103")]', 'xpath', 'Tooltip displays Plot Number');
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Block Number:")]/parent::div[contains(.,"1")]', 'xpath', 'Tooltip displays Block Number');
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Rep Number:")]/parent::div[contains(.,"1")]', 'xpath', 'Tooltip displays Rep Number');
@@ -110,7 +105,7 @@ $t->while_logged_in_as("curator", sub {
 
 	# Hover over check plot and verify updated tooltip contents
 	hover_plot_cell(4, 2);
-	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Name:")]/parent::div[contains(.,"CASS_6Genotypes_107")]', 'xpath', 'Tooltip displays check Plot Name');
+	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Name:")]/parent::div[contains(.,"FM_LR_107")]', 'xpath', 'Tooltip displays check Plot Name');
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Plot Number:")]/parent::div[contains(.,"107")]', 'xpath', 'Tooltip displays check Plot Number');
 	$t->find_element_ok('//div[contains(@class,"fieldmap-tooltip")]//strong[contains(text(),"Accession Name:")]/parent::div[contains(.,"TMEB693")]', 'xpath', 'Tooltip displays check Accession Name');
 
