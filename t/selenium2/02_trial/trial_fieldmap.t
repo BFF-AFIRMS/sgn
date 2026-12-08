@@ -66,73 +66,9 @@ $t->while_logged_in_as("curator", sub {
 	# Reset fieldmap state
 	reload_trial_fieldmap(165);
 
-	# =========================================================================
-	# North Arrow Orientation Configuration
-	# =========================================================================
-	find_north_arrow_ok(0);
-
-	set_north_arrow_angle(45);
-	find_north_arrow_ok(45);
-
-	set_north_arrow_angle(135);
-	find_north_arrow_ok(135);
-
-	set_north_arrow_angle(0);
-	find_north_arrow_ok(0);
-
-	# =========================================================================
-	# Primary Axis Rendering
-	# =========================================================================
-	find_x_val_ok('1', 0, undef, 'top');
-	find_x_val_ok('1', 0, 3, 'bottom');
-	find_y_val_ok('3', 0, undef, 'left');
-	find_y_val_ok('3', 0, 7, 'right');
-
-	# =========================================================================
-	# Secondary Axis Configuration & Rendering
-	# =========================================================================
+	# The sections below annotate the grid with a secondary axis, so it is
+	# configured here rather than inherited from another test file.
 	set_secondary_axis('Test X Label', 'Test Y Label', 'tx1,tx2,tx3,tx4', 'ty1,ty2,ty3,ty4');
-
-	find_sec_x_label_ok('Test X Label', 7, 3, 'top');
-	find_sec_x_label_ok('Test X Label', 7, 3, 'bottom');
-	find_sec_y_label_ok('Test Y Label', 7, 3, 'left');
-	find_sec_y_label_ok('Test Y Label', 7, 3, 'right');
-
-	find_sec_x_val_ok('tx1', 0, 3, 'top');
-	find_sec_x_val_ok('tx1', 0, 3, 'bottom');
-	find_sec_y_val_ok('ty3', 0, 7, 'left');
-	find_sec_y_val_ok('ty3', 0, 7, 'right');
-
-	# =========================================================================
-	# Plot Details Coordinates
-	# =========================================================================
-	my $details_coordinates_xpath = '//div[contains(@class,"show")]//tr[td[contains(text(),"Coordinates")]]/td[2]';
-	my $details_close_xpath = '//div[contains(@class,"show")]//button[contains(text(),"Close")]';
-
-	# Normal plot coordinates
-	click_plot_cell_ok(2, 1);
-	$t->find_element_ok($details_coordinates_xpath . '[contains(text(),"3 / 2")]' , 'xpath', 'Verify plot CASS_6Genotypes_203 has coordinates 3 / 2');
-	$t->click_ok($details_close_xpath, 'xpath', 'Click Close button in details modal');
-
-	# Plot coordinates after inverting rows and columns
-	$t->click_ok('//label[contains(text(),"Invert Rows")]/input', 'xpath', 'Check Invert Rows checkbox');
-	$t->click_ok('//label[contains(text(),"Invert Columns")]/input', 'xpath', 'Check Invert Columns checkbox');
-	click_plot_cell_ok(4, 1);
-	$t->find_element_ok($details_coordinates_xpath . '[contains(text(),"3 / 2")]' , 'xpath', 'Verify plot CASS_6Genotypes_203 still has coordinates 3 / 2 after inverting');
-	$t->click_ok($details_close_xpath, 'xpath', 'Click Close button in details modal');
-
-	# Plot coordinates after rotating
-	$t->click_ok('//label[contains(text(),"Invert Rows")]/input', 'xpath', 'Unheck Invert Rows checkbox');
-	$t->click_ok('//label[contains(text(),"Invert Columns")]/input', 'xpath', 'Unheck Invert Columns checkbox');
-	$t->click_ok('//button[@title="Rotate"]', 'xpath', 'Click Rotate button');
-	click_plot_cell_ok(1, 2);
-	$t->find_element_ok($details_coordinates_xpath . '[contains(text(),"2 / 3")]' , 'xpath', 'Verify plot CASS_6Genotypes_203 has new coordinates 2 / 3 after rotating');
-	$t->click_ok($details_close_xpath, 'xpath', 'Click Close button in details modal');
-
-	# Reset rotation
-	$t->click_ok('//button[@title="Rotate"]', 'xpath', 'Click Rotate button');
-	$t->click_ok('//button[@title="Rotate"]', 'xpath', 'Click Rotate button');
-	$t->click_ok('//button[@title="Rotate"]', 'xpath', 'Click Rotate button');
 
 	# =========================================================================
 	# Layout Transformations & Border Inset Layers
