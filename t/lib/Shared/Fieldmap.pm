@@ -98,6 +98,7 @@ our @EXPORT = qw/
     create_test_trial
     cassava_demo_layout
     create_trial_from_plots
+    add_trial_phenotypes
     create_trial_with_stock_type
     create_trial_with_overlapping_plots
     create_trial_with_intercrop_plots
@@ -1188,6 +1189,140 @@ sub create_trial_from_plots {
 	}
 
 	return create_test_trial($trial_name, %opts, design => \%design);
+}
+
+=head2 add_trial_phenotypes
+
+  my $trait_cvterm_id = add_trial_phenotypes($f, $trial_id, $trait_name, {
+      FM_LR_103 => 601.518,
+      FM_LR_104 => 221.6135,
+  });
+
+Stores phenotype values for the plots of a trial, creating the phenotyping
+experiment each plot needs if it does not already have one. Returns the trait's
+cvterm id.
+
+C<$trait_name> is the full trait name as it appears in the C<cvterm> table, and
+C<$trait_display_name> is what the field map shows in its view dropdown, which
+BrAPI builds as C<name|db:accession>. Both are derived from the same cvterm, so
+callers normally pass the trait's cvterm name and let this look the rest up.
+
+A trial that has phenotype values is what the widget treats as having assayed
+traits: C<get_traits_assayed> and the BrAPI observations endpoint both join
+C<stock> to C<nd_experiment_stock> to C<nd_experiment_phenotype> to C<phenotype>
+on C<cvalue_id>. The rows created here satisfy that shape, so the trait appears
+in the view dropdown and its values colour the heatmap.
+
+Values are written only for plots named in C<$values>. Any existing phenotype
+row for the same plot and trait is replaced rather than duplicated, so calling
+this again on a database an earlier run already touched leaves one row per plot.
+
+=cut
+
+sub add_trial_phenotypes {
+	my ($fixture, $trial_id, $trait_name, $values) = @_;
+	$fixture ||= $f;
+
+	my $schema = $fixture->bcs_schema;
+	my $dbh    = $fixture->dbh;
+
+	# The trait cvterm must already exist in the ontology; we do not create it.
+	my $trait_rs = $schema->resultset('Cv::Cvterm')->search({ name => $trait_name })
+		or die "no cvterm row for trait '$trait_name'";
+	my $trait = $trait_rs->first
+		or die "Trait '$trait_name' not found in cvterm table";
+	my $trait_cvterm_id = $trait->cvterm_id();
+
+	my $phenotyping_experiment_type_id = SGN::Model::Cvterm
+		->get_cvterm_row($schema, 'phenotyping_experiment', 'experiment_type')->cvterm_id();
+
+	my $plot_type_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'plot', 'stock_type')->cvterm_id();
+
+	# Reuse the trial's location so the phenotyping experiments are consistent
+	# with the layout experiments already stored for the trial.
+	my ($location_id) = $dbh->selectrow_array(<<'EOSQL', undef, $trial_id);
+SELECT nd_geolocation_id
+FROM nd_experiment
+JOIN nd_experiment_project USING (nd_experiment_id)
+WHERE project_id = ?
+LIMIT 1
+EOSQL
+	$location_id ||= $dbh->selectrow_array('SELECT nd_geolocation_id FROM nd_geolocation ORDER BY nd_geolocation_id LIMIT 1');
+
+	my $date_cvterm_id     = SGN::Model::Cvterm->get_cvterm_row($schema, 'date', 'nd_experiment_property')->cvterm_id();
+	my $operator_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'operator', 'nd_experiment_property')->cvterm_id();
+
+	my $phenotype_ids = [];
+	for my $plot_name (sort keys %$values) {
+		my $plot = $schema->resultset('Stock::Stock')->find({ uniquename => $plot_name, type_id => $plot_type_id })
+			or die "Plot '$plot_name' not found in trial $trial_id";
+		my $plot_stock_id = $plot->stock_id();
+
+		# Reuse an existing phenotyping experiment for this plot in this trial,
+		# otherwise make one.
+		my ($nd_experiment_id) = $dbh->selectrow_array(<<'EOSQL', undef, $plot_stock_id, $trial_id, $phenotyping_experiment_type_id);
+SELECT ne.nd_experiment_id
+FROM nd_experiment ne
+JOIN nd_experiment_stock nes ON nes.nd_experiment_id = ne.nd_experiment_id
+JOIN nd_experiment_project nepp ON nepp.nd_experiment_id = ne.nd_experiment_id
+WHERE nes.stock_id = ? AND nepp.project_id = ? AND ne.type_id = ?
+LIMIT 1
+EOSQL
+
+		if (!$nd_experiment_id) {
+			my $experiment = $schema->resultset('NaturalDiversity::NdExperiment')->create({
+				nd_geolocation_id => $location_id,
+				type_id           => $phenotyping_experiment_type_id,
+			});
+			$nd_experiment_id = $experiment->nd_experiment_id();
+
+			$schema->resultset('NaturalDiversity::NdExperimentStock')->create({
+				nd_experiment_id => $nd_experiment_id,
+				stock_id         => $plot_stock_id,
+				type_id          => $phenotyping_experiment_type_id,
+			});
+			$schema->resultset('NaturalDiversity::NdExperimentProject')->create({
+				nd_experiment_id => $nd_experiment_id,
+				project_id       => $trial_id,
+			});
+			for my $prop ([ $date_cvterm_id, '2017-04-21_21:11:28' ], [ $operator_cvterm_id, 'janedoe' ]) {
+				$schema->resultset('NaturalDiversity::NdExperimentprop')->create({
+					nd_experiment_id => $nd_experiment_id,
+					type_id          => $prop->[0],
+					value            => $prop->[1],
+					rank             => 0,
+				});
+			}
+		}
+
+		# Replace any existing value for this plot and trait.
+		my $old_phenotype_ids = $dbh->selectcol_arrayref(<<'EOSQL', undef, $nd_experiment_id, $trait_cvterm_id);
+SELECT phenotype_id
+FROM nd_experiment_phenotype
+JOIN phenotype USING (phenotype_id)
+WHERE nd_experiment_id = ? AND phenotype.cvalue_id = ?
+EOSQL
+		for my $old_id (@$old_phenotype_ids) {
+			$schema->resultset('NaturalDiversity::NdExperimentPhenotype')->search({ phenotype_id => $old_id })->delete();
+			$schema->resultset('Phenotype::Phenotype')->search({ phenotype_id => $old_id })->delete();
+		}
+
+		# phenotype.uniquename carries a UNIQUE index, so it has to differ per
+		# plot and per trait even though nothing reads it back.
+		my $phenotype = $schema->resultset('Phenotype::Phenotype')->create({
+			uniquename    => "Stock: $plot_stock_id, trait: $trait_name, trial: $trial_id",
+			observable_id => $trait_cvterm_id,
+			cvalue_id     => $trait_cvterm_id,
+			value         => $values->{$plot_name},
+		});
+		$schema->resultset('NaturalDiversity::NdExperimentPhenotype')->create({
+			nd_experiment_id => $nd_experiment_id,
+			phenotype_id     => $phenotype->phenotype_id(),
+		});
+		push @$phenotype_ids, $phenotype->phenotype_id();
+	}
+
+	return $trait_cvterm_id;
 }
 
 sub create_trial_with_stock_type {
