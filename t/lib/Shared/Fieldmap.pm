@@ -1169,6 +1169,11 @@ C<is_control>.
 Any options not understood here are passed through to L</create_test_trial>, so
 C<description> and C<stock_type> work as they do there.
 
+Plots with C<is_control> set are also given an C<additional_info> blob holding
+C<{"is_a_control": 1}>. Setting C<is_a_control> alone writes only the C<is a
+control> stock property, and the field map's controls panel reads the flag from
+the blob, so a trial is only usable for that panel when both are present.
+
 =cut
 
 sub create_trial_from_plots {
@@ -1187,6 +1192,14 @@ sub create_trial_from_plots {
 			col_number   => $p->{col},
 			is_a_control => $p->{is_control} ? 1 : 0,
 		};
+
+		# TrialDesignStore only writes a plot's stock_additional_info blob when
+		# the design carries additional_info, and the field map's controls panel
+		# reads is_a_control from that blob. Set it for checks so a created
+		# trial looks like one whose checks were marked after the fact.
+		if ($p->{is_control}) {
+			$design{$index}->{additional_info} = { is_a_control => 1 };
+		}
 	}
 
 	return create_test_trial($trial_name, %opts, design => \%design);
