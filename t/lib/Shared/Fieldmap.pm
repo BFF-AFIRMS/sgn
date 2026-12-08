@@ -1249,9 +1249,14 @@ WHERE project_id = ?
 LIMIT 1
 EOSQL
 	$location_id ||= $dbh->selectrow_array('SELECT nd_geolocation_id FROM nd_geolocation ORDER BY nd_geolocation_id LIMIT 1');
+	if (!$location_id) {
+		die "No nd_geolocation row to attach phenotyping experiments to";
+	}
 
-	my $date_cvterm_id     = SGN::Model::Cvterm->get_cvterm_row($schema, 'date', 'nd_experiment_property')->cvterm_id();
-	my $operator_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'operator', 'nd_experiment_property')->cvterm_id();
+	# date and operator live in the 'local' cv, which is where StorePhenotypes
+	# puts them too (CXGN/Phenotypes/StorePhenotypes.pm).
+	my $date_cvterm_id     = SGN::Model::Cvterm->get_cvterm_row($schema, 'date', 'local')->cvterm_id();
+	my $operator_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'operator', 'local')->cvterm_id();
 
 	my $phenotype_ids = [];
 	for my $plot_name (sort keys %$values) {
