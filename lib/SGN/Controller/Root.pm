@@ -322,7 +322,7 @@ sub auto : Private {
             my @auth_routes = (
                 "/user/login", "/ajax/user/login",
                 "/authenticate/check/token", "/authenticate/oidc",
-                "/brapi/v1/token",
+                "/brapi/v1/token", "/brapi/v2/token",
             );
             foreach my $route (@auth_routes) {
                 if ( $request_uri =~ m"^$route") {
