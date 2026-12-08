@@ -111,7 +111,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->wait_for_network_idle();
 
 	# Verify trait is removed and layout view resets to fieldmap
-	ok(!scalar(@{$t->driver->find_elements('//label[contains(text(),"Select Layout View:")]/following-sibling::select//option[contains(text(),"cass sink leaf|ADP")]', 'xpath')}), 'Deleted trait option is no longer in Select Layout View dropdown');
+	ok(!scalar(@{$t->driver->find_elements('//label[contains(text(),"Select Layout View:")]/following-sibling::select//option[contains(text(),"cass sink leaf|ADP|ug/g|week 16|COMP:0000010")]', 'xpath')}), 'Deleted trait option is no longer in Select Layout View dropdown');
 	ok(!scalar(@{$t->driver->find_elements('//div[@id="legend_list"]//span[contains(.,"Low trait value")]', 'xpath')}), 'Low trait value legend not present after trait deletion');
 	ok(!scalar(@{$t->driver->find_elements('//div[@id="legend_list"]//div[contains(@style,"linear-gradient")]', 'xpath')}), 'Gradient bar not present after trait deletion');
 	ok(!scalar(@{$t->driver->find_elements('//button[contains(text(),"Delete Selected Trait")]', 'xpath')}), 'Delete Selected Trait button not present after trait deletion');
