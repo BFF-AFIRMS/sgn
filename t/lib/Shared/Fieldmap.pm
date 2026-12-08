@@ -99,6 +99,7 @@ our @EXPORT = qw/
     cassava_demo_layout
     create_trial_from_plots
     add_trial_phenotypes
+    set_trial_spatial_adjustments
     create_trial_with_stock_type
     create_trial_with_overlapping_plots
     create_trial_with_intercrop_plots
@@ -1323,6 +1324,53 @@ EOSQL
 	}
 
 	return $trait_cvterm_id;
+}
+
+=head2 set_trial_spatial_adjustments
+
+  set_trial_spatial_adjustments($f, $trial_id, $trait_id, {
+      FM_HT_103 => -5.0,
+      FM_HT_104 =>  5.0,
+  });
+
+Stores the spatially corrected trait adjustments the widget reads when it
+offers the C<(corrected)> and C<(adjustment)> views in the layout dropdown.
+C<$trait_id> is the assayed trait the adjustments belong to, and
+C<$adjustments> maps plot name to adjustment value.
+
+Only plots named in C<$adjustments> get an entry. Plots without a phenotype
+value are not part of the heatmap at all, so they need no adjustment: the two
+views select their values from the same observations as the raw view.
+
+Replaces any adjustments already stored for the trial, so repeated runs
+converge on the table given here.
+
+=cut
+
+sub set_trial_spatial_adjustments {
+	my ($fixture, $trial_id, $trait_id, $adjustments) = @_;
+	$fixture ||= $f;
+
+	my %by_plot;
+	for my $plot_name (keys %$adjustments) {
+		$by_plot{$plot_name} = { "$trait_id" => $adjustments->{$plot_name} };
+	}
+
+	my $cvterm = SGN::Model::Cvterm->get_cvterm_row($fixture->bcs_schema,
+		'spatially_corrected_trait_adjustments_json', 'project_property');
+
+	$fixture->bcs_schema->resultset('Project::Projectprop')->search({
+		project_id => $trial_id,
+		type_id    => $cvterm->cvterm_id(),
+	})->delete_all();
+	$fixture->bcs_schema->resultset('Project::Projectprop')->create({
+		project_id => $trial_id,
+		type_id    => $cvterm->cvterm_id(),
+		value      => encode_json(\%by_plot),
+		rank       => 0,
+	});
+
+	return;
 }
 
 sub create_trial_with_stock_type {

@@ -4,13 +4,12 @@ Coverage of the phenotype heatmap views: an assayed trait, the spatially
 corrected and adjustment views, the controls/check plots panel, the print and
 PNG download actions, and the heatmap hover tooltip.
 
-No phenotype data is written: the heatmap views are only read. The fixture
-setup does write trial 165's layout state, though. setup_fieldmap_fixture()
-replaces the control marking on plot CASS_6Genotypes_107 and the trial's spatial
-adjustments, and reset_trial_layout_state() clears the stored display options.
-Each of those replaces the rows it owns rather than adding to them, so running
-this file again on a database an earlier run already touched leaves the same
-rows it would leave on a clean one.
+The trial, its phenotype values and its spatial adjustments are all created by
+this file, so nothing here depends on the fixture trial or on which other file
+ran before it. The phenotype values are the ones the fixture's cassava trial
+carries for this trait: the heatmap colours are computed from the minimum,
+maximum and skewness of the whole distribution, so reproducing the values
+reproduces the colours the assertions below expect.
 
 The 'cass sink leaf|3-phosphoglyceric acid' trait is used because it is the
 trait those adjustments are stored against, so the spatial correction options
@@ -29,11 +28,42 @@ use Shared::Fieldmap;
 
 my ($t, $f) = init_fieldmap_tests();
 
-my $spatial_trait_id = setup_fieldmap_fixture($f);
-reset_trial_layout_state($f, 165);
+my $trial_id = create_trial_from_plots('FM_Heatmap_Trial', cassava_demo_layout('FM_HT_'));
+
+my %phenotype_values = (
+	'FM_HT_103' => 601.518,
+	'FM_HT_104' => 221.6135,
+	'FM_HT_105' => 662.087,
+	'FM_HT_106' => 612.37,
+	'FM_HT_107' => 198.089,
+	'FM_HT_202' => 250.228,
+	'FM_HT_203' => 245.679,
+	'FM_HT_204' => 235.825,
+	'FM_HT_205' => 415.062,
+	'FM_HT_206' => 548.4595,
+	'FM_HT_207' => 222.631,
+	'FM_HT_302' => 59.3506333333333,
+	'FM_HT_303' => 190.42435,
+	'FM_HT_304' => 347.7355,
+	'FM_HT_305' => 404.4815,
+	'FM_HT_306' => 38.8447,
+	'FM_HT_307' => 99.79065,
+);
+
+my $spatial_trait_id = add_trial_phenotypes($f, $trial_id,
+	'cass sink leaf|3-phosphoglyceric acid|ug/g|week 16', \%phenotype_values);
+
+# The (adjustment) view plots the adjustment itself, so one plot is given a
+# negative adjustment to make the view span -5 to 5 and reach the dark blue end
+# of the gradient.
+my %adjustments = map { $_ => 5.0 } keys %phenotype_values;
+$adjustments{'FM_HT_103'} = -5.0;
+set_trial_spatial_adjustments($f, $trial_id, $spatial_trait_id, \%adjustments);
+
+reset_trial_layout_state($f, $trial_id);
 
 $t->while_logged_in_as("curator", sub {
-	reload_trial_fieldmap(165);
+	reload_trial_fieldmap($trial_id);
 
 	# =========================================================================
 	# Assayed Trait Heatmap View
@@ -102,18 +132,18 @@ $t->while_logged_in_as("curator", sub {
 	$t->find_element_ok('//select[option[contains(text(),"checks and plot numbers")]]', 'xpath', 'Find control plots dropdown');
 
 	# Select the control plot
-	$t->click_option_ok('//select[option[contains(.,"checks and plot numbers")]]/option[contains(.,"CASS_6Genotypes_107")]', 'xpath', 'Select CASS_6Genotypes_107 control plot');
+	$t->click_option_ok('//select[option[contains(.,"checks and plot numbers")]]/option[contains(.,"FM_HT_107")]', 'xpath', 'Select FM_HT_107 control plot');
 
 	# Verify relationship text
-	$t->find_element_ok('//span[contains(.,"Plot: CASS_6Genotypes_107 contains Check: TMEB693")]', 'xpath', 'Verify control relationship text displayed');
+	$t->find_element_ok('//span[contains(.,"Plot: FM_HT_107 contains Check: TMEB693")]', 'xpath', 'Verify control relationship text displayed');
 
 	# Deselect control plot and verify relationship text clears
 	$t->click_option_ok('//select[option[contains(text(),"checks and plot numbers")]]/option[@value=""]', 'xpath', 'Select default checks and plot numbers option');
 	ok(!scalar(@{$t->driver->find_elements('//span[contains(text(),"contains Check:")]', 'xpath')}), 'Control relationship text is cleared');
 
 	# Re-select and test Hide button
-	$t->click_option_ok('//select[option[contains(.,"checks and plot numbers")]]/option[contains(.,"CASS_6Genotypes_107")]', 'xpath', 'Re-select CASS_6Genotypes_107 control plot');
-	$t->find_element_ok('//span[contains(.,"Plot: CASS_6Genotypes_107 contains Check: TMEB693")]', 'xpath', 'Verify control relationship text displayed again');
+	$t->click_option_ok('//select[option[contains(.,"checks and plot numbers")]]/option[contains(.,"FM_HT_107")]', 'xpath', 'Re-select FM_HT_107 control plot');
+	$t->find_element_ok('//span[contains(.,"Plot: FM_HT_107 contains Check: TMEB693")]', 'xpath', 'Verify control relationship text displayed again');
 	$t->click_ok('//button[contains(@class,"btn-default") and text()="Hide"]', 'xpath', 'Click Hide controls button');
 	$t->find_element_ok('//button[contains(text(),"View Controls")]', 'xpath', 'Verify View Controls button reappears');
 	ok(!scalar(@{$t->driver->find_elements('//select[option[contains(text(),"checks and plot numbers")]]', 'xpath')}), 'Control dropdown is hidden after clicking Hide');
