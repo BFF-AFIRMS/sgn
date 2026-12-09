@@ -610,7 +610,7 @@ sub get_breeding_programs {
 
     my $trial_row = $trial_rs -> first();
     my $rs;
-    my @projects;
+    my @projects = ();
 
     my @roles = defined $user ? $user->get_object->get_roles() : ();
 

@@ -19,6 +19,7 @@ sub search {
 	my %program_names_q = map { $_ => 1 } @$program_names;
 
 	my $ps = CXGN::BreedersToolbox::Projects->new({ schema => $self->bcs_schema });
+	# TBD: Filter by user
 	my $programs = $ps->get_breeding_programs();
 
 	my @available;

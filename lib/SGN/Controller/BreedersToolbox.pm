@@ -76,7 +76,7 @@ sub manage_trials : Path("/breeders/trials") Args(0) {
         $def_hash{$term_def[0]} = $term_def[1];
     }
 
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
     my @breeding_programs = @$breeding_programs;
     my @roles = $c->user->roles();
 
@@ -227,7 +227,7 @@ sub manage_nurseries : Path("/breeders/nurseries") Args(0) {
     }
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $bp = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
-    my $breeding_programs = $bp->get_breeding_programs();
+    my $breeding_programs = $bp->get_breeding_programs($c->user);
 
     $c->stash->{user_id} = $c->user()->get_object()->get_sp_person_id();
 
@@ -258,7 +258,7 @@ sub manage_crosses : Path("/breeders/crosses") Args(0) {
     }
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $bp = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
-    my $breeding_programs = $bp->get_breeding_programs();
+    my $breeding_programs = $bp->get_breeding_programs($c->user);
 
     my $crossingtrial = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
     my $crossing_trials = $crossingtrial->get_crossing_trials();
@@ -398,7 +398,7 @@ sub manage_upload :Path("/breeders/upload") Args(0) {
     }
 
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=> $schema } );
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
 
     my $genotyping_facilities = $c->config->{genotyping_facilities};
     my @facilities = split ',',$genotyping_facilities;
@@ -849,7 +849,7 @@ sub manage_genotyping : Path("/breeders/genotyping") Args(0) {
 
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=> $schema } );
 
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
 
     my %genotyping_trials_by_breeding_project = ();
 
@@ -927,7 +927,7 @@ sub manage_genotyping_projects : Path("/breeders/genotyping_projects") Args(0) {
     }
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
 
     my @breeding_programs = @$breeding_programs;
     my @roles = $c->user->roles();
@@ -971,7 +971,7 @@ sub manage_transformations : Path("/breeders/transformations") Args(0) {
     }
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $bp = CXGN::BreedersToolbox::Projects->new({ schema=>$schema });
-    my $breeding_programs = $bp->get_breeding_programs();
+    my $breeding_programs = $bp->get_breeding_programs($c->user);
 
 
     $c->stash->{user_id} = $c->user()->get_object()->get_sp_person_id();
@@ -1024,7 +1024,7 @@ sub manage_activities : Path("/breeders/activities") Args(0) {
     $c->stash->{user_id} = $c->user()->get_object()->get_sp_person_id();
 
     my $activity_project = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
-    my $breeding_programs = $activity_project->get_breeding_programs();
+    my $breeding_programs = $activity_project->get_breeding_programs($c->user);
     my @breeding_programs = @$breeding_programs;
     my $locations = $activity_project->get_all_locations_by_breeding_program();
 
@@ -1061,7 +1061,7 @@ sub manage_propagations : Path("/breeders/propagations") Args(0) {
     }
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $bp = CXGN::BreedersToolbox::Projects->new({ schema=>$schema });
-    my $breeding_programs = $bp->get_breeding_programs();
+    my $breeding_programs = $bp->get_breeding_programs($c->user);
 
 
     $c->stash->{user_id} = $c->user()->get_object()->get_sp_person_id();

@@ -36,7 +36,7 @@ sub get_breeding_programs : Path('/ajax/breeders/all_programs') Args(0) {
     my $sp_person_id = $c->user() ? $c->user->get_object()->get_sp_person_id() : undef;
     my $po = CXGN::BreedersToolbox::Projects->new( { schema => $c->dbic_schema("Bio::Chado::Schema", undef, $sp_person_id) });
 
-    my $breeding_programs = $po->get_breeding_programs();
+    my $breeding_programs = $po->get_breeding_programs($c->user);
 
     $c->stash->{rest} = $breeding_programs;
 }

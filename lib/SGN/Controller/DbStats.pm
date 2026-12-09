@@ -13,7 +13,7 @@ sub dbstats :Path('/breeders/dbstats') Args(0) {
     my $sp_person_id = $c->user() ? $c->user->get_object()->get_sp_person_id() : undef;
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado', $sp_person_id);
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=> $schema } );
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
     #print STDERR Dumper $breeding_programs;
 
     $c->stash->{breeding_programs} = $breeding_programs;

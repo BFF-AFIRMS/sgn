@@ -27,7 +27,7 @@ sub get_trials : Path('/ajax/breeders/get_trials') Args(0) {
     my $sp_person_id = $c->user() ? $c->user->get_object()->get_sp_person_id() : undef;
     my $p = CXGN::BreedersToolbox::Projects->new( { schema => $c->dbic_schema("Bio::Chado::Schema", undef, $sp_person_id) } );
 
-    my $projects = $p->get_breeding_programs();
+    my $projects = $p->get_breeding_programs($c->user);
 
     my %data = ();
     foreach my $project (@$projects) {
@@ -53,7 +53,7 @@ sub get_trials_with_folders : Path('/ajax/breeders/get_trials_with_folders') Arg
     }
     my $filename = $dir."/entire_jstree_html_$tree_type.txt";
 
-    _write_cached_folder_tree($schema, $tree_type, $filename);
+    _write_cached_folder_tree($schema, $tree_type, $filename, $c);
 
     $c->stash->{rest} = { status => 1 };
 }
@@ -80,7 +80,7 @@ sub get_trials_with_folders_cached : Path('/ajax/breeders/get_trials_with_folder
     close($fh);
 
     if (!$html) {
-        $html = _write_cached_folder_tree($schema, $tree_type, $filename);
+        $html = _write_cached_folder_tree($schema, $tree_type, $filename, $c);
     }
 
     #print STDERR $html;
@@ -91,9 +91,10 @@ sub _write_cached_folder_tree {
     my $schema = shift;
     my $tree_type = shift;
     my $filename = shift;
+    my $c = shift;
     my $p = CXGN::BreedersToolbox::Projects->new( { schema => $schema  } );
 
-    my $projects = $p->get_breeding_programs();
+    my $projects = $p->get_breeding_programs($c->user);
 
     my $html = "";
     my $folder_obj = CXGN::Trial::Folder->new( { bcs_schema => $schema, folder_id => @$projects[0]->[0] });

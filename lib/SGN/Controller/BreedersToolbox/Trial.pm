@@ -77,7 +77,7 @@ sub trial_create_page : Path('/breeders/trial/create') Args(0) {
 
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
     my $program_object = CXGN::BreedersToolbox::Projects->new( { schema => $schema });
-    my $breeding_programs = $program_object->get_breeding_programs();
+    my $breeding_programs = $program_object->get_breeding_programs($c->user);
     my $locations = $program_object->get_all_locations_by_breeding_program();
 
     my $field_management_factors = $c->config->{management_factor_types};

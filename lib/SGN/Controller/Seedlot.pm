@@ -36,7 +36,7 @@ sub seedlots :Path('/breeders/seedlots') :Args(0) {
     }
 
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=> $schema } );
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user);
 
     my $default_seedlot_material_type = $c->config->{default_seedlot_material_type};
 

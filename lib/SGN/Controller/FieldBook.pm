@@ -38,7 +38,7 @@ sub field_book :Path("/fieldbook") Args(0) {
     my @projects = ();
     my @file_metadata = ();
     my $bp = CXGN::BreedersToolbox::Projects->new( { schema=>$schema });
-    my $breeding_programs = $bp->get_breeding_programs();
+    my $breeding_programs = $bp->get_breeding_programs($c->user);
     my @layout_files = ();
     my @phenotype_files = ();
     my @removed_phenotype_files = ();

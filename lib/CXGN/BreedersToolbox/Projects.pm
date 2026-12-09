@@ -60,7 +60,7 @@ sub get_breeding_programs {
     my $rs = $self->schema->resultset('Project::Project')->search( { 'projectprops.type_id'=>$breeding_program_cvterm_id }, { join => 'projectprops', order_by => { -asc => 'name'}}  );
 
     my @roles = defined $user ? $user->get_object->get_roles() : ();
-    my @projects;
+    my @projects = ();
     while (my $row = $rs->next()) {
 
         if (defined $user && ! grep { $_ eq $row->name() } @roles){
@@ -101,7 +101,7 @@ sub get_breeding_programs_by_trial {
 
     my $trial_row = $trial_rs -> first();
     my $rs;
-    my @projects;
+    my @projects = ();
     my @roles = defined $user ? $user->get_object->get_roles() : ();
 
     if ($trial_row) {

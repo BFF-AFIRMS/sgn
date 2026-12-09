@@ -3762,7 +3762,7 @@ sub privileges_denied {
 	     return 0;
     }
 
-    my $breeding_programs = $c->stash->{trial}->get_breeding_programs();
+    my $breeding_programs = $c->stash->{trial}->get_breeding_programs($c->user);
 
     if ( ($c->user->check_roles('submitter')) && ( $c->user->check_roles($breeding_programs->[0]->[1]))) {
 	return 0;

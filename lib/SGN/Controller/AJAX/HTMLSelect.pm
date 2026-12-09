@@ -89,10 +89,9 @@ sub get_breeding_program_select : Path('/ajax/html/select/breeding_programs') Ar
     my $empty = $c->req->param("empty") || "";
     my $sp_person_id = $c->user() ? $c->user->get_object()->get_sp_person_id() : undef;
 
-    my $breeding_programs = CXGN::BreedersToolbox::Projects->new( { schema => $c->dbic_schema("Bio::Chado::Schema", undef, $sp_person_id) } )->get_breeding_programs();
-
+    my $breeding_programs = CXGN::BreedersToolbox::Projects->new( { schema => $c->dbic_schema("Bio::Chado::Schema", undef, $sp_person_id) } )->get_breeding_programs($c->user);
     if ($empty) { unshift @$breeding_programs, [ "", "Please select a program" ]; }
-    my $default = $c->req->param("default") || @$breeding_programs[0]->[0];
+    my $default = $c->req->param("default") || (scalar @$breeding_programs > 0 ? @$breeding_programs[0]->[0] : 'testing');
 
     my $html = simple_selectbox_html(
       name => $name,
@@ -288,7 +287,7 @@ sub get_projects_select : Path('/ajax/html/select/projects') Args(0) {
 
     my $projects;
     if (!$breeding_program_id && !$breeding_program_name) {
-        $projects = $p->get_breeding_programs();
+        $projects = $p->get_breeding_programs($c->user);
     } elsif ($breeding_program_id){
         push @$projects, [$breeding_program_id];
     } else {
@@ -399,7 +398,7 @@ sub get_trials_select : Path('/ajax/html/select/trials') Args(0) {
 
     my $projects;
     if (!$breeding_program_id && !$breeding_program_name) {
-        $projects = $p->get_breeding_programs();
+        $projects = $p->get_breeding_programs($c->user);
     } elsif ($breeding_program_id){
         push @$projects, [$breeding_program_id];
     } else {
@@ -498,7 +497,7 @@ sub get_genotyping_trials_select : Path('/ajax/html/select/genotyping_trials') A
 
     my $projects;
     if (!$breeding_program_id && !$breeding_program_name) {
-        $projects = $p->get_breeding_programs();
+        $projects = $p->get_breeding_programs($c->user);
     } elsif ($breeding_program_id){
         push @$projects, [$breeding_program_id];
     } else {
@@ -578,7 +577,7 @@ sub get_label_data_source_select : Path('/ajax/html/select/label_data_sources') 
     my $public_lists = CXGN::List::available_public_lists($c->dbc->dbh() );
 
     my $p = CXGN::BreedersToolbox::Projects->new( { schema => $c->dbic_schema("Bio::Chado::Schema", undef, $user_id) } );
-    my $projects = $p->get_breeding_programs();
+    my $projects = $p->get_breeding_programs($c->user);
 
     my (@field_trials, @crossing_experiments, @genotyping_trials) = [];
     foreach my $project (@$projects) {
@@ -1512,7 +1511,7 @@ sub get_crosses_select : Path('/ajax/html/select/crosses') Args(0) {
 
     my $projects;
     if (!$breeding_program_id && !$breeding_program_name) {
-        $projects = $p->get_breeding_programs();
+        $projects = $p->get_breeding_programs($c->user);
     } elsif ($breeding_program_id){
         push @$projects, [$breeding_program_id];
     } else {
