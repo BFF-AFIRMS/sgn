@@ -393,7 +393,7 @@ sub update {
  
 	# get program roles
 	my $program_object = CXGN::BreedersToolbox::Projects->new( { schema => $schema });
-	my $program_ref = $program_object->get_breeding_programs_by_trial($trial_id);
+	my $program_ref = $program_object->get_breeding_programs_by_trial($trial_id, $c->user);
 
 	my $program_array = @$program_ref[0];
 	my $breeding_program_name = @$program_array[1];

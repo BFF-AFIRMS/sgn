@@ -109,13 +109,21 @@ sub trial_info : Chained('trial_init') PathPart('') Args(0) {
     my $format = $c->req->param("format");
     #print STDERR $format;
     my $user = $c->user();
+
     if (!$user) {
 	$c->res->redirect( uri( path => '/user/login', query => { goto_url => $c->req->uri->path_query } ) );
 	return;
     }
 
     my $schema = $c->dbic_schema('Bio::Chado::Schema', 'sgn_chado');
+
     my $trial = $c->stash->{trial};
+    if (!$trial->can_read($user) ){
+        $c->stash->{message} = "You are not authorized to access this trial.";
+        $c->stash->{template} = '/access/access_denied.mas';
+        return;
+    }
+
     my $program_object = CXGN::BreedersToolbox::Projects->new( { schema => $schema });
 
     if (!$program_object->trial_exists($c->stash->{trial_id})) {

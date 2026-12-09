@@ -52,15 +52,20 @@ sub trial_exists {
 
 sub get_breeding_programs {
     my $self = shift;
+    my $user = shift;
 
 
     my $breeding_program_cvterm_id = $self->get_breeding_program_cvterm_id();
 
     my $rs = $self->schema->resultset('Project::Project')->search( { 'projectprops.type_id'=>$breeding_program_cvterm_id }, { join => 'projectprops', order_by => { -asc => 'name'}}  );
 
+    my @roles = defined $user ? $user->get_object->get_roles() : ();
     my @projects;
     while (my $row = $rs->next()) {
 
+        if (defined $user && ! grep { $_ eq $row->name() } @roles){
+            next;
+        }
         my @project_array = ($row->project_id);
         my $references = CXGN::BrAPI::v2::ExternalReferences->new({
             bcs_schema => $self->schema,
@@ -84,6 +89,7 @@ sub get_breeding_programs {
 sub get_breeding_programs_by_trial {
     my $self = shift;
     my $trial_id = shift;
+    my $user = shift;
 
     my $breeding_program_cvterm_id = $self->get_breeding_program_cvterm_id();
     my $breeding_program_rel_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($self->schema, 'breeding_program_trial_relationship', 'project_relationship')->cvterm_id();
@@ -96,11 +102,15 @@ sub get_breeding_programs_by_trial {
     my $trial_row = $trial_rs -> first();
     my $rs;
     my @projects;
+    my @roles = defined $user ? $user->get_object->get_roles() : ();
 
     if ($trial_row) {
 	$rs = $self->schema->resultset('Project::Project')->search( { 'me.project_id' => $trial_row->object_project_id(), 'projectprops.type_id'=>$breeding_program_cvterm_id }, { join => 'projectprops' }  );
 
 	while (my $row = $rs->next()) {
+        if (defined $user && ! grep { $_ eq $row->name() } @roles){
+            next;
+        }
 	    push @projects, [ $row->project_id, $row->name, $row->description ];
 	}
     }

@@ -235,7 +235,7 @@ sub update_crossingproject {
     }
 
     my $program_object = CXGN::BreedersToolbox::Projects->new( { schema => $schema });
-    my $program_ref = $program_object->get_breeding_programs_by_trial($crossingproj_id);
+    my $program_ref = $program_object->get_breeding_programs_by_trial($crossingproj_id, $self->context->user);
 
     my $program_array = @$program_ref[0];
     my $breeding_program_name = @$program_array[1];

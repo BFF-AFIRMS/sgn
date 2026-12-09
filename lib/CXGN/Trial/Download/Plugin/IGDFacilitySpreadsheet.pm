@@ -119,6 +119,7 @@ sub download {
 
     foreach my $k (sort wellsort (keys %{$layout})) { 
 	$ws->write(2 + $line, 0, "NextGen Cassava");
+	# TBD: Filter by user
 	my $breeding_program_data = $t->get_breeding_programs();
 	my $breeding_program_name = "";
 	if ($breeding_program_data->[0]) { 

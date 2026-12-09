@@ -602,6 +602,7 @@ sub get_location_country_name {
 
 sub get_breeding_programs {
     my $self = shift;
+    my $user = shift;
 
     my $breeding_program_cvterm_id = $self->get_breeding_program_cvterm_id();
 
@@ -611,10 +612,15 @@ sub get_breeding_programs {
     my $rs;
     my @projects;
 
+    my @roles = defined $user ? $user->get_object->get_roles() : ();
+
     if ($trial_row) {
 	$rs = $self->bcs_schema->resultset('Project::Project')->search( { 'me.project_id' => $trial_row->object_project_id(), 'projectprops.type_id'=>$breeding_program_cvterm_id }, { join => 'projectprops' }  );
 
 	while (my $row = $rs->next()) {
+        if (defined $user && ! grep { $_ eq $row->name() } @roles){
+            next;
+        }
 	    push @projects, [ $row->project_id, $row->name, $row->description ];
 	}
     }
@@ -6218,6 +6224,34 @@ sub update_metadata {
     if ($@) {
         return "An error occurred setting the new trial details of trial " . $self->get_name() . ": $@";
     }
+}
+
+=head2 function user_can_read()
+
+ Usage:         $trial->user_can_read($user);
+ Desc:          Check if the user can read the project based on the read_role projectprop
+ Ret:           1 if the user has read permissions, otherwise 0
+ Args:          user = CXGN::People::Person
+ Side Effects:
+ Example:       $trial->user_can_read($user);
+
+=cut
+sub can_read {
+    my $self = shift;
+    my $user = shift;
+
+    my $schema = $self->bcs_schema;
+    my $trial_id = $self->get_trial_id();
+    my @roles = $user->get_object->get_roles();
+    my $read_role_id = SGN::Model::Cvterm->get_cvterm_row($schema, 'read_role', 'project_property')->cvterm_id();
+    my $count = $schema->storage->dbh()->selectrow_array(
+        "select count(projectprop_id) from projectprop
+        join sgn_people.sp_roles on (projectprop.value::decimal = sp_roles.sp_role_id)
+        where project_id = ? and type_id = ? and sp_roles.name = ANY (?)",
+        undef,
+        ($trial_id, $read_role_id, \@roles)
+    );
+    return $count > 0 ? 1 : 0;
 }
 
 

@@ -41,7 +41,7 @@ sub manage_breeding_programs : Path("/breeders/manage_programs") :Args(0) {
 
     my $projects = CXGN::BreedersToolbox::Projects->new( { schema=> $schema } );
 
-    my $breeding_programs = $projects->get_breeding_programs();
+    my $breeding_programs = $projects->get_breeding_programs($c->user());
 
     $c->stash->{breeding_programs} = $breeding_programs;
     $c->stash->{user} = $c->user();

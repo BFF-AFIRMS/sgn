@@ -33,6 +33,7 @@ sub search {
     }
 
     my $p = CXGN::BreedersToolbox::Projects->new( { schema => $schema  } );
+    # TBD: Filter by user
     my $programs = $p->get_breeding_programs();
 
     foreach my $program (@$programs) {
