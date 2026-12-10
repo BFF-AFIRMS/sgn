@@ -95,6 +95,7 @@ our @EXPORT = qw/
     test_print_field_map_ok
     test_download_heatmap_image_ok
     download_spatial_layout_ok
+    expected_layout_csv
     create_test_trial
     cassava_demo_layout
     create_trial_from_plots
@@ -1571,4 +1572,186 @@ sub reload_trial_fieldmap {
 	$t->click_ok('pheno_heatmap_onswitch', 'id', 'Open fieldmap section');
 	$t->wait_for_working_dialog();
 	$t->find_element_ok('//*[@id="' . $svg_id . '"]', 'xpath', 'Find fieldmap SVG');
+}
+
+=head2 expected_layout_csv
+
+  my $csv = expected_layout_csv($f,
+      trial_id    => 165,
+      rows        => 7,
+      cols        => 4,
+      columns     => ['Accession Name', 'Plot Number'],
+      invert_rows => 1,
+      top_border  => 1, left_border => 1, right_border => 1, bottom_border => 0,
+  );
+
+Rebuilds the spatial layout CSV the widget downloads, for a trial and a given
+layout state, and returns it as a string.
+
+The downloaded CSV is built in the browser from the grid the widget is
+displaying, so it follows the layout settings as well as the trial: cells are
+keyed by each plot's own row and column, so a gap inside a row stays a gap
+rather than pulling the next row's plots forward. C<rows> and C<cols> are the
+bounds the widget is currently showing, which is what the row and column
+headers and the border rows are drawn from.
+
+This exists so a test can assert on the CSV without committing a fixture which
+only matches one database - such a fixture has to name the plots and quote their
+stock ids.
+
+C<columns> takes the widget's own checkbox labels (from the Download Spatial
+Layout Customizer modal). The order of the lines within a cell follows the
+widget's order, not the order given here. C<Seedlot Name> is accepted but adds
+nothing, because the widget does not render it.
+
+C<x_reversed> and C<y_reversed> mirror the axis orientation flags a trial can
+store, which flip the end a row or column number counts from.
+
+=cut
+
+# Assemble the CSV from plots already in the order the widget lays them out
+# (ascending plot number). Kept apart from the database lookup so the arithmetic
+# can be exercised without a fixture.
+sub _layout_csv_from_plots {
+	my ($plots, %opts) = @_;
+
+	my $rows = $opts{rows};
+	my $cols = $opts{cols};
+	die "expected_layout_csv needs rows and cols" unless $rows && $cols;
+
+	my $min_col = 1;
+	my $min_row = 1;
+	my $max_col = $cols;
+	my $max_row = $rows;
+
+	my %wanted = map { $_ => 1 } @{ $opts{columns} || [] };
+	my @value_for = (
+		[ 'Accession Name' => sub { $_[0]->{accession_name} } ],
+		[ 'Plot Name'      => sub { $_[0]->{plot_name} } ],
+		[ 'Plot ID'        => sub { $_[0]->{plot_id} } ],
+		[ 'Plot Number'    => sub { $_[0]->{plot_number} } ],
+		[ 'Family'         => sub { $_[0]->{family_name} } ],
+		[ 'Cross'          => sub { $_[0]->{cross_name} } ],
+	);
+
+	# Cells are placed by each plot's own row and column, which is what the
+	# widget does: a gap inside a row stays a gap instead of pulling the next
+	# row's plots forward. Plots arrive in ascending plot number, and the
+	# layout stores the coordinates that the serpentine recalculation assigned.
+	my @grid;
+	for my $plot (@$plots) {
+		my $row = $plot->{row_number};
+		my $col = $plot->{col_number};
+		next unless defined $row && defined $col;
+		next if $row < $min_row || $row > $max_row;
+		next if $col < $min_col || $col > $max_col;
+
+		my @lines;
+		for my $spec (@value_for) {
+			next unless $wanted{ $spec->[0] };
+			my $value = $spec->[1]->($plot);
+			push @lines, $value if defined $value && length $value;
+		}
+		$grid[$row - $min_row][$col - $min_col] = join("\n", @lines);
+	}
+
+	my $invert_rows = $opts{invert_rows} ? 1 : 0;
+	my $invert_cols = $opts{invert_cols} ? 1 : 0;
+	my $y_reversed  = $opts{y_reversed}  ? 1 : 0;
+	my $x_reversed  = $opts{x_reversed}  ? 1 : 0;
+
+	# Borders are drawn on the edge the user sees, so inverting swaps which
+	# stored edge they apply to.
+	my $border_top    = $opts{top_border}    ? 1 : 0;
+	my $border_bottom = $opts{bottom_border} ? 1 : 0;
+	my $border_left   = $opts{left_border}   ? 1 : 0;
+	my $border_right  = $opts{right_border}  ? 1 : 0;
+	my $eff_top    = $invert_rows ? $border_bottom : $border_top;
+	my $eff_bottom = $invert_rows ? $border_top    : $border_bottom;
+	my $eff_left   = $invert_cols ? $border_right  : $border_left;
+	my $eff_right  = $invert_cols ? $border_left   : $border_right;
+
+	my $label = defined $opts{border_label} ? $opts{border_label} : 'Border';
+	my $quote = sub { defined $_[0] ? qq{"$_[0]"} : '""' };
+
+	# Column headers are the stored column numbers, in the order displayed.
+	my @columns_in_order = ($invert_cols == $x_reversed)
+		? ($min_col .. $max_col)
+		: reverse($min_col .. $max_col);
+	my @header = map { "$_" } @columns_in_order;
+	unshift @header, '' if $eff_left;
+	push    @header, '' if $eff_right;
+
+	my @rows_as_displayed = $invert_rows ? @grid : reverse @grid;
+
+	my $csv = '';
+
+	# A full row of border cells. A blank label yields an empty quoted cell,
+	# which is how the widget renders the "empty" border style.
+	my @border_row = map { $quote->($label) } @columns_in_order;
+	unshift @border_row, $quote->($label) if $eff_left;
+	push    @border_row, $quote->($label) if $eff_right;
+	unshift @border_row, '';
+
+	$csv = join(',', @border_row) . "\n" . $csv if $eff_top;
+
+	my $row_number = 0;
+	for my $display_row (@rows_as_displayed) {
+		my @cells = map { $quote->($_) } @{ $display_row || [] };
+		for my $i (0 .. $#columns_in_order) {
+			$cells[$i] = '""' if !defined $cells[$i];
+		}
+
+		@cells = reverse @cells if $invert_cols;
+		unshift @cells, $quote->($label) if $eff_left;
+		push    @cells, $quote->($label) if $eff_right;
+
+		my $label_for_row = ($invert_rows != $y_reversed)
+			? $min_row + $row_number
+			: $max_row - $row_number;
+
+		$csv .= join(',', $label_for_row, @cells) . "\n";
+		$row_number++;
+	}
+
+	$csv .= join(',', @border_row) . "\n" if $eff_bottom;
+
+	# The header is written last, so it ends up above any top border row.
+	$csv = join(',', 'Rows/Columns', @header) . "\n" . $csv;
+
+	return $csv;
+}
+
+sub expected_layout_csv {
+	my ($fixture, %opts) = @_;
+
+	my $trial_id = $opts{trial_id} or die "expected_layout_csv needs a trial_id";
+
+	my $layout = CXGN::Trial::TrialLayout->new({
+		schema          => $fixture->bcs_schema,
+		trial_id        => $trial_id,
+		experiment_type => 'field_layout',
+	});
+	my $design = $layout->get_design || {};
+
+	# The widget lays plots out in ascending plot number, which is the level
+	# code it reads from BrAPI.
+	my @plots = map {
+		my $p = $design->{$_};
+		{
+			plot_name      => $p->{plot_name},
+			plot_id        => $p->{plot_id},
+			plot_number    => $p->{plot_number},
+			row_number     => $p->{row_number},
+			col_number     => $p->{col_number},
+			accession_name => $p->{accession_name},
+			family_name    => $p->{family_name},
+			cross_name     => $p->{cross_name},
+		}
+	} sort { $a <=> $b } grep { /^\d+$/ } keys %$design;
+
+	$opts{border_label} = 'Border' unless defined $opts{border_label};
+	$opts{border_label} = '' if $opts{border_label} eq 'empty';
+
+	return _layout_csv_from_plots(\@plots, %opts);
 }
