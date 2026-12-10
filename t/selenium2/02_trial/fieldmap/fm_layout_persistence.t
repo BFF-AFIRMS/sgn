@@ -1,56 +1,43 @@
+=head1 DESCRIPTION
+
+Coverage of saving a trial's layout display settings to the database and reading
+them back after a reload: the colour, label and size options, the invert flags,
+the four border selections, the north arrow angle, and the secondary axis labels
+and values. It also covers the two toolbar actions that need a stored layout -
+the section header's Download Spatial Layout button and Print Fieldmap.
+
+The settings live in two different stores, which is why the persistence checks
+below read them back through the UI rather than from a single place: the display
+options are kept in each plot's additional-information blob, while the north
+arrow and secondary axis are project properties.
+
+The trial is created by this file, and the layout is deleted and rebuilt into a
+known starting state before anything is submitted, so nothing here depends on
+which other file ran first. The trial's own layout rows are new, so
+clean_up_db removes what this file writes.
+
+=cut
+
 use lib 't/lib';
 use strict;
 use warnings;
 
 use Test::More;
 
-use SGN::Test::WWW::WebDriver;
-use SGN::Test::Fixture;
-my $t = SGN::Test::WWW::WebDriver->new();
-my $f = SGN::Test::Fixture->new();
-
-use Selenium::Waiter qw(wait_until);
-use Selenium::Firefox::Profile;
-
 use Shared::Fieldmap;
 
-# -----------------------------------------------------------------------------
-# Browser Profile Setup: Automatically save CSV downloads to /downloads directory
-# -----------------------------------------------------------------------------
-my $profile = Selenium::Firefox::Profile->new;
-$profile->set_preference( 'browser.download.folderList', 2 );
-$profile->set_preference( 'browser.download.dir', '/downloads' );
-$profile->set_preference( 'browser.helperApps.neverAsk.saveToDisk', 'application/csv,text/csv,image/png' );
-$profile->set_preference( 'dom.disable_open_during_load', \0 );
+my ($t, $f) = init_fieldmap_tests();
 
-my $driver = Selenium::Remote::Driver->new(
-    firefox_profile    => $profile,
-    base_url           => $ENV{SGN_TEST_SERVER},
-    remote_server_addr => $ENV{SGN_REMOTE_SERVER_ADDR} || 'localhost'
-);
-$t->driver($driver);
+my $trial_id = create_trial_from_plots('FM_Persistence_Trial', cassava_demo_layout('FM_LP_'));
 
-# -----------------------------------------------------------------------------
-# Field Map Test Context
-# -----------------------------------------------------------------------------
-# Share the browser session and fixture with the helper functions (and reuse the
-# layout constants, such as the SVG id and plot fill colors, that they define)
-init_fieldmap_tests(t => $t, f => $f);
-
-setup_fieldmap_fixture($f);
-
-# -----------------------------------------------------------------------------
-# Test Suite
-# -----------------------------------------------------------------------------
-
-reset_trial_layout_state($f, 165);
+reset_trial_layout_state($f, $trial_id);
 
 $t->while_logged_in_as("curator", sub {
 
 	# =========================================================================
 	# Navigation & Initial Field Map Loading
 	# =========================================================================
-	reload_trial_fieldmap(165);
+	reload_trial_fieldmap($trial_id);
 
 	# =========================================================================
 	# Delete Spatial Layout
@@ -60,7 +47,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->accept_alert_ok("Accept Field map deletion successful Dialog Box");
 
 	# Reset fieldmap state
-	reload_trial_fieldmap(165);
+	reload_trial_fieldmap($trial_id);
 
 	# =========================================================================
 	# Starting Grid State
@@ -128,7 +115,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->wait_for_network_idle();
 
 	# Reload page and verify all submitted changes were persisted to database
-	$t->get_ok('/breeders/trial/165', 'Reload trial 165 page to verify persistence');
+	$t->get_ok("/breeders/trial/${trial_id}", "Reload trial $trial_id page to verify persistence");
 	$t->click_ok('pheno_heatmap_onswitch', 'id', 'Open fieldmap section on reloaded page');
 	$t->wait_for_working_dialog();
 	$t->find_element_ok('//*[@id="' . $svg_id . '"]', 'xpath', 'Find fieldmap SVG on reloaded page');
@@ -177,7 +164,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->wait_for_network_idle();
 
 	# Reload page and verify secondary axis remains cleared in database and UI
-	$t->get_ok('/breeders/trial/165', 'Reload trial 165 page to verify persistence of cleared secondary axis');
+	$t->get_ok("/breeders/trial/${trial_id}", "Reload trial $trial_id page to verify persistence of cleared secondary axis");
 	$t->click_ok('pheno_heatmap_onswitch', 'id', 'Open fieldmap section on reloaded page');
 	$t->wait_for_working_dialog();
 	$t->find_element_ok('//*[@id="' . $svg_id . '"]', 'xpath', 'Find fieldmap SVG on reloaded page');
@@ -196,7 +183,6 @@ $t->while_logged_in_as("curator", sub {
 	# Print Field Map Action (Field Map View)
 	# =========================================================================
 	test_print_field_map_ok('Field Map View');
-
 });
 
 $t->driver->quit();
