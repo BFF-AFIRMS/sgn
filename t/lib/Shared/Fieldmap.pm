@@ -44,7 +44,6 @@ use Selenium::Remote::Driver;
 our @EXPORT = qw/
     init_fieldmap_tests
     new_fieldmap_driver
-    setup_fieldmap_fixture
     reset_trial_layout_state
 
     $svg_id
@@ -174,99 +173,6 @@ sub init_fieldmap_tests {
 	$f = defined $args{f} ? $args{f} : SGN::Test::Fixture->new();
 
 	return ($t, $f);
-}
-
-=head2 setup_fieldmap_fixture
-
-  my $spatial_trait_id = setup_fieldmap_fixture($f, 165);
-
-Applies the fixture mutations shared by the field map tests: marks plot
-C<CASS_6Genotypes_107> as a control, and stores spatial adjustments for the
-given trial. Returns the assayed trait id the adjustments are stored against.
-
-Both operations replace what they own rather than adding to it, so calling this
-again - from another test file, or on a database a previous run already touched
-- leaves one C<is a control> row, one C<stock_additional_info> row holding
-C<{"is_a_control": 1}>, and one spatial adjustment row for the trial.
-
-=cut
-
-sub setup_fieldmap_fixture {
-	my ($fixture, $trial_id) = @_;
-	$fixture ||= $f;
-	$trial_id ||= 165;
-
-	my $schema = $fixture->bcs_schema;
-
-	# Mark plot CASS_6Genotypes_107 as a control. Existing rows for these two
-	# properties are removed first: create_stockprops only skips creation when
-	# an identical value is already stored, and appends a new ranked row for a
-	# differing one. Two stock_additional_info rows would make the plot come
-	# back twice from the layout query, so replace rather than add.
-	my $plot = $schema->resultset('Stock::Stock')->find({ uniquename => 'CASS_6Genotypes_107' })
-		or die "Plot CASS_6Genotypes_107 not found in fixture database";
-	my @control_prop_type_ids = map {
-		SGN::Model::Cvterm->get_cvterm_row($schema, $_, 'stock_property')->cvterm_id()
-	} ('is a control', 'stock_additional_info');
-	$schema->resultset('Stock::Stockprop')->search({
-		stock_id => $plot->stock_id(),
-		type_id  => \@control_prop_type_ids,
-	})->delete_all();
-	$plot->create_stockprops({
-		'is a control'          => 1,
-		'stock_additional_info' => '{"is_a_control": 1}',
-	});
-
-	# Get an assayed trait id
-	my $trait_sth = $fixture->dbh->prepare(<<'EOSQL');
-	SELECT DISTINCT pheno.observable_id
-	FROM project p
-	JOIN nd_experiment_project nep ON p.project_id = nep.project_id
-	JOIN nd_experiment_phenotype nep2 ON nep.nd_experiment_id = nep2.nd_experiment_id
-	JOIN phenotype pheno ON nep2.phenotype_id = pheno.phenotype_id
-	JOIN cvterm ON pheno.observable_id = cvterm.cvterm_id
-	WHERE p.project_id = ? AND cvterm.name LIKE 'cass sink leaf%3-phosphoglyceric acid%'
-	LIMIT 1;
-EOSQL
-	$trait_sth->execute($trial_id);
-	my ($spatial_trait_id) = $trait_sth->fetchrow_array();
-	if (!$spatial_trait_id) {
-		die "No assayed trait matching 'cass sink leaf%3-phosphoglyceric acid%' found for trial $trial_id in fixture database";
-	}
-
-	# Get all plot uniquenames
-	my $plot_sth = $fixture->dbh->prepare(<<'EOSQL');
-	SELECT DISTINCT s.uniquename
-	FROM project p
-	JOIN nd_experiment_project nep ON p.project_id = nep.project_id
-	JOIN nd_experiment_stock nes ON nep.nd_experiment_id = nes.nd_experiment_id
-	JOIN stock s ON nes.stock_id = s.stock_id
-	JOIN cvterm t ON s.type_id = t.cvterm_id
-	WHERE p.project_id = ? AND t.name = 'plot';
-EOSQL
-	$plot_sth->execute($trial_id);
-
-	# Assign spatial adjustments to each plot
-	my %spatial_adj;
-	while (my ($plot_uniquename) = $plot_sth->fetchrow_array()) {
-		$spatial_adj{$plot_uniquename} = { "$spatial_trait_id" => 5.0 };
-	}
-	$spatial_adj{'CASS_6Genotypes_103'} = { "$spatial_trait_id" => -5.0 };
-
-	# Store spatial adjustments for the trial
-	my $spatial_cvterm = SGN::Model::Cvterm->get_cvterm_row($fixture->bcs_schema, 'spatially_corrected_trait_adjustments_json', 'project_property');
-	$fixture->bcs_schema->resultset('Project::Projectprop')->search({
-		project_id => $trial_id,
-		type_id    => $spatial_cvterm->cvterm_id(),
-	})->delete_all();
-	$fixture->bcs_schema->resultset('Project::Projectprop')->create({
-		project_id => $trial_id,
-		type_id    => $spatial_cvterm->cvterm_id(),
-		value      => encode_json(\%spatial_adj),
-		rank       => 0,
-	});
-
-	return $spatial_trait_id;
 }
 
 =head2 reset_trial_layout_state
