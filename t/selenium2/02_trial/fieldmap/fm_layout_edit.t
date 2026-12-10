@@ -194,10 +194,15 @@ $t->while_logged_in_as("curator", sub {
 	# fixture, so it does not encode this database's stock ids.
 	my $expected_csv_path = "/tmp/Trial_${trial_id}_spatial_layout_expected.csv";
 
+	# The dimension changes above renumbered every plot serpentine over the new
+	# 4 column by 7 row bounds, and that recalculation is never submitted, so the
+	# layout in the database still holds the original coordinates. Recompute the
+	# displayed positions instead of reading them back.
 	my %layout_state = (
 		trial_id    => $trial_id,
 		rows        => 7,
 		cols        => 4,
+		recalculate => 1,
 		invert_rows => 1,
 		top_border  => 1, left_border => 1, right_border => 1, bottom_border => 0,
 	);

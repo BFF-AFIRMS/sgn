@@ -1604,6 +1604,14 @@ Layout Customizer modal). The order of the lines within a cell follows the
 widget's order, not the order given here. C<Seedlot Name> is accepted but adds
 nothing, because the widget does not render it.
 
+C<recalculate> says the grid was renumbered by a dimension change rather than
+read back from the layout. That recalculation happens in the browser and is
+never submitted, so the coordinates in the database still describe the previous
+grid; setting this lays the plots out serpentine over C<rows> and C<cols> in
+ascending plot number, which is what the widget displays. Leave it unset when
+the grid only differs from the stored layout by rotation or inverting, since
+those transform the display without moving the plots in the database.
+
 C<x_reversed> and C<y_reversed> mirror the axis orientation flags a trial can
 store, which flip the end a row or column number counts from.
 
@@ -1634,17 +1642,42 @@ sub _layout_csv_from_plots {
 		[ 'Cross'          => sub { $_[0]->{cross_name} } ],
 	);
 
-	# Cells are placed by each plot's own row and column, which is what the
-	# widget does: a gap inside a row stays a gap instead of pulling the next
-	# row's plots forward. Plots arrive in ascending plot number, and the
-	# layout stores the coordinates that the serpentine recalculation assigned.
+	# Where each plot sits in the grid. Normally that is the coordinate the
+	# layout stores. Changing the dimensions, though, makes the widget
+	# recalculate every coordinate serpentine over the new bounds without
+	# writing anything back, so for that case the displayed positions have to
+	# be recomputed here: C<recalculate> says which, and plots are laid out in
+	# ascending plot number, which is the order the widget fills them in.
+	my %position;
+	if ($opts{recalculate}) {
+		my $idx = 0;
+		for my $row ($min_row .. $max_row) {
+			my $relative = 1 + $row - $min_row;
+			my @cols_in_order = ($relative % 2 == 0)
+				? reverse($min_col .. $max_col)
+				: ($min_col .. $max_col);
+			for my $col (@cols_in_order) {
+				last if $idx > $#$plots;
+				$position{ $plots->[$idx] } = [ $row, $col ];
+				$idx++;
+			}
+		}
+	} else {
+		for my $plot (@$plots) {
+			my $row = $plot->{row_number};
+			my $col = $plot->{col_number};
+			next unless defined $row && defined $col;
+			next if $row < $min_row || $row > $max_row;
+			next if $col < $min_col || $col > $max_col;
+			$position{$plot} = [ $row, $col ];
+		}
+	}
+
+	# Cells are keyed by position, so a gap inside a row stays a gap instead of
+	# pulling the next row's plots forward.
 	my @grid;
 	for my $plot (@$plots) {
-		my $row = $plot->{row_number};
-		my $col = $plot->{col_number};
-		next unless defined $row && defined $col;
-		next if $row < $min_row || $row > $max_row;
-		next if $col < $min_col || $col > $max_col;
+		my $at = $position{$plot} or next;
 
 		my @lines;
 		for my $spec (@value_for) {
@@ -1652,7 +1685,7 @@ sub _layout_csv_from_plots {
 			my $value = $spec->[1]->($plot);
 			push @lines, $value if defined $value && length $value;
 		}
-		$grid[$row - $min_row][$col - $min_col] = join("\n", @lines);
+		$grid[ $at->[0] - $min_row ][ $at->[1] - $min_col ] = join("\n", @lines);
 	}
 
 	my $invert_rows = $opts{invert_rows} ? 1 : 0;
