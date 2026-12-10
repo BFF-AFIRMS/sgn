@@ -110,7 +110,13 @@ Will be the trait root term by default if none are added."></span>&nbsp;Chain to
 <script>
     jQuery(document).ready(function () {
 
-        jQuery('#new_trait_submit_btn').on('click', function () {
+        jQuery('#new_trait_submit_btn').on('click', function (e) {
+            let pending_parent_term = jQuery('#new_trait_parent_term').val().trim();
+            if (pending_parent_term) {
+                e.preventDefault();
+                alert("Did you finish entering parent terms? You entered '" + pending_parent_term + "', but did not add it to the list of parents. Click the + button to add it, or clear the field.");
+                return;
+            }
 
             jQuery('#working_modal').modal("show");
 
