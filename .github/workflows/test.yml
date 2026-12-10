@@ -25,6 +25,7 @@ jobs:
           - selenium2_dataset
           - selenium2_authenticate
           - selenium2_breeders
+          - selenium2_fieldmap
           - selenium2_onto
           - selenium2_search
           - selenium2_stock
@@ -134,6 +135,12 @@ jobs:
         if: ${{ matrix.subtest_key == 'selenium2_breeders' }}
         run: |
           ./run_test t/selenium2/breeders
+          exit $(docker inspect testing-breedbase-1 --format='{{.State.ExitCode}}')
+
+      - name: Run selenium tests fieldmap
+        if: ${{ matrix.subtest_key == 'selenium2_fieldmap' }}
+        run: |
+          ./run_test t/selenium2/fieldmap
           exit $(docker inspect testing-breedbase-1 --format='{{.State.ExitCode}}')
 
       - name: Run selenium tests onto
