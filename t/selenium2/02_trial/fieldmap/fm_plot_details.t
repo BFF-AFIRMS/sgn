@@ -30,6 +30,16 @@ my ($t, $f) = init_fieldmap_tests();
 
 my $trial_id = create_trial_from_plots('FM_Plot_Details_Trial', cassava_demo_layout('FM_PD_'));
 
+# Replacing a plot accession only offers the curator override prompt when the
+# trial already has assayed traits: CXGN::Trial::FieldMap::update_fieldmap_precheck
+# refuses the edit once get_traits_assayed() is non-empty, and the controller
+# turns that refusal into the warning the prompt is built from. Without a stored
+# phenotype the edit simply succeeds and there is no prompt to accept.
+my $override_trait = 'cass sink leaf|ADP|ug/g|week 16';
+my %override_phenotypes;
+$override_phenotypes{"FM_PD_$_"} = 100 + $_ for (103, 104, 206);
+add_trial_phenotypes($f, $trial_id, $override_trait, \%override_phenotypes);
+
 reset_trial_layout_state($f, $trial_id);
 
 $t->while_logged_in_as("curator", sub {
