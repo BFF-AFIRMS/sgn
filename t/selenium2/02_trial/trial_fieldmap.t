@@ -69,6 +69,7 @@ $t->while_logged_in_as("curator", sub {
 	# inverted and top, left and right borders shown, so put the grid into that
 	# state rather than inheriting it from another test file.
 	set_dimensions(4, 7, undef, 0);
+	set_north_arrow_angle(90);
 	$t->click_ok('//label[contains(text(),"Invert Rows")]/input', 'xpath', 'Check Invert Rows checkbox');
 	for my $side ('Top', 'Left', 'Right') {
 		$t->click_ok('//label[contains(text(),"' . $side . '")]/input', 'xpath', "Check $side border");
