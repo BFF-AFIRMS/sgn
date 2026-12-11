@@ -100,6 +100,7 @@
             <ul>
                 <li>For <i>"sprouting proportion"</i> in cassava, <i>"trait name|trait id"</i><br> should be written as <i>"sprouting proportion|CO_334:0000008"</i>.</li>
                 <li>If trait file was not generated from the database, </br> consult the <i>Trait Ontology</i> to ensure you have the correct trait id.</li>
+                <li>Trait columns may also be labelled with a trait synonym, e.g. <i>"sprtct1"</i><br> instead of <i>"sprout count at one-month|CO_334:0000213"</i>. If a synonym refers to<br> more than one trait, use the full trait name and trait id instead.</li>
                 <li>Two or more traits can be uploaded at the same time.</li>
             </ul>
 
