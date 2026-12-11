@@ -184,6 +184,41 @@ test('Design Adapters - designPlotsToObservationUnits: BrAPI Mapping', (t) => {
     t.end();
 });
 
+test('Design Adapters - designPlotsToObservationUnits: keeps a rep/block number of 0', (t) => {
+    const units = designPlotsToObservationUnits([
+        {
+            plot_name: 'Trial_1',
+            stock_name: 'Acc_Alpha',
+            plot_number: 1,
+            block_number: 99,
+            rep_number: 0,
+            row_number: 1,
+            col_number: 1,
+            is_a_control: 0
+        },
+        {
+            plot_name: 'Trial_2',
+            stock_name: 'Acc_Beta',
+            plot_number: 2,
+            block_number: 0,
+            rep_number: 0,
+            row_number: 1,
+            col_number: 2,
+            is_a_control: 0
+        }
+    ], 'Study 2025');
+
+    const repFirst = units[0].observationUnitPosition.observationLevelRelationships?.find(r => r.levelName === 'rep');
+    const blockFirst = units[0].observationUnitPosition.observationLevelRelationships?.find(r => r.levelName === 'block');
+    t.equal(repFirst?.levelCode, '0', 'Does not replace rep number 0 with the default of 1');
+    t.equal(blockFirst?.levelCode, '99', 'Keeps block number 99');
+
+    const blockSecond = units[1].observationUnitPosition.observationLevelRelationships?.find(r => r.levelName === 'block');
+    t.equal(blockSecond?.levelCode, '0', 'Does not replace block number 0 with the default of 1');
+
+    t.end();
+});
+
 test('Breedbase Lists - normalizeListType: Pluralization Mapping', (t) => {
     t.equal(normalizeListType('accession'), 'accessions', 'accession -> accessions');
     t.equal(normalizeListType('cross'), 'crosses', 'cross -> crosses');
