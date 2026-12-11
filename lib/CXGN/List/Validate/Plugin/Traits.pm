@@ -3,6 +3,7 @@ package CXGN::List::Validate::Plugin::Traits;
 
 use Moose;
 use Data::Dumper;
+use SGN::Model::Cvterm;
 
 sub name {
     return "traits";
@@ -17,6 +18,8 @@ sub validate {
     my @missing;
     my @wrong_ids;
     my @not_variables;
+    my @synonyms;
+    my @ambiguous_synonyms;
 
 #    print STDERR "LIST: ".Data::Dumper::Dumper($list);
 
@@ -45,11 +48,15 @@ sub validate {
         }
 
         my $db_rs = $schema->resultset("General::Db")->search( { 'me.name' => $db_name });
+        my ($db, $rs);
+        my $is_missing = 0;
+        my $is_not_variable = 0;
+        my $missing_reason;
         if ($db_rs->count() == 0) {
-            print STDERR "Problem found with term $term at db $db_name\n";
-            push @missing, $term;
+            $is_missing = 1;
+            $missing_reason = "at db $db_name";
         } else {
-            my $db = $db_rs->first();
+            $db = $db_rs->first();
             my $query = {
                 'dbxref.db_id' => $db->db_id(),
             };
@@ -62,69 +69,93 @@ sub validate {
             if ( ($db_name eq 'COMP' || $db_name eq 'COMP_EXP_TREATMENT') && $validator->{composable_validation_check_name} ) {
                 $query->{'me.name'} = $trait_name;
             }
-            my $rs = $schema->resultset("Cv::Cvterm")->search($query, {'join' => 'dbxref'});
+            $rs = $schema->resultset("Cv::Cvterm")->search($query, {'join' => 'dbxref'});
 
-            my $is_missing = 0;
-            my $is_not_variable = 0;
             if ($rs->count == 0) {
-                print STDERR "Problem found with term $term at cvterm rs from accession $accession point 2\n";
-                push @missing, $term;
                 $is_missing = 1;
+                $missing_reason = "at cvterm rs from accession $accession point 2";
             } else {
                 my $rs_var = $rs->search_related('cvterm_relationship_subjects', {'type.name' => 'VARIABLE_OF'}, { 'join' => 'type'});
                 if ($rs_var->count == 0) {
-                    print STDERR "Problem found with term $term at variable check point 3\n";
-                    push @missing, $term;
                     $is_missing = 1;
                     $is_not_variable = 1;
+                    $missing_reason = "at variable check point 3";
                 }
             }
+        }
 
-            # Try to find matching id and term by name for missing trait
-            if( $is_missing ) {
-                my $rs_match = $schema->resultset("Cv::Cvterm")->search(
-                    {
-                        'dbxref.db_id' => $db->db_id(),
-                        'me.name' => $trait_name,
-                        'type.name' => 'VARIABLE_OF'
-                    },
-                    {
-                        'join' => [ 'dbxref', {'cvterm_relationship_subjects' => 'type'} ],
-                        '+select' => 'dbxref.accession',
-                        '+as' => 'accession'
-                    }
-                );
-                if ( $rs_match->count == 1 ) {
-                    my $m = $rs_match->first();
-                    push @wrong_ids, {
+        # A trait may also be referred to by one of its synonyms rather than by its
+        # name and id, e.g. "rtwt" instead of "fresh root weight|CO_334:0000012".
+        #
+        if ( $is_missing && !$is_not_variable ) {
+            my $synonym_term = $trait_name ne '' ? $trait_name : $term;
+            my $synonym_rows = SGN::Model::Cvterm->get_trait_cvterm_rows_from_synonym($schema, $synonym_term);
+
+            if ( scalar(@$synonym_rows) == 1 ) {
+                push @synonyms, {
+                    original_term => $term,
+                    matching_term => SGN::Model::Cvterm::get_trait_from_cvterm_id($schema, $synonym_rows->[0]->cvterm_id(), 'extended')
+                };
+                $is_missing = 0;
+            }
+            elsif ( scalar(@$synonym_rows) > 1 ) {
+                push @ambiguous_synonyms, {
+                    original_term => $term,
+                    matching_terms => [ map { SGN::Model::Cvterm::get_trait_from_cvterm_id($schema, $_->cvterm_id(), 'extended') } @$synonym_rows ]
+                };
+                $is_missing = 0;
+            }
+        }
+
+        if ( $is_missing ) {
+            print STDERR "Problem found with term $term $missing_reason\n" if $missing_reason;
+            push @missing, $term;
+        }
+
+        # Try to find matching id and term by name for missing trait
+        if ( $is_missing && $db ) {
+            my $rs_match = $schema->resultset("Cv::Cvterm")->search(
+                {
+                    'dbxref.db_id' => $db->db_id(),
+                    'me.name' => $trait_name,
+                    'type.name' => 'VARIABLE_OF'
+                },
+                {
+                    'join' => [ 'dbxref', {'cvterm_relationship_subjects' => 'type'} ],
+                    '+select' => 'dbxref.accession',
+                    '+as' => 'accession'
+                }
+            );
+            if ( $rs_match->count == 1 ) {
+                my $m = $rs_match->first();
+                push @wrong_ids, {
+                    original_term => $term,
+                    matching_id => $db_name . ':' . $m->get_column('accession'),
+                    matching_term => $trait_name . '|' . $db_name . ':' . $m->get_column('accession')
+                }
+            }
+        }
+
+        # Try to find matching variable from a trait term
+        if ( $is_missing && $is_not_variable ) {
+            my $rs_var = $rs->search_related(
+                'cvterm_relationship_objects',
+                { 'type.name' => 'VARIABLE_OF' },
+                {
+                    'join' => ['type', 'subject'],
+                    '+select' => ['subject.cvterm_id', 'subject.name'],
+                    '+as' => ['subject_id', 'subject_name']
+                }
+            );
+            if ( $rs_var->count > 0 ) {
+                while (my $m = $rs_var->next() ) {
+                    my $cvterm_id = $m->subject_id();
+                    my $dbxref_rs = $schema->resultset("Cv::Cvterm")->search({ cvterm_id => $cvterm_id })->search_related("dbxref")->first();
+                    push @not_variables, {
                         original_term => $term,
-                        matching_id => $db_name . ':' . $m->get_column('accession'),
-                        matching_term => $trait_name . '|' . $db_name . ':' . $m->get_column('accession')
-                    }
-                }
-            }
-
-            # Try to find matching variable from a trait term
-            if ( $is_not_variable ) {
-                my $rs_var = $rs->search_related(
-                    'cvterm_relationship_objects',
-                    { 'type.name' => 'VARIABLE_OF' },
-                    {
-                        'join' => ['type', 'subject'],
-                        '+select' => ['subject.cvterm_id', 'subject.name'],
-                        '+as' => ['subject_id', 'subject_name']
-                    }
-                );
-                if ( $rs_var->count > 0 ) {
-                    while (my $m = $rs_var->next() ) {
-                        my $cvterm_id = $m->subject_id();
-                        my $dbxref_rs = $schema->resultset("Cv::Cvterm")->search({ cvterm_id => $cvterm_id })->search_related("dbxref")->first();
-                        push @not_variables, {
-                            original_term => $term,
-                            matching_name => $m->get_column('subject_name'),
-                            matching_id => $db_name . ':' . $dbxref_rs->get_column('accession'),
-                            matching_term => $m->get_column('subject_name') . '|' . $db_name . ':' . $dbxref_rs->get_column('accession')
-                        }
+                        matching_name => $m->get_column('subject_name'),
+                        matching_id => $db_name . ':' . $dbxref_rs->get_column('accession'),
+                        matching_term => $m->get_column('subject_name') . '|' . $db_name . ':' . $dbxref_rs->get_column('accession')
                     }
                 }
             }
@@ -136,7 +167,9 @@ sub validate {
     return {
         missing => \@missing,
         wrong_ids => \@wrong_ids,
-        not_variables => \@not_variables
+        not_variables => \@not_variables,
+        synonyms => \@synonyms,
+        ambiguous_synonyms => \@ambiguous_synonyms
     };
 }
 

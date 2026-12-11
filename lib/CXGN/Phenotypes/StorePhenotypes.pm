@@ -328,6 +328,14 @@ sub create_hash_lookups {
         my $trait_cvterm = SGN::Model::Cvterm->get_cvterm_row_from_trait_name($schema, $trait_name);
 
         if (!$trait_cvterm) {
+            # A trait given by synonym is only usable if the synonym is unambiguous
+            my $synonym_rows = SGN::Model::Cvterm->get_trait_cvterm_rows_from_synonym($schema, $trait_name);
+            if (scalar(@$synonym_rows) > 1) {
+                die "The trait synonym $trait_name is ambiguous, it matches more than one trait: "
+                    . join(', ', map { $_->name } @$synonym_rows)
+                    . ". Use the full trait name and ontology id of the trait instead.\n";
+            }
+
             print STDERR "IGNORING TERM $trait_name - IT DOES NOT EXIST IN THE DB (may need to be added to sgn_local.conf?)\n";
             next;
         }
@@ -446,10 +454,21 @@ sub verify {
     my @traits_missing = @{$traits_validation->{'missing'}};
     my @traits_wrong_ids = @{$traits_validation->{'wrong_ids'}};
     my @traits_not_variables = @{$traits_validation->{'not_variables'}};
+    my @traits_synonyms = @{$traits_validation->{'synonyms'} || []};
+    my @traits_ambiguous_synonyms = @{$traits_validation->{'ambiguous_synonyms'} || []};
     my $error_message = '';
     my $warning_message = '';
 
-    if (scalar(@plots_missing) > 0 || scalar(@traits_missing) > 0) {
+    # Tell the user which trait each synonym column was matched to
+    if ( scalar(@traits_synonyms) > 0 ) {
+        $warning_message .= "<strong>Trait Columns Given By Synonym:</strong>";
+        $warning_message .= "<br /><br />The following columns in your file were matched to traits in this database by synonym.";
+        foreach my $m (@traits_synonyms) {
+            $warning_message .= "<br /><br />" . $m->{'original_term'} . " = " . $m->{'matching_term'};
+        }
+    }
+
+    if (scalar(@plots_missing) > 0 || scalar(@traits_missing) > 0 || scalar(@traits_ambiguous_synonyms) > 0) {
         # print STDERR "Plots or traits not valid\n";
         # print STDERR "Invalid plots: ".join(", ", map { "'$_'" } @plots_missing)."\n" if (@plots_missing);
         # print STDERR "Invalid traits: ".join(", ", map { "'$_'" } @traits_missing)."\n" if (@traits_missing);
@@ -462,6 +481,15 @@ sub verify {
             $error_message .= "<br /><br />The following traits have names and ontology identifiers that do not match in this database.  The following suggestions have the correct ontology identifier for the name used in your data.";
             foreach my $m (@traits_wrong_ids) {
                 $error_message .= "<br /><br />" . $m->{'original_term'} . "<br />should be<br />" . $m->{'matching_term'};
+            }
+        }
+
+        # Display trait synonyms that match more than one trait
+        if ( scalar(@traits_ambiguous_synonyms) > 0 ) {
+            $error_message .= "<br /><br /><strong>Ambiguous Trait Synonyms:</strong>";
+            $error_message .= "<br /><br />The following trait synonyms match more than one trait in this database. Please use the full trait name and ontology id of the trait you are measuring instead.";
+            foreach my $m (@traits_ambiguous_synonyms) {
+                $error_message .= "<br /><br />" . $m->{'original_term'} . "<br />could be<br />" . join("<br />or<br />", @{$m->{'matching_terms'}});
             }
         }
 

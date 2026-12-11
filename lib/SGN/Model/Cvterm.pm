@@ -97,6 +97,23 @@ sub get_cvterm_row_from_trait_name {
               }
         );
     }
+
+    # The trait may also have been given by one of its synonyms rather than by its
+    # name and accession, e.g. "rtwt" instead of "fresh root weight|CO_334:0000012".
+    #
+    if (!$trait_cvterm) {
+        my $synonym = $full_cvterm_name ne '' ? $full_cvterm_name : $trait_name;
+        my $synonym_rows = $self->get_trait_cvterm_rows_from_synonym($schema, $synonym);
+
+        if (scalar(@$synonym_rows) == 1) {
+            $trait_cvterm = $synonym_rows->[0];
+        }
+        elsif (scalar(@$synonym_rows) > 1) {
+            print STDERR "Trait synonym '$synonym' is ambiguous, it matches more than one trait: "
+                . join(', ', map { $_->name } @$synonym_rows) . "\n";
+        }
+    }
+
     return $trait_cvterm;
 }
 
@@ -130,6 +147,63 @@ sub find_trait_by_name {
     my $cvterm_id = $h->fetchrow();
 
     return $cvterm_id;
+}
+
+=head2 get_trait_cvterm_rows_from_synonym
+
+ Usage:        my $cvterm_rows = SGN::Model::Cvterm->get_trait_cvterm_rows_from_synonym($schema, $synonym);
+ Desc:         Find the traits that are known by the given synonym, e.g. "rtwt" for
+               "fresh root weight|CO_334:0000012". Only ontology variables are considered,
+               since they are the only cvterms that can be used as traits.
+               Synonyms that were loaded from obo files are stored with their obo
+               decoration, e.g. "rtwt" EXACT [], so the stored value is unwrapped before
+               it is compared to the synonym as typed by the user. Comparisons are case
+               insensitive.
+ Ret:          an arrayref of Cv::Cvterm rows, ordered by name. Several rows are returned
+               when the synonym is ambiguous, an empty arrayref when it is unknown.
+ Args:         a Bio::Chado::Schema object and a synonym, e.g. "rtwt"
+ Side Effects: none
+ Example:
+
+=cut
+
+sub get_trait_cvterm_rows_from_synonym {
+    my $self = shift;
+    my $schema = shift;
+    my $synonym = shift;
+
+    if (!defined($synonym) || $synonym !~ m/\S/) {
+        return [];
+    }
+    $synonym =~ s/^\s+//;
+    $synonym =~ s/\s+$//;
+
+    # Synonyms are often stored in their obo form, e.g. "rtwt" EXACT [], so the
+    # stored value is unwrapped before being compared to the synonym as typed by
+    # the user. Comparisons are case insensitive and restricted to ontology
+    # variables, the only cvterms that can be used as traits.
+    #
+    my $q = q{SELECT DISTINCT cvterm.cvterm_id, cvterm.name
+            FROM cvtermsynonym
+            JOIN cvterm USING (cvterm_id)
+            JOIN cvterm_relationship ON (cvterm_relationship.subject_id = cvterm.cvterm_id)
+            JOIN cvterm AS relationship_type ON (relationship_type.cvterm_id = cvterm_relationship.type_id AND relationship_type.name = 'VARIABLE_OF')
+            WHERE cvterm.is_obsolete = 0
+            AND lower(regexp_replace(cvtermsynonym.synonym, '^"(.*)"(\s+(EXACT|RELATED|BROAD|NARROW)\s*\[[^]]*\])?$', '\1')) = lower(?)
+            ORDER BY cvterm.name};
+    my $cvterm_ids = $schema->storage->dbh()->selectcol_arrayref($q, {}, $synonym);
+
+    my @cvterm_rows;
+    if ($cvterm_ids && scalar(@$cvterm_ids) > 0) {
+        my $rs = $schema->resultset('Cv::Cvterm')->search(
+            { 'me.cvterm_id' => { -in => $cvterm_ids } },
+            { order_by => { -asc => 'me.name' } }
+        );
+        while (my $row = $rs->next()) {
+            push @cvterm_rows, $row;
+        }
+    }
+    return \@cvterm_rows;
 }
 
 # Get the ontology trait if there is an id for that trait
