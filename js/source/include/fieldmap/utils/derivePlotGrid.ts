@@ -1,4 +1,5 @@
-import { Plot, GridBounds } from '../types';
+import { Plot, GridBounds, ObservationLevelRelationship } from '../types';
+import { findLevelCode } from './levels';
 
 export interface DerivedGridResult {
     plotObject: Record<string, Plot>;
@@ -16,11 +17,8 @@ export const derivePlotGrid = (data: any[]): DerivedGridResult => {
         let y = parseInt(plot.observationUnitPosition?.positionCoordinateY);
 
         if (isNaN(y)) {
-            const rel = plot.observationUnitPosition?.observationLevelRelationships || [];
-            const blockRel = rel.find((r: any) => r.levelName === 'block');
-            const repRel = rel.find((r: any) => r.levelName === 'rep');
-            const plotRel = rel.find((r: any) => r.levelName === 'plot' || r.levelName === 'analysis_instance');
-            const code = blockRel?.levelCode || repRel?.levelCode || plotRel?.levelCode || '1';
+            const rel: ObservationLevelRelationship[] = plot.observationUnitPosition?.observationLevelRelationships || [];
+            const code = findLevelCode(rel, 'block', 'rep', 'plot', 'analysis_instance') || '1';
             y = parseInt(code);
             if (isNaN(y)) y = 1;
         }
