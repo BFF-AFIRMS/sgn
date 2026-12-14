@@ -333,7 +333,7 @@ sub create_hash_lookups {
             if (scalar(@$synonym_rows) > 1) {
                 die "The trait synonym $trait_name is ambiguous, it matches more than one trait: "
                     . join(', ', map { $_->name } @$synonym_rows)
-                    . ". Use the full trait name and ontology id of the trait instead.\n";
+                    . ". Use the full trait term, e.g. " . SGN::Model::Cvterm::get_trait_from_cvterm_id($schema, $synonym_rows->[0]->cvterm_id(), 'extended') . ".\n";
             }
 
             print STDERR "IGNORING TERM $trait_name - IT DOES NOT EXIST IN THE DB (may need to be added to sgn_local.conf?)\n";
@@ -487,7 +487,7 @@ sub verify {
         # Display trait synonyms that match more than one trait
         if ( scalar(@traits_ambiguous_synonyms) > 0 ) {
             $error_message .= "<br /><br /><strong>Ambiguous Trait Synonyms:</strong>";
-            $error_message .= "<br /><br />The following trait synonyms match more than one trait in this database. Please use the full trait name and ontology id of the trait you are measuring instead.";
+            $error_message .= "<br /><br />The following trait synonyms match more than one trait in this database. Use the full trait term, e.g. " . $traits_ambiguous_synonyms[0]{'matching_terms'}[0] . ".";
             foreach my $m (@traits_ambiguous_synonyms) {
                 $error_message .= "<br /><br />" . $m->{'original_term'} . "<br />could be<br />" . join("<br />or<br />", @{$m->{'matching_terms'}});
             }
