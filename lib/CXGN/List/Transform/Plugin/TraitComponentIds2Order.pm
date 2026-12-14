@@ -74,7 +74,7 @@ sub transform {
     my @sorted_components = sort {
            uc($a->{base}) cmp uc($b->{base})
         or $a->{relative_order} <=> $b->{relative_order}
-        or $a->{name} <=> $b->{name}
+        or uc($a->{name}) cmp uc($b->{name})
     } @unsorted_components;
 
     foreach my $i (0..$#sorted_components){
