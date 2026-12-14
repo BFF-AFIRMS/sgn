@@ -18,12 +18,12 @@ my $schema = $f->bcs_schema();
 # Resolving trait synonyms
 #
 # The phenotyping spreadsheet below labels its trait columns with the synonyms
-# "rtwt" and "pltht" rather than with the full trait names and ontology ids
+# "rtwt" and "pltht" rather than with the full trait terms
 #
 my $fresh_root_weight = SGN::Model::Cvterm->get_cvterm_row_from_trait_name($schema, 'fresh root weight|CO_334:0000012');
-ok($fresh_root_weight, 'found trait fresh root weight by name and ontology id');
+ok($fresh_root_weight, 'found fresh root weight by its full trait term');
 my $plant_height = SGN::Model::Cvterm->get_cvterm_row_from_trait_name($schema, 'plant height measurement in cm|CO_334:0000018');
-ok($plant_height, 'found trait plant height measurement in cm by name and ontology id');
+ok($plant_height, 'found plant height measurement in cm by its full trait term');
 
 my $rtwt_rows = SGN::Model::Cvterm->get_trait_cvterm_rows_from_synonym($schema, 'rtwt');
 is(scalar(@$rtwt_rows), 1, 'synonym rtwt matches exactly one trait');
@@ -166,7 +166,23 @@ my $ambiguous_store = CXGN::Phenotypes::StorePhenotypes->new(
 my ($ambiguous_warning, $ambiguous_error) = $ambiguous_store->verify();
 ok($ambiguous_error, 'verification fails when a trait synonym is ambiguous');
 like($ambiguous_error, qr/Ambiguous Trait Synonyms/, 'error explains that the trait synonyms are ambiguous');
-like($ambiguous_error, qr/beta carotene content ug\/g\|CO_334:0000095/, 'error lists the first matching trait');
-like($ambiguous_error, qr/beta carotene retention percentage\|CO_334:0000117/, 'error lists the second matching trait');
+like($ambiguous_error, qr{Use the full trait term, e\.g\. beta carotene content ug/g\|CO_334:0000095\.}, 'error tells the user to use the full trait term, showing it by example');
+like($ambiguous_error, qr{could be.{0,80}beta carotene content ug/g\|CO_334:0000095}, 'error lists the first candidate trait');
+like($ambiguous_error, qr{could be.{0,200}beta carotene retention percentage\|CO_334:0000117}, 'error lists the second candidate trait');
+
+#
+# A caller that reaches store() without verify() must be refused rather than
+# have the ambiguous column silently skipped (guard in create_hash_lookups)
+#
+my $store_error = '';
+eval {
+    $ambiguous_store->store();
+    1;
+};
+$store_error = $@ if $@;
+
+ok($store_error, 'store() refuses an ambiguous synonym instead of silently skipping the column');
+like($store_error, qr/The trait synonym bcret is ambiguous, it matches more than one trait: beta carotene content ug\/g, beta carotene retention percentage/, 'store() error names the synonym and both candidate traits');
+like($store_error, qr{Use the full trait term, e\.g\. beta carotene content ug/g\|CO_334:0000095\.}, 'store() error tells the user to use the full trait term, showing it by example');
 
 done_testing();
