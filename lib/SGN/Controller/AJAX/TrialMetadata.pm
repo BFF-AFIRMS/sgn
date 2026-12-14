@@ -593,16 +593,6 @@ sub phenotype_summary : Chained('trial') PathPart('phenotypes') Args(0) {
 
     }
 
-    # Sort traits
-    my @trait_ids = map {$_->[0]} @phenotype_data;
-    my $t = CXGN::List::Transform->new();
-    my $trait_ids_2_order = $t->transform($schema, 'trait_ids_2_order', \@trait_ids, { method => 'name', treatment_first => 0});
-    # Set first column of each element of phenotype_data to the trait order
-    foreach my ($i) (0..$#phenotype_data){
-        my $trait_id = $phenotype_data[$i][0];
-        $phenotype_data[$i][0] = $trait_ids_2_order->{mapping}->{$trait_id}->{absolute_order};
-    }
-
     # get data from the non-numeric trait ids
     #
 
@@ -652,7 +642,8 @@ sub phenotype_summary : Chained('trial') PathPart('phenotypes') Args(0) {
 
     while (my ($trait, $trait_id, $count, $stock_name, $stock_id, $treatment, $treatment_id) = $h->fetchrow_array()) {
         next if ($trait =~ m/_TREATMENT/);
-	    my @return_array;
+        # Add trait Id as first element so we can sort traits later
+        my @return_array = ($trait_id);
         if ($select_clause_additional && $stock_name && $stock_id) {
             $total_complete_number = scalar (@{$stocks_per_accession->{$stock_id}});
             push @return_array, qq{<a href="/stock/$stock_id/view">$stock_name</a>};
@@ -667,6 +658,16 @@ sub phenotype_summary : Chained('trial') PathPart('phenotypes') Args(0) {
         }
 	    push @return_array, ( qq{<a href="/cvterm/$trait_id/view">$trait</a>}, "NA", "NA", "NA", "NA", "NA", $count, "NA", qq{<span class="glyphicon glyphicon-stats"></span></a>} );
         push @phenotype_data, \@return_array;
+    }
+
+    # Sort traits
+    my @trait_ids = map {$_->[0]} @phenotype_data;
+    my $t = CXGN::List::Transform->new();
+    my $trait_ids_2_order = $t->transform($schema, 'trait_ids_2_order', \@trait_ids, { method => 'name', treatment_first => 0});
+    # Set first column of each element of phenotype_data to the trait order
+    foreach my ($i) (0..$#phenotype_data){
+        my $trait_id = $phenotype_data[$i][0];
+        $phenotype_data[$i][0] = $trait_ids_2_order->{mapping}->{$trait_id}->{absolute_order};
     }
 
     $c->stash->{rest} = { data => \@phenotype_data };
