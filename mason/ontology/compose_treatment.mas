@@ -233,7 +233,6 @@ addToListMenu('existing_traits_to_list', 'existing_traits', {
 });
 
 function updateComposeButtonState() {
-    console.log("updateComposeButtonState");
     const newTraitOptions = jQuery("#new_traits option");
     jQuery("#compose_trait").prop("disabled", newTraitOptions.length === 0);
 }
