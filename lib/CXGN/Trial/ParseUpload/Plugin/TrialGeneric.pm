@@ -147,7 +147,7 @@ sub _validate_with_plugin {
         }
 
         # Rep Number: must be a positive integer, if provided
-        if ($rep_number && !($rep_number =~ /^\d+?$/)){
+        if (defined $rep_number && $rep_number ne '' && !($rep_number =~ /^\d+?$/)){
             push @error_messages, "Row $row: rep_number <strong>$rep_number</strong> must be a positive integer.";
         }
 
@@ -492,7 +492,9 @@ sub _parse_with_plugin {
         } else {
             $design{$row}->{is_a_control} = 0;
         }
-        if ($rep_number) {
+        # A rep number of 0 is a real number, not a missing value (0 is
+        # falsy in Perl), so only undefined or empty counts as missing.
+        if (defined $rep_number && $rep_number ne '') {
             $design{$row}->{rep_number} = $rep_number;
         }
         if ($range_number) {
