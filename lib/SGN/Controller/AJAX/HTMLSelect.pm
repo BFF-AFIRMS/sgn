@@ -1618,7 +1618,7 @@ sub get_trait_components_select : Path('/ajax/html/select/trait_components') Arg
   @components = map {
     [
         $components_2_order->{mapping}->{$_}->{id},
-        $components_2_order->{mapping}->{$_}->{name}
+        $components_2_order->{mapping}->{$_}->{display_name}
     ]
   } @{$components_2_order->{transform}};
 

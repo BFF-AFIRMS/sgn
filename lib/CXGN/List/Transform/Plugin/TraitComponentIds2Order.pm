@@ -1,6 +1,7 @@
 package CXGN::List::Transform::Plugin::TraitComponentIds2Order;
 
 use Moose;
+use Try::Tiny;
 
 sub name {
     return "trait_component_ids_2_order";
@@ -50,7 +51,13 @@ sub transform {
         my $component_cv = $record->cv_id();
 
         $components->{$component_id}->{name} = $component_name;
+        $components->{$component_id}->{display_name} = $component_name;
         $components->{$component_id}->{id} = $component_id;
+
+        try {
+            my $trait = CXGN::Trait->new({bcs_schema=>$schema, cvterm_id=>$component_id});
+            $components->{$component_id}->{display_name} = $trait->display_name();
+        } catch {};
 
         my $component_order = 0;
         if ( grep( /^$component_cv$/, @time_ontologies ) ) {
