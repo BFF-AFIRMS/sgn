@@ -1,0 +1,5 @@
+plot_name,accession_name,plot_number,block_number,is_a_control,rep_number,row_number,col_number
+zero_block_rep_plot1,test_accession1,1,0,0,0,1,1
+zero_block_rep_plot2,test_accession2,2,0,0,1,1,2
+zero_block_rep_plot3,test_accession3,3,99,0,0,1,3
+zero_block_rep_plot4,test_accession4,4,1,0,,1,4
