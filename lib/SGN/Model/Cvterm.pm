@@ -155,9 +155,8 @@ sub find_trait_by_name {
  Desc:         Find the traits that are known by the given synonym, e.g. "rtwt" for
                "fresh root weight|CO_334:0000012". Only ontology variables are considered,
                since they are the only cvterms that can be used as traits.
-               Synonyms that were loaded from obo files are stored with their obo
-               decoration, e.g. "rtwt" EXACT [], so the stored value is unwrapped before
-               it is compared to the synonym as typed by the user. Comparisons are case
+               Synonyms are unwrapped from their OBO form (e.g. "rtwt" EXACT []) 
+               before they are compared to the synonym as typed by the user. Comparisons are case
                insensitive.
  Ret:          an arrayref of Cv::Cvterm rows, ordered by name. Several rows are returned
                when the synonym is ambiguous, an empty arrayref when it is unknown.
@@ -178,11 +177,11 @@ sub get_trait_cvterm_rows_from_synonym {
     $synonym =~ s/^\s+//;
     $synonym =~ s/\s+$//;
 
-    # Synonyms are often stored in their obo form, e.g. "rtwt" EXACT [], so the
-    # stored value is unwrapped before being compared to the synonym as typed by
+    # Synonyms are stored in their obo form, e.g. "rtwt" EXACT [], so the
+    # stored value is unwrapped before being compared to the synonym typed by
     # the user. Comparisons are case insensitive and restricted to ontology
-    # variables, the only cvterms that can be used as traits.
-    #
+    # variables.
+
     my $q = q{SELECT DISTINCT cvterm.cvterm_id, cvterm.name
             FROM cvtermsynonym
             JOIN cvterm USING (cvterm_id)
