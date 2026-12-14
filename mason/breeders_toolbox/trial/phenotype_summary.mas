@@ -369,7 +369,7 @@ table[aria-describedby="phenotype_summary_data_info"] td {
 
             var selected_names = [];
             selected_rows.data().map(function(row){
-                selected_names.push(row[0].match(/<a [^>]+>([^<]+)<\/a>/)[1] + '\n');
+                selected_names.push(row[1].match(/<a [^>]+>([^<]+)<\/a>/)[1] + '\n');
             });
 
             jQuery('#selected_names').html(selected_names);
