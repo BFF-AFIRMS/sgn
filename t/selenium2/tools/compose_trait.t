@@ -75,7 +75,7 @@ $t->while_logged_in_as("submitter", sub {
     my $trait_id = $schema->resultset("Cv::Cvterm")->find({name => 'apical branching|alanine|month 6'})->cvterm_id();
     $t->get_ok("/cvterm/$trait_id/view");
 
-    # Open trait ree
+    # Open trait tree
     my $composed_traits_id = $schema->resultset("Cv::Cvterm")->find({name => 'Composed traits'})->cvterm_id();
     $t->click_ok("open_cvterm_$composed_traits_id", 'id', 'Open COMP tree');
     $t->click_ok("open_cvterm_$trait_id", "id", 'Open trait tree');
