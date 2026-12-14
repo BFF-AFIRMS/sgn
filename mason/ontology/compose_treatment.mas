@@ -232,6 +232,12 @@ addToListMenu('existing_traits_to_list', 'existing_traits', {
   listType: 'traits'
 });
 
+function updateComposeButtonState() {
+    console.log("updateComposeButtonState");
+    const newTraitOptions = jQuery("#new_traits option");
+    jQuery("#compose_trait").prop("disabled", newTraitOptions.length === 0);
+}
+
 jQuery(document).on('change','#object_root_select, #attribute_root_select, #method_root_select, #unit_root_select, #trait_root_select, #meta_root_select', function() { // retrieve multi select once specific onto is picked
 var cv_id = jQuery(this).val();
 var name = jQuery(this).attr('name');
@@ -278,14 +284,6 @@ jQuery('#object_select_clear, #attribute_select_clear, #method_select_clear, #un
     jQuery("#unit_select_div").html(unit_html);
   } else if (name === 'experiment_treatment_select_clear' && treatment_html) {
     jQuery("#experiment_treatment_select_div").html(treatment_html);
-  } else if (name === 'gen_select_clear' && gen_html) {
-    jQuery("#gen_select_div").html(gen_html);
-  } else if (name === 'tod_select_clear' && tod_html) {
-    jQuery("#tod_select_div").html(tod_html);
-  } else if (name === 'toy_select_clear' && toy_html) {
-    jQuery("#toy_select_div").html(toy_html);
-  } else if (name === 'evt_select_clear' && evt_html) {
-    jQuery("#evt_select_div").html(evt_html);
   } else if (name === 'meta_select_clear' && meta_html) {
     jQuery("#meta_select_div").html(meta_html);
   }
