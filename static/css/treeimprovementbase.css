@@ -447,6 +447,63 @@ button.modesel:active {
     display: inline-flex;
 }
 
+/*
+ * Buttons joined into a .btn-group sit flush against each other, so the edges
+ * they share are square and only the outer corners of the group are rounded.
+ * Bootstrap sets this itself, but this layer outranks it (bootstrap is imported
+ * into the sgn layer), so the global border-radius on .btn would otherwise win
+ * and round every button on all sides. These mirror bootstrap's own rules,
+ * including its exemption for a lone .dropdown-toggle: bootstrap-select renders
+ * one as the only button of its group, and it must keep its right corners.
+ */
+.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+    border-radius: 0;
+}
+
+.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.btn-group > .btn:last-child:not(:first-child),
+.btn-group > .dropdown-toggle:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* Groups nested in groups share an edge too (.btn-toolbar, bootstrap-select). */
+.btn-group > .btn-group:not(:first-child):not(:last-child) > .btn {
+    border-radius: 0;
+}
+
+.btn-group > .btn-group:first-child:not(:last-child) > .btn:last-child,
+.btn-group > .btn-group:first-child:not(:last-child) > .dropdown-toggle {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.btn-group > .btn-group:last-child:not(:first-child) > .btn:first-child {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* The same holds for the stacked (.btn-group-vertical) arrangement. */
+.btn-group-vertical > .btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+}
+
+.btn-group-vertical > .btn:first-child:not(:last-child) {
+    border-top-right-radius: var(--border-radius);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.btn-group-vertical > .btn:last-child:not(:first-child) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: var(--border-radius);
+}
+
 button.modesel_hi {
     background-color: var(--green-600);
     color:            var(--text-color-light);
