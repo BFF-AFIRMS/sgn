@@ -543,7 +543,7 @@ button.modesel:active {
 }
 
 button.modesel_hi {
-    background-color: var(--green-600);
+    background-color: var(--green-700);
     color:            var(--text-color-light);
     border-color:     var(--green-800);
 }
