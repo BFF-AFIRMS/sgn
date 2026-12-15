@@ -4,8 +4,8 @@
     --background-color: #fff; /* White */
 
     /* Border */
-    --border-color: var(--gray-300);
-    --border-radius: 5px;         /* Surfaces: wells, tables, panels */
+    --border-color: var(--neutral-300);
+    --border-radius: 8px;         /* Surfaces: wells, tables, panels */
     --border-radius-control: 8px; /* Controls: buttons, inputs */
 
     /* Boostrap Breakpoints */
@@ -20,40 +20,42 @@
     --button-box-shadow:       var(--shadow-color) 0 1px 2px 0;
 
     --button-background-color: white;
-    --button-text-color:       var(--gray-900);
-    --button-border-color:     var(--gray-200);
+    --button-text-color:       var(--neutral-950);
+    --button-border-color:     var(--neutral-200);
 
-    --button-hover-background:   var(--gray-50);
-    --button-hover-border-color: var(--gray-200);
+    --button-hover-background:   var(--neutral-50);
+    --button-hover-border-color: var(--neutral-200);
     --button-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-active-background:  var(--gray-100);
+    --button-active-background:  var(--neutral-100);
 
-    --button-focus-outline-color: var(--gray-900);
+    --button-focus-outline-color: var(--neutral-950);
 
     /* Button Primary */
-    --button-primary-background-color: var(--green-600);
+    --button-primary-background-color: var(--green-700);
     --button-primary-text-color:       white;
-    --button-primary-border-color:     var(--green-800);
+    --button-primary-border-color:     var(--green-900);
 
-    --button-primary-hover-background:   var(--green-700);
-    --button-primary-hover-border-color: var(--green-800);
+    --button-primary-hover-background:   var(--green-800);
+    --button-primary-hover-border-color: var(--green-900);
     --button-primary-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-primary-active-background: var(--green-600);
+    --button-primary-active-background: var(--green-700);
 
-    --button-primary-focus-outline-color: var(--green-900);
+    --button-primary-focus-outline-color: var(--green-950);
 
     /* Button Danger */
-    --button-danger-background-color: var(--red-500);
+    --button-danger-background-color: var(--red-700);
     --button-danger-text-color:       var(--text-color-light);
-    --button-danger-border-color:     var(--red-700);
+    --button-danger-border-color:     var(--red-900);
 
-    --button-danger-hover-background: var(--red-600);
-    --button-danger-hover-border-color: var(--red-700);
+    --button-danger-hover-background: var(--red-800);
+    --button-danger-hover-border-color: var(--red-900);
     --button-danger-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
 
     --button-danger-active-background: var(--red-700);
+    
+    --button-danger-focus-outline-color: var(--red-950);
 
     /* Filter */
     --filter-light:            brightness(0) invert(1);
@@ -92,41 +94,59 @@
     --icon-md: 3.5em;
     --icon-cross-color: #b58921;
     --icon-trial-color: #197a19;
-    --icon-settings-color: var(--gray-900);
+    --icon-settings-color: var(--neutral-900);
 
-    /* Mathesar Gray: https://mathesar.org */
-    --gray-50:  #faf8f5;
-    --gray-100: #f2f0eb;
-    --gray-200: #e6e3db;
-    --gray-300: #d4d0c4;
-    --gray-400: #b8b3a3;
-    --gray-500: #938e7e;
-    --gray-600: #5d5850;
-    --gray-700: #3a342e;
-    --gray-800: #221e1a;
-    --gray-900: #171312;
+    /* Tailwind neutral */
+    --neutral-50: #fafafa;
+    --neutral-100: #f5f5f5;
+    --neutral-200: #e5e5e5;
+    --neutral-300: #d4d4d4;
+    --neutral-400: #a3a3a3;
+    --neutral-500: #737373;
+    --neutral-600: #525252;
+    --neutral-700: #404040;
+    --neutral-800: #262626;
+    --neutral-900: #171717;
+    --neutral-950: #0a0a0a;
 
-    /* Greens: https://coolors.co/ffffff-ccecd9-99d9b3-66c68c-33b366-00a040-008234-006528-00471c-002910 */
-    --green-100: #CCECD9; /* Honeydew */
-    --green-200: #99D9B3; /* Celadon */
-    --green-300: #66C68C; /* Emerald */
-    --green-400: #33B366; /* Jade */
-    --green-500: #00A040; /* Pigment Green */
-    --green-600: #008234; /* Forest Green */
-    --green-700: #006528; /* Dartmouth Green */
-    --green-800: #00471C; /* Pakistan Green */
-    --green-900: #002910; /* Dark Green */
+    /* Tailwind gray */
+    --gray-50:  #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --gray-950: #030712;
 
-    /* Reds: https://coolors.co/edcccc-e6a1a1-df7676-d84b4b-d12020-a71818-7d1010-530808-290000 */
-    --red-100: #edccccff;
-    --red-200: #e6a1a1ff;
-    --red-300: #df7676ff;
-    --red-400: #d84b4bff;
-    --red-500: #d12020ff;
-    --red-600: #a71818ff;
-    --red-700: #7d1010ff;
-    --red-800: #530808ff;
-    --red-900: #290000ff;
+    /* Tailwind green */
+    --green-50: #f0fdf4;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --green-300: #86efac;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --green-700: #15803d;
+    --green-800: #166534;
+    --green-900: #14532d;
+    --green-950: #052e16;
+
+    /* Tailwind red */
+    --red-50: #fef2f2;
+    --red-100: #fee2e2;
+    --red-200: #fecaca;
+    --red-300: #fca5a5;
+    --red-400: #f87171;
+    --red-500: #ef4444;
+    --red-600: #dc2626;
+    --red-700: #b91c1c;
+    --red-800: #991b1b;
+    --red-900: #7f1d1d;
+    --red-950: #450a0a;
 
     /* Icons */
     --icon-width: 24px;
@@ -145,10 +165,10 @@
 
     /* Text */
     --text-color:           #171717;
-    --text-color-primary:     var(--gray-700);
-    --text-color-secondary:   var(--gray-600);
+    --text-color-primary:     var(--neutral-700);
+    --text-color-secondary:   var(--neutral-600);
     /* --text-color-tertiary:    red; */
-    --text-color-light:        var(--gray-100);
+    --text-color-light:        var(--neutral-100);
     --text-hover-shadow:      0.25px 0.25px 0px;
 
     /* Screen */
@@ -170,8 +190,8 @@
 
     /* Wells */
     --well-box-shadow: var(--button-box-shadow);
-    --well-background-color: var(--gray-100);
-    --well-border-color: var(--gray-300);
+    --well-background-color: var(--neutral-50);
+    --well-border-color: var(--neutral-200);
     --well-border: 1px solid var(--well-border-color);
 
 }
@@ -299,13 +319,6 @@ Buttons
 -------------------------------------------------------------------------------
 */
 
-/*
- * Button appearance is defined here for every button, React (<Button>) and
- * Bootstrap (.btn) alike, mirroring the styles the React component used to carry
- * as Tailwind utilities. Tailwind/Bootstrap are left with layout only: the
- * components add their own display, sizing and spacing classes on top.
- */
-
 /* Standard */
 
 /* Metrics, shared by every button, variant or not. */
@@ -319,25 +332,6 @@ Buttons
     padding-right:    14px;
     margin-right:     var(--padding-sm);
 }
-
-/*
- * The colours of the default button. Buttons carrying a bootstrap colour variant
- * are left out, so this rule only ever describes a button with no variant at all:
- * bootstrap's stylesheet is imported into the sgn layer and this file into bff,
- * so an unscoped rule here would flatten .btn-success, .btn-warning and .btn-link
- * to the default colours -- which is how a success button ended up white on white,
- * beneath its own white label.
- *
- * The exemption is wrapped in :where() so that it contributes no specificity: the
- * selector stays one class, exactly like the bare .btn rule it replaced, and the
- * rules below and elsewhere in this file keep beating it on source order the way
- * they always did. Written as a plain :not() it would count its argument, sit at
- * two classes, and quietly outrank .menu_click_dropdown, .btn-primary and
- * anything else at one class.
- *
- * .btn-default and .btn-info are deliberately not exempt: both keep this file's
- * styling. .btn-info's pressed and focused states are spelled out below.
- */
 
 .btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)),
 button.modesel {
@@ -462,6 +456,11 @@ button.modesel:active {
 .btn-danger:focus:hover,
 .btn-danger:active:focus {
     background:       var(--button-danger-active-background);
+}
+
+.btn-danger:focus,
+.btn-danger:active {
+    outline-color: var(--button-danger-focus-outline-color);
 }
 
 /* Miscellaneous */
@@ -615,7 +614,7 @@ Dropdown Menu
 .dropdown ul li:hover {
     color: var(--text-color-primary);
     text-shadow: var(--text-hover-shadow);
-    background-color: var(--gray-300);
+    background-color: var(--neutral-300);
 }
 
 .menu_click_dropdown:hover {
@@ -727,6 +726,7 @@ td.infosectionsubtitle {
 
 .infosectionhead {
     margin-bottom: 0px;
+    border-color: var(--neutral-200);
 }
 
 .infosectionhead-no-icon {
@@ -741,7 +741,8 @@ td.infosectionsubtitle {
 .panel-default {
     margin-top: var(--padding-lg);
     margin-bottom: 0px;
-    border: 1px solid var(--gray-300);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--neutral-200);
     padding: var(--padding-xl);
 }
 
@@ -797,7 +798,7 @@ Input
 input, select, textarea {
     background-color: white;
     border-radius: var(--border-radius-control);
-    border: 1px solid var(--gray-300);
+    border: 1px solid var(--neutral-300);
     padding-left: calc(var(--padding-sm) * 2);
     padding-right: calc(var(--padding-sm) * 2);
     box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
@@ -807,25 +808,13 @@ input, select, textarea {
 input:focus, input:active,
 select:focus, select:active,
 textarea:focus, textarea:active {
-    border-color: var(--green-300);
+    border-color: var(--green-500);
     /* box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 4px var(--green-300); */
     box-shadow: none;
-    outline: var(--green-300) solid 2px;
+    outline: var(--green-500) solid 2px;
 
 }
 
-/*
- * Inputs and buttons joined by Bootstrap's .input-group sit flush against each
- * other, so the edge that touches a neighbour must not be rounded. Bootstrap sets
- * this itself, but this layer outranks it (bootstrap is imported into the sgn
- * layer), so the global border-radius on inputs and .btn would otherwise win and
- * leave a rounded gap inside the group.
- *
- * A control may also sit inside an .input-group-btn wrapper, which is a
- * shrink-wrapping table cell of its own. Bootstrap's direct-child rules never
- * match those, so the wrapper's position decides the edge instead -- it is the
- * wrapper, not the control, that is the first or last cell of the group.
- */
 .input-group .form-control:not(:last-child),
 .input-group-btn:not(:last-child) > .btn,
 .input-group-btn:not(:last-child) > .form-control {
@@ -904,7 +893,7 @@ Miscellaneous
     padding-right:var(--padding-lg);
     padding-left:var(--padding-lg);
     margin:6px;
-    background-color: var(--gray-200);
+    background-color: var(--neutral-200);
     font-size: var(--font-size-sm);
 }
 
@@ -1026,7 +1015,11 @@ Navbar
 }
 
 .navbar-default .navbar-nav>li>a.btn:hover {
-    background: linear-gradient( to bottom right, var(--gray-200), var(--gray-300) );
+    background: linear-gradient( to bottom right, var(--neutral-200), var(--neutral-300) );
+}
+
+.navbar-default .navbar-nav>li>a.btn {
+    border-radius: 0;
 }
 
 /*
