@@ -4,8 +4,9 @@
     --background-color: #fff; /* White */
 
     /* Border */
-    --border-color: var(--gray-300);
-    --border-radius: 5px;
+    --border-color: var(--neutral-300);
+    --border-radius: 8px;         /* Surfaces: wells, tables, panels */
+    --border-radius-control: 8px; /* Controls: buttons, inputs */
 
     /* Boostrap Breakpoints */
     --bs-sm:  576px;
@@ -18,37 +19,43 @@
     --button-background:       none;
     --button-box-shadow:       var(--shadow-color) 0 1px 2px 0;
 
-    --button-background-color: var(--gray-200);
-    --button-text-color:       var(--text-color-primary);
-    --button-border-color:     var(--gray-300);
+    --button-background-color: white;
+    --button-text-color:       var(--neutral-950);
+    --button-border-color:     var(--neutral-200);
 
-    --button-hover-background:   var(--gray-400);
-    --button-hover-border-color: var(--gray-500);
-    --button-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
+    --button-hover-background:   var(--neutral-50);
+    --button-hover-border-color: var(--neutral-200);
+    --button-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-active-background:  var(--gray-500);
+    --button-active-background:  var(--neutral-100);
+
+    --button-focus-outline-color: var(--neutral-950);
 
     /* Button Primary */
-    --button-primary-background-color: var(--green-600);
-    --button-primary-text-color:       var(--text-color-light);
-    --button-primary-border-color:     var(--green-600);
+    --button-primary-background-color: var(--green-700);
+    --button-primary-text-color:       white;
+    --button-primary-border-color:     var(--green-900);
 
-    --button-primary-hover-background: var(--green-700);
-    --button-primary-hover-border-color: var(--green-800);
-    --button-primary-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
+    --button-primary-hover-background:   var(--green-800);
+    --button-primary-hover-border-color: var(--green-900);
+    --button-primary-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-primary-active-background: var(--green-800);
+    --button-primary-active-background: var(--green-700);
+
+    --button-primary-focus-outline-color: var(--green-950);
 
     /* Button Danger */
-    --button-danger-background-color: var(--red-500);
+    --button-danger-background-color: var(--red-700);
     --button-danger-text-color:       var(--text-color-light);
-    --button-danger-border-color:     var(--red-500);
+    --button-danger-border-color:     var(--red-900);
 
-    --button-danger-hover-background: var(--red-600);
-    --button-danger-hover-border-color: var(--red-700);
+    --button-danger-hover-background: var(--red-800);
+    --button-danger-hover-border-color: var(--red-900);
     --button-danger-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
 
     --button-danger-active-background: var(--red-700);
+    
+    --button-danger-focus-outline-color: var(--red-950);
 
     /* Filter */
     --filter-light:            brightness(0) invert(1);
@@ -71,6 +78,7 @@
     /* Font Weight */
     --font-weight-light:      300;
     --font-weight-medium:     400;
+    --font-weight-semi-bold:  500;
     --font-weight-bold:       600;
     --font-weight-extra-bold: 700;
 
@@ -86,41 +94,59 @@
     --icon-md: 3.5em;
     --icon-cross-color: #b58921;
     --icon-trial-color: #197a19;
-    --icon-settings-color: var(--gray-900);
+    --icon-settings-color: var(--neutral-900);
 
-    /* Mathesar Gray: https://mathesar.org */
-    --gray-50:  #faf8f5;
-    --gray-100: #f2f0eb;
-    --gray-200: #e6e3db;
-    --gray-300: #d4d0c4;
-    --gray-400: #b8b3a3;
-    --gray-500: #938e7e;
-    --gray-600: #5d5850;
-    --gray-700: #3a342e;
-    --gray-800: #221e1a;
-    --gray-900: #171312;
+    /* Tailwind neutral */
+    --neutral-50: #fafafa;
+    --neutral-100: #f5f5f5;
+    --neutral-200: #e5e5e5;
+    --neutral-300: #d4d4d4;
+    --neutral-400: #a3a3a3;
+    --neutral-500: #737373;
+    --neutral-600: #525252;
+    --neutral-700: #404040;
+    --neutral-800: #262626;
+    --neutral-900: #171717;
+    --neutral-950: #0a0a0a;
 
-    /* Greens: https://coolors.co/ffffff-ccecd9-99d9b3-66c68c-33b366-00a040-008234-006528-00471c-002910 */
-    --green-100: #CCECD9; /* Honeydew */
-    --green-200: #99D9B3; /* Celadon */
-    --green-300: #66C68C; /* Emerald */
-    --green-400: #33B366; /* Jade */
-    --green-500: #00A040; /* Pigment Green */
-    --green-600: #008234; /* Forest Green */
-    --green-700: #006528; /* Dartmouth Green */
-    --green-800: #00471C; /* Pakistan Green */
-    --green-900: #002910; /* Dark Green */
+    /* Tailwind gray */
+    --gray-50:  #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --gray-950: #030712;
 
-    /* Reds: https://coolors.co/edcccc-e6a1a1-df7676-d84b4b-d12020-a71818-7d1010-530808-290000 */
-    --red-100: #edccccff;
-    --red-200: #e6a1a1ff;
-    --red-300: #df7676ff;
-    --red-400: #d84b4bff;
-    --red-500: #d12020ff;
-    --red-600: #a71818ff;
-    --red-700: #7d1010ff;
-    --red-800: #530808ff;
-    --red-900: #290000ff;
+    /* Tailwind green */
+    --green-50: #f0fdf4;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --green-300: #86efac;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --green-700: #15803d;
+    --green-800: #166534;
+    --green-900: #14532d;
+    --green-950: #052e16;
+
+    /* Tailwind red */
+    --red-50: #fef2f2;
+    --red-100: #fee2e2;
+    --red-200: #fecaca;
+    --red-300: #fca5a5;
+    --red-400: #f87171;
+    --red-500: #ef4444;
+    --red-600: #dc2626;
+    --red-700: #b91c1c;
+    --red-800: #991b1b;
+    --red-900: #7f1d1d;
+    --red-950: #450a0a;
 
     /* Icons */
     --icon-width: 24px;
@@ -139,10 +165,10 @@
 
     /* Text */
     --text-color:           #171717;
-    --text-color-primary:     var(--gray-700);
-    --text-color-secondary:   var(--gray-600);
+    --text-color-primary:     var(--neutral-700);
+    --text-color-secondary:   var(--neutral-600);
     /* --text-color-tertiary:    red; */
-    --text-color-light:        var(--gray-100);
+    --text-color-light:        var(--neutral-100);
     --text-hover-shadow:      0.25px 0.25px 0px;
 
     /* Screen */
@@ -164,8 +190,8 @@
 
     /* Wells */
     --well-box-shadow: var(--button-box-shadow);
-    --well-background-color: var(--gray-100);
-    --well-border-color: var(--gray-300);
+    --well-background-color: var(--neutral-50);
+    --well-border-color: var(--neutral-200);
     --well-border: 1px solid var(--well-border-color);
 
 }
@@ -295,40 +321,67 @@ Buttons
 
 /* Standard */
 
+/* Metrics, shared by every button, variant or not. */
 .btn, button.modesel {
+    border-width:     1px;
+    border-style:     solid;
+    border-radius:    var(--border-radius-control);
+    box-shadow:       var(--button-box-shadow);
+    font-weight:      var(--font-weight-semi-bold);
+    padding-left:     14px;
+    padding-right:    14px;
+    margin-right:     var(--padding-sm);
+}
+
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)),
+button.modesel {
     background:       var(--button-background);
     background-color: var(--button-background-color);
     color:            var(--button-text-color);
-    border:           1px solid var(--button-border-color);
-    box-shadow:       var(--button-box-shadow);
-    margin-right:     var(--padding-sm);
+    border-color:     var(--button-border-color);
 }
 
 .btn-group .btn {
     margin-right: 0px;
 }
 
-a.btn {
+/* Colour transitions are decoration, so leave them out when motion is unwelcome */
+@media (prefers-reduced-motion: no-preference) {
+    .btn, button.modesel {
+        transition: background-color 150ms, border-color 150ms, color 150ms;
+    }
+}
+
+a.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)) {
     color: var(--button-text-color);
 }
 
+/* Hover decoration, shared by every button. */
 .btn:hover,
 button.modesel:hover,
 button.modesel_hi:hover,
 div.dt-container .dt-paging .dt-paging-button.current:hover,
 div.dt-container .dt-paging .dt-paging-button:hover {
-    background:       var(--button-hover-background);
-    border-color:     var(--button-hover-border-color);
     box-shadow:       var(--button-hover-box-shadow);
-    color:            var(--button-text-color);
     text-shadow:      var(--text-hover-shadow);
 }
 
-.btn:active,
-.btn:active:hover
-.btn:focus,
-.btn:focus:hover,
-.btn:active:focus,
+/* Hover colours, again only where the colours are the default ones. */
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):hover,
+button.modesel:hover {
+    background:       var(--button-hover-background);
+    border-color:     var(--button-hover-border-color);
+    color:            var(--button-text-color);
+}
+
+/* Active colours, again only where the colours are the default ones. */
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):active,
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):focus:hover,
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):active:focus {
+    background:       var(--button-active-background);
+}
+
+/* .btn-info keeps this file's colours rather than bootstrap's, states included. */
 .btn-info:active,
 .btn-info:active:hover,
 .btn-info:focus,
@@ -337,9 +390,10 @@ div.dt-container .dt-paging .dt-paging-button:hover {
     background:       var(--button-active-background);
 }
 
-/* Primary */
+/* Primary, and success with it: the same style, for the same 'go' action. */
 
-.btn-primary {
+.btn-primary,
+.btn-success {
     background:       var(--button-background);
     background-color: var(--button-primary-background-color);
     color:            var(--button-primary-text-color);
@@ -347,7 +401,8 @@ div.dt-container .dt-paging .dt-paging-button:hover {
     box-shadow:       var(--button-box-shadow);
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-success:hover {
     background:       var(--button-primary-hover-background);
     border-color:     var(--button-primary-hover-border-color);
     box-shadow:       var(--button-primary-hover-box-shadow);
@@ -358,12 +413,35 @@ div.dt-container .dt-paging .dt-paging-button:hover {
 .btn-primary:active:hover,
 .btn-primary:focus,
 .btn-primary:focus:hover,
-.btn-primary:active:focus {
+.btn-primary:active:focus,
+.btn-success:active,
+.btn-success:active:hover,
+.btn-success:focus,
+.btn-success:focus:hover,
+.btn-success:active:focus {
     background:       var(--button-primary-active-background);
 }
 
-a.btn-primary {
+a.btn-primary,
+a.btn-success {
     color: var(--button-primary-text-color);
+}
+
+/* Focus */
+
+.btn:focus,
+.btn:active,
+button.modesel:focus,
+button.modesel:active {
+    outline:        2px solid var(--button-focus-outline-color);
+    outline-offset: 2px;
+}
+
+.btn-primary:focus,
+.btn-primary:active,
+.btn-success:focus,
+.btn-success:active {
+    outline-color: var(--button-primary-focus-outline-color);
 }
 
 /* Danger */
@@ -390,6 +468,11 @@ a.btn-primary {
     background:       var(--button-danger-active-background);
 }
 
+.btn-danger:focus,
+.btn-danger:active {
+    outline-color: var(--button-danger-focus-outline-color);
+}
+
 /* Miscellaneous */
 
 .btn-xs {
@@ -398,21 +481,76 @@ a.btn-primary {
 
 .btn-sm {
     font-size:        var(--font-size-sm);
+    padding-left:     8px;
+    padding-right:    8px;
+}
+
+.btn-lg {
+    padding-left:     16px;
+    padding-right:    16px;
 }
 
 .btn-group {
     display: inline-flex;
 }
 
+.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
+    border-radius: 0;
+}
+
+.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.btn-group > .btn:last-child:not(:first-child),
+.btn-group > .dropdown-toggle:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* Groups nested in groups share an edge too (.btn-toolbar, bootstrap-select). */
+.btn-group > .btn-group:not(:first-child):not(:last-child) > .btn {
+    border-radius: 0;
+}
+
+.btn-group > .btn-group:first-child:not(:last-child) > .btn:last-child,
+.btn-group > .btn-group:first-child:not(:last-child) > .dropdown-toggle {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.btn-group > .btn-group:last-child:not(:first-child) > .btn:first-child {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+/* The same holds for the stacked (.btn-group-vertical) arrangement. */
+.btn-group-vertical > .btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+}
+
+.btn-group-vertical > .btn:first-child:not(:last-child) {
+    border-top-right-radius: var(--border-radius-control);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.btn-group-vertical > .btn:last-child:not(:first-child) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-bottom-left-radius: var(--border-radius-control);
+}
+
 button.modesel_hi {
-    background-color: var(--green-600);
+    background-color: var(--green-700);
     color:            var(--text-color-light);
     border-color:     var(--green-800);
 }
 
 div.dt-container .dt-paging .dt-paging-button.current,
 div.dt-container .dt-paging .dt-paging-button {
-    border-radius:    var(--border-radius);
+    border-radius:    var(--border-radius-control);
     padding:          0px;
 }
 
@@ -477,7 +615,7 @@ Dropdown Menu
 .dropdown ul li:hover {
     color: var(--text-color-primary);
     text-shadow: var(--text-hover-shadow);
-    background-color: var(--gray-300);
+    background-color: var(--neutral-300);
 }
 
 .menu_click_dropdown:hover {
@@ -589,6 +727,7 @@ td.infosectionsubtitle {
 
 .infosectionhead {
     margin-bottom: 0px;
+    border-color: var(--neutral-200);
 }
 
 .infosectionhead-no-icon {
@@ -603,7 +742,8 @@ td.infosectionsubtitle {
 .panel-default {
     margin-top: var(--padding-lg);
     margin-bottom: 0px;
-    border: 1px solid var(--gray-300);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--neutral-200);
     padding: var(--padding-xl);
 }
 
@@ -656,14 +796,38 @@ Input
 -------------------------------------------------------------------------------
 */
 
-input {
-    background-color: var(--gray-50);
-    border: 1px solid var(--gray-400);
-    outline: none;
+input, select, textarea {
+    background-color: white;
+    border-radius: var(--border-radius-control);
+    border: 1px solid var(--neutral-300);
+    padding-left: calc(var(--padding-sm) * 2);
+    padding-right: calc(var(--padding-sm) * 2);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    font-size: var(--font-size-sm);
 }
 
-input:focus, input:active {
-    box-shadow: 0 0 0 2px var(--gray-600);
+input:focus, input:active,
+select:focus, select:active,
+textarea:focus, textarea:active {
+    border-color: var(--green-500);
+    /* box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 4px var(--green-300); */
+    box-shadow: none;
+    outline: var(--green-500) solid 2px;
+
+}
+
+.input-group .form-control:not(:last-child),
+.input-group-btn:not(:last-child) > .btn,
+.input-group-btn:not(:last-child) > .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.input-group .form-control:not(:first-child),
+.input-group-btn:not(:first-child) > .btn,
+.input-group-btn:not(:first-child) > .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 /*
@@ -730,7 +894,7 @@ Miscellaneous
     padding-right:var(--padding-lg);
     padding-left:var(--padding-lg);
     margin:6px;
-    background-color: var(--gray-200);
+    background-color: var(--neutral-200);
     font-size: var(--font-size-sm);
 }
 
@@ -852,7 +1016,11 @@ Navbar
 }
 
 .navbar-default .navbar-nav>li>a.btn:hover {
-    background: linear-gradient( to bottom right, var(--gray-200), var(--gray-300) );
+    background: linear-gradient( to bottom right, var(--neutral-200), var(--neutral-300) );
+}
+
+.navbar-default .navbar-nav>li>a.btn {
+    border-radius: 0;
 }
 
 /*
@@ -933,6 +1101,22 @@ table.dataTable td.dt-type-date {
 
 .dt-scroll {
     background-color: white;
+}
+
+/*
+ * With scrolling on, DataTables splits one table into a header table, a body
+ * table and a footer table, each in its own scrolling container. It asks for
+ * margin: 0 on those tables, but the .table margin above outranks it -- the
+ * bootstrap and DataTables sheets are imported into the sgn layer, this file
+ * into bff -- so every piece drew its own vertical margin, opening a gap at
+ * each junction. The pieces are not separate tables, so give them no margin to
+ * separate them with.
+ */
+.dt-scroll-headInner > table,
+.dt-scroll-body > table,
+.dt-scroll-footInner > table {
+    margin-top: 0;
+    margin-bottom: 0;
 }
 /*.table>tbody>tr>td, */
 
