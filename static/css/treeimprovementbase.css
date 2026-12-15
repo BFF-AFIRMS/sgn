@@ -18,26 +18,30 @@
     --button-background:       none;
     --button-box-shadow:       var(--shadow-color) 0 1px 2px 0;
 
-    --button-background-color: var(--gray-200);
-    --button-text-color:       var(--text-color-primary);
-    --button-border-color:     var(--gray-300);
+    --button-background-color: white;
+    --button-text-color:       var(--gray-900);
+    --button-border-color:     var(--gray-200);
 
-    --button-hover-background:   var(--gray-400);
-    --button-hover-border-color: var(--gray-500);
-    --button-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
+    --button-hover-background:   var(--gray-50);
+    --button-hover-border-color: var(--gray-200);
+    --button-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-active-background:  var(--gray-500);
+    --button-active-background:  var(--gray-100);
+
+    --button-focus-outline-color: var(--gray-900);
 
     /* Button Primary */
-    --button-primary-background-color: var(--green-600);
-    --button-primary-text-color:       var(--text-color-light);
-    --button-primary-border-color:     var(--green-600);
+    --button-primary-background-color: var(--green-700);
+    --button-primary-text-color:       white;
+    --button-primary-border-color:     var(--green-900);
 
-    --button-primary-hover-background: var(--green-700);
-    --button-primary-hover-border-color: var(--green-800);
-    --button-primary-hover-box-shadow:   var(--shadow-color) 0 2px 4px 0;
+    --button-primary-hover-background:   var(--green-800);
+    --button-primary-hover-border-color: var(--green-900);
+    --button-primary-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-primary-active-background: var(--green-800);
+    --button-primary-active-background: var(--green-700);
+
+    --button-primary-focus-outline-color: var(--green-900);
 
     /* Button Danger */
     --button-danger-background-color: var(--red-500);
@@ -293,6 +297,13 @@ Buttons
 -------------------------------------------------------------------------------
 */
 
+/*
+ * Button appearance is defined here for every button, React (<Button>) and
+ * Bootstrap (.btn) alike, mirroring the styles the React component used to carry
+ * as Tailwind utilities. Tailwind/Bootstrap are left with layout only: the
+ * components add their own display, sizing and spacing classes on top.
+ */
+
 /* Standard */
 
 .btn, button.modesel {
@@ -300,12 +311,22 @@ Buttons
     background-color: var(--button-background-color);
     color:            var(--button-text-color);
     border:           1px solid var(--button-border-color);
+    border-radius:    var(--border-radius);
     box-shadow:       var(--button-box-shadow);
+    padding-left:     14px;
+    padding-right:    14px;
     margin-right:     var(--padding-sm);
 }
 
 .btn-group .btn {
     margin-right: 0px;
+}
+
+/* Colour transitions are decoration, so leave them out when motion is unwelcome */
+@media (prefers-reduced-motion: no-preference) {
+    .btn, button.modesel {
+        transition: background-color 150ms, border-color 150ms, color 150ms;
+    }
 }
 
 a.btn {
@@ -366,6 +387,21 @@ a.btn-primary {
     color: var(--button-primary-text-color);
 }
 
+/* Focus */
+
+.btn:focus,
+.btn:active,
+button.modesel:focus,
+button.modesel:active {
+    outline:        2px solid var(--button-focus-outline-color);
+    outline-offset: 2px;
+}
+
+.btn-primary:focus,
+.btn-primary:active {
+    outline-color: var(--button-primary-focus-outline-color);
+}
+
 /* Danger */
 
 .btn-danger {
@@ -398,6 +434,13 @@ a.btn-primary {
 
 .btn-sm {
     font-size:        var(--font-size-sm);
+    padding-left:     8px;
+    padding-right:    8px;
+}
+
+.btn-lg {
+    padding-left:     16px;
+    padding-right:    16px;
 }
 
 .btn-group {
