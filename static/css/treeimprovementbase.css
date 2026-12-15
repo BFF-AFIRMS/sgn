@@ -390,9 +390,10 @@ button.modesel:hover {
     background:       var(--button-active-background);
 }
 
-/* Primary */
+/* Primary, and success with it: the same style, for the same 'go' action. */
 
-.btn-primary {
+.btn-primary,
+.btn-success {
     background:       var(--button-background);
     background-color: var(--button-primary-background-color);
     color:            var(--button-primary-text-color);
@@ -400,7 +401,8 @@ button.modesel:hover {
     box-shadow:       var(--button-box-shadow);
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-success:hover {
     background:       var(--button-primary-hover-background);
     border-color:     var(--button-primary-hover-border-color);
     box-shadow:       var(--button-primary-hover-box-shadow);
@@ -411,11 +413,17 @@ button.modesel:hover {
 .btn-primary:active:hover,
 .btn-primary:focus,
 .btn-primary:focus:hover,
-.btn-primary:active:focus {
+.btn-primary:active:focus,
+.btn-success:active,
+.btn-success:active:hover,
+.btn-success:focus,
+.btn-success:focus:hover,
+.btn-success:active:focus {
     background:       var(--button-primary-active-background);
 }
 
-a.btn-primary {
+a.btn-primary,
+a.btn-success {
     color: var(--button-primary-text-color);
 }
 
@@ -430,7 +438,9 @@ button.modesel:active {
 }
 
 .btn-primary:focus,
-.btn-primary:active {
+.btn-primary:active,
+.btn-success:focus,
+.btn-success:active {
     outline-color: var(--button-primary-focus-outline-color);
 }
 
@@ -484,15 +494,6 @@ button.modesel:active {
     display: inline-flex;
 }
 
-/*
- * Buttons joined into a .btn-group sit flush against each other, so the edges
- * they share are square and only the outer corners of the group are rounded.
- * Bootstrap sets this itself, but this layer outranks it (bootstrap is imported
- * into the sgn layer), so the global border-radius on .btn would otherwise win
- * and round every button on all sides. These mirror bootstrap's own rules,
- * including its exemption for a lone .dropdown-toggle: bootstrap-select renders
- * one as the only button of its group, and it must keep its right corners.
- */
 .btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
     border-radius: 0;
 }
