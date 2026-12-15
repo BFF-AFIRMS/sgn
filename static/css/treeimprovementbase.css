@@ -785,15 +785,22 @@ textarea:focus, textarea:active {
  * this itself, but this layer outranks it (bootstrap is imported into the sgn
  * layer), so the global border-radius on inputs and .btn would otherwise win and
  * leave a rounded gap inside the group.
+ *
+ * A control may also sit inside an .input-group-btn wrapper, which is a
+ * shrink-wrapping table cell of its own. Bootstrap's direct-child rules never
+ * match those, so the wrapper's position decides the edge instead -- it is the
+ * wrapper, not the control, that is the first or last cell of the group.
  */
 .input-group .form-control:not(:last-child),
-.input-group-btn:not(:last-child) > .btn {
+.input-group-btn:not(:last-child) > .btn,
+.input-group-btn:not(:last-child) > .form-control {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
 .input-group .form-control:not(:first-child),
-.input-group-btn:not(:first-child) > .btn {
+.input-group-btn:not(:first-child) > .btn,
+.input-group-btn:not(:first-child) > .form-control {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
