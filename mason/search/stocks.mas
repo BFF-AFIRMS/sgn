@@ -90,17 +90,13 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
           <div class="col-sm-9" >
             <div class="form-group form-group-sm">
               <div class="input-group">
-                <span class="input-group-btn" width="20%">
                   <select class="form-control" id="any_name_matchtype" name="any_name_matchtype">
                     <option title="starts_with" value="starts_with" selected="selected">starts with</option>
                     <option title="contains" value="contains">contains</option>
                     <option title="ends with" value="ends_with">ends with</option>
                     <option title="exactly" value="exactly">exactly</option>
                   </select>
-                </span>
-                  <span class="input-group-btn">
                   <input class="form-control" name="any_name" id="any_name" value="" size="30" type="text" placeholder="Type search here..."/>
-                </span>
               </div>
             </div>
             <div class="form-group form-group-sm">
@@ -147,13 +143,11 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
         <div class="col-sm-8" >
           <div class="form-group">
             <div class="input-group">
-              <span class="input-group-btn">
                 <select class="form-control" id="editable_stockprop_search_term" name="editable_stockprop_search_term">
 %  foreach my $stockprop (sort {uc($a) cmp uc($b)} @$editable_stock_props){
                   <option title="<% $stockprop %>" value="<% $stockprop %>" ><% $stockprop %></option>
 %  }
                 </select>
-              </span>
               <span class="input-group-btn">
                 <button class="btn btn-primary btn-sm" id="editable_stockprop_search_add">Add</button>
               </span>
