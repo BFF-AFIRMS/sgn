@@ -1073,6 +1073,22 @@ table.dataTable td.dt-type-date {
 .dt-scroll {
     background-color: white;
 }
+
+/*
+ * With scrolling on, DataTables splits one table into a header table, a body
+ * table and a footer table, each in its own scrolling container. It asks for
+ * margin: 0 on those tables, but the .table margin above outranks it -- the
+ * bootstrap and DataTables sheets are imported into the sgn layer, this file
+ * into bff -- so every piece drew its own vertical margin, opening a gap at
+ * each junction. The pieces are not separate tables, so give them no margin to
+ * separate them with.
+ */
+.dt-scroll-headInner > table,
+.dt-scroll-body > table,
+.dt-scroll-footInner > table {
+    margin-top: 0;
+    margin-bottom: 0;
+}
 /*.table>tbody>tr>td, */
 
 
