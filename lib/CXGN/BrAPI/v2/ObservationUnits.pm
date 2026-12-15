@@ -79,7 +79,7 @@ sub _search {
     if ($levels_arrayref){
         $data_level = ();
         foreach ( @{$levels_arrayref} ){
-            push @$level_code_arrayref, $_->{levelCode} if ($_->{levelCode});
+            push @$level_code_arrayref, $_->{levelCode} if (defined $_->{levelCode} && $_->{levelCode} ne '');
             push @{$data_level}, $_->{levelName} if ($_->{levelName});
         }
         if (! $data_level) {
@@ -256,14 +256,16 @@ sub _search {
         if ( $level_code_arrayref &&  ! grep { $_ eq $level_code } @{$level_code_arrayref}  ) { next; }
 
         my @observationLevelRelationships;
-        if ($replicate) {
+        # A block/rep number of 0 is a legitimate value, so test definedness
+        # instead of truthiness (0 is falsy in Perl).
+        if (defined $replicate && $replicate ne '') {
             push @observationLevelRelationships, {
                 levelCode => $replicate,
                 levelName => "rep",
                 levelOrder => _order("rep"),
             };
         }
-        if ($block) {
+        if (defined $block && $block ne '') {
             push @observationLevelRelationships, {
                 levelCode => $block,
                 levelName => "block",
@@ -949,11 +951,13 @@ sub observationunits_store {
         }
 
         foreach (@$levels){
+            # 0 is a legitimate block/rep number, so only empty codes are
+            # treated as missing.
             if($_->{levelName} eq 'block'){
-                $block_number = $_->{levelCode} ? $_->{levelCode} : undef;
+                $block_number = (defined $_->{levelCode} && $_->{levelCode} ne '') ? $_->{levelCode} : undef;
             }
             if($_->{levelName} eq 'rep'){
-                $rep_number = $_->{levelCode} ? $_->{levelCode} : undef;
+                $rep_number = (defined $_->{levelCode} && $_->{levelCode} ne '') ? $_->{levelCode} : undef;
                 $_->{levelName} = 'rep';
             }
         }

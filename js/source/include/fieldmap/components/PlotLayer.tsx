@@ -7,6 +7,7 @@ import { useView } from '../contexts/ViewContext';
 import { useHeatmap } from '../contexts/HeatmapContext';
 import { useZoomPan } from '../contexts/ZoomPanContext';
 import { useModals } from '../contexts/ModalsContext';
+import { findLevelCode } from '../utils/levels';
 
 interface PlotTileProps {
     plot: Plot;
@@ -68,7 +69,7 @@ const PlotTile: React.FC<PlotTileProps> = ({
             fill = germplasmPalette[name];
         }
     } else if (colorVar === 'block') {
-        const block = plot.observationUnitPosition?.observationLevelRelationships?.find(r => r.levelName === 'block')?.levelCode || '';
+        const block = findLevelCode(plot.observationUnitPosition?.observationLevelRelationships, 'block') || '';
         if (block && blockPalette[block]) {
             fill = blockPalette[block];
         }
@@ -83,14 +84,16 @@ const PlotTile: React.FC<PlotTileProps> = ({
             fill = crossNamePalette[cross_name];
         }
     } else {
+        const levelRelationships = plot.observationUnitPosition?.observationLevelRelationships;
+
         // Replicate even/odd stroke coloring
-        const repNo = parseInt(String(plot.observationUnitPosition?.observationLevelRelationships?.[0]?.levelCode));
+        const repNo = parseInt(findLevelCode(levelRelationships, 'rep') ?? '', 10);
         if (!isNaN(repNo)) {
             stroke = repNo % 2 === 0 ? 'red' : 'green';
         }
 
         // Block even/odd fill coloring
-        const blockNo = parseInt(String(plot.observationUnitPosition?.observationLevelRelationships?.[1]?.levelCode));
+        const blockNo = parseInt(findLevelCode(levelRelationships, 'block') ?? '', 10);
         if (!isNaN(blockNo)) {
             fill = blockNo % 2 === 0 ? '#c7e9b4' : '#41b6c4';
         }
@@ -227,7 +230,7 @@ export const PlotLayer: React.FC<PlotLayerProps> = ({
 
     const blockPalette = useMemo(() => {
         const blocks = Array.from(new Set(plotList.map(p => {
-            return p.observationUnitPosition?.observationLevelRelationships?.find(r => r.levelName === 'block')?.levelCode || '';
+            return findLevelCode(p.observationUnitPosition?.observationLevelRelationships, 'block') || '';
         }))).filter(b => b !== '');
         const mapping: Record<string, string> = {};
         blocks.sort().forEach((block, i) => {

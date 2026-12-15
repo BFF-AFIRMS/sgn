@@ -15,7 +15,9 @@ export interface FieldMapContextProps extends FieldMapProps {
 }
 
 export interface ObservationLevel {
-    levelCode: string | number;
+    // 'analysis_instance' units have no level code of their own; their plot
+    // number is carried by the 'plot' entry of observationLevelRelationships.
+    levelCode?: string | number;
     levelName: string;
     levelOrder?: number;
 }
@@ -23,6 +25,7 @@ export interface ObservationLevel {
 export interface ObservationLevelRelationship {
     levelCode: string;
     levelName: string;
+    levelOrder?: number;
 }
 
 export interface ObservationUnitPosition {

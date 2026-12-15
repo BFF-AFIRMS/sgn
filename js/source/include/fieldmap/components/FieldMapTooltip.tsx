@@ -2,6 +2,7 @@ import React from 'react';
 import { useHeatmap } from '../contexts/HeatmapContext';
 import { useView } from '../contexts/ViewContext';
 import { usePlotGrid } from '../contexts/PlotGridContext';
+import { findLevelCode, plotNumberOf } from '../utils/levels';
 
 interface FieldMapTooltipProps {
 }
@@ -30,6 +31,14 @@ export const FieldMapTooltip: React.FC<FieldMapTooltipProps> = ({ }) => {
     const plot = hoveredPlot.plot;
     const coordKey = `${plot.observationUnitPosition?.positionCoordinateX}-${plot.observationUnitPosition?.positionCoordinateY}`;
     const overlapping = overlappingPlots[coordKey];
+
+    // The levels present in observationLevelRelationships differ per trial
+    // (a trial without blocks/reps omits them), so the entries have to be
+    // looked up by levelName instead of by their position in the array.
+    const levelRelationships = plot.observationUnitPosition?.observationLevelRelationships;
+    const plotNumber = plotNumberOf(plot.observationUnitPosition);
+    const blockNumber = findLevelCode(levelRelationships, 'block');
+    const repNumber = findLevelCode(levelRelationships, 'rep');
 
     return (
         <div
@@ -68,18 +77,11 @@ export const FieldMapTooltip: React.FC<FieldMapTooltipProps> = ({ }) => {
                     <div><strong>Plot Name:</strong> {plot.observationUnitName}</div>
                     {plot.type === 'data' && (
                         <>
-                            {plot.observationUnitPosition?.observationLevel?.levelName != 'analysis_instance' && (
-                                <div><strong>Plot Number:</strong> {plot.observationUnitPosition?.observationLevel?.levelCode}</div>
+                            {plotNumber !== undefined && (
+                                <div><strong>Plot Number:</strong> {plotNumber}</div>
                             )}
-                            {plot.observationUnitPosition?.observationLevel?.levelName === 'analysis_instance' && plot.observationUnitPosition?.observationLevelRelationships && plot.observationUnitPosition.observationLevelRelationships.length > 2 && (
-                                <div><strong>Plot Number:</strong> {plot.observationUnitPosition.observationLevelRelationships[1].levelCode}</div>
-                            )}
-                            {plot.observationUnitPosition?.observationLevelRelationships && plot.observationUnitPosition.observationLevelRelationships.length > 1 && (
-                                <>
-                                    <div><strong>Block Number:</strong> {plot.observationUnitPosition.observationLevelRelationships[1].levelCode}</div>
-                                    <div><strong>Rep Number:</strong> {plot.observationUnitPosition.observationLevelRelationships[0].levelCode}</div>
-                                </>
-                            )}
+                            <div><strong>Block Number:</strong> {blockNumber ?? 'NA'}</div>
+                            <div><strong>Rep Number:</strong> {repNumber ?? 'NA'}</div>
                             {plot.germplasmName && <div><strong>Accession Name:</strong> {plot.germplasmName}</div>}
                             {plot.crossName && <div><strong>Cross Unique ID:</strong> {plot.crossName}</div>}
                             {plot.additionalInfo?.familyName && <div><strong>Family Name:</strong> {plot.additionalInfo.familyName}</div>}

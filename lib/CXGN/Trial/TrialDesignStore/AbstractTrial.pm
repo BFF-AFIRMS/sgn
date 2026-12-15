@@ -576,7 +576,8 @@ sub store {
                 $weight_gram_seed_per_plot = $design{$key}->{weight_gram_seed_per_plot};
             }
             my $block_number;
-            if ($design{$key}->{block_number}) { #set block number to 1 if no blocks are specified
+            #set block number to 1 if no blocks are specified (0 is a valid block number)
+            if (defined $design{$key}->{block_number} && $design{$key}->{block_number} ne '') {
                 $block_number = $design{$key}->{block_number};
             } else {
                 $block_number = 1;
@@ -590,7 +591,8 @@ sub store {
                 $set_number = $design{$key}->{set_number};
             }
             my $rep_number;
-            if ($design{$key}->{rep_number}) { #set rep number to 1 if no reps are specified
+            #set rep number to 1 if no reps are specified (0 is a valid rep number)
+            if (defined $design{$key}->{rep_number} && $design{$key}->{rep_number} ne '') {
                 $rep_number = $design{$key}->{rep_number};
             } else {
                 $rep_number = 1;

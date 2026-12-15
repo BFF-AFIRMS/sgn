@@ -136,8 +136,10 @@ export const designPlotsToObservationUnits = (
                     levelName: 'plot'
                 },
                 observationLevelRelationships: [
-                    { levelName: 'rep', levelCode: String(plot.rep_number || '1') },
-                    { levelName: 'block', levelCode: String(plot.block_number || '1') }
+                    // `??` (not `||`) so a legit rep/block number of 0 is not
+                    // replaced by the unreplicated default of 1.
+                    { levelName: 'rep', levelCode: String(plot.rep_number ?? '1') },
+                    { levelName: 'block', levelCode: String(plot.block_number ?? '1') }
                 ],
                 entryType: plot.is_a_control ? 'check' : undefined
             },

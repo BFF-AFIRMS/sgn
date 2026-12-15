@@ -14,6 +14,7 @@ use Spreadsheet::Read;
 use CXGN::Dataset;
 use CXGN::Phenotypes::ParseUpload;
 use CXGN::Phenotypes::StorePhenotypes;
+use SGN::Model::Cvterm;
 
 #Needed to update IO::Socket::SSL
 use Data::Dumper;
@@ -588,6 +589,36 @@ my $expected = {'metadata' => {'pagination' => {'totalCount' => 1,'pageSize' => 
 
 #print STDERR "\n\n Observation Unit Expected is :  " . Dumper($expected);
 is_deeply($response,  $expected, "PUT OU 41300 test" );
+
+# A block/rep number of 0 is a real number, not a missing value: it has to be
+# stored as 0 and returned in observationLevelRelationships, exactly like any
+# other number (Perl treats the string '0' as false, so this used to be
+# dropped from the response and turned into undef when storing).
+$data = '{ "'.$stock_id.'":  { "observationUnitName":"Testing Plot", "studyDbId": "165","studyName": "CASS_6Genotypes_Sampling_2015", "germplasmDbId": "41281", "germplasmName": "IITA-TMS-IBA011412", "externalReferences" :[], "observationUnitPosition": { "entryType": "TEST", "observationLevel": { "levelName": "plot", "levelOrder": 2, "levelCode": "Plot_123" }, "observationLevelRelationships": [ { "levelCode": "0", "levelName": "rep", "levelOrder": 0 }, { "levelCode": "0", "levelName": "block", "levelOrder": 1 }, { "levelCode": "Plot_123", "levelName": "plot", "levelOrder": 2 } ], "positionCoordinateX": "74", "positionCoordinateXType": "GRID_COL", "positionCoordinateY": "03", "positionCoordinateYType": "GRID_ROW" }} }';
+
+$resp = $ua->put("http://localhost:3010/brapi/v2/observationunits/", Content => $data);
+ok($resp->is_success, "PUT observationunit with block/rep 0");
+$response = decode_json $resp->{_content};
+#print STDERR "\n\n Observation Unit zero block/rep Response is : " . Dumper($response);
+
+my ($zero_unit) = grep { $_->{observationUnitDbId} eq $stock_id } @{ $response->{'result'}->{'data'} || [] };
+ok($zero_unit, "observation unit with block/rep 0 is returned");
+
+my $zero_relationships = $zero_unit ? ($zero_unit->{'observationUnitPosition'}->{'observationLevelRelationships'} || []) : [];
+my %zero_levels = map { $_->{levelName} => $_->{levelCode} } @$zero_relationships;
+is_deeply([ sort keys %zero_levels ], [ 'block', 'plot', 'rep' ], "all three levels are returned for a unit with block/rep 0");
+is($zero_levels{'rep'}, '0', "rep number of 0 is returned in observationLevelRelationships");
+is($zero_levels{'block'}, '0', "block number of 0 is returned in observationLevelRelationships");
+is($zero_levels{'plot'}, 'Plot_123', "plot number is unchanged by the block/rep numbers of 0");
+
+my $zero_schema = $f->bcs_schema();
+my $zero_rep_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($zero_schema, 'replicate', 'stock_property')->cvterm_id();
+my $zero_block_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($zero_schema, 'block', 'stock_property')->cvterm_id();
+my $stored_rep = $zero_schema->resultset('Stock::Stockprop')->search({ stock_id => $stock_id, type_id => $zero_rep_cvterm_id })->first;
+my $stored_block = $zero_schema->resultset('Stock::Stockprop')->search({ stock_id => $stock_id, type_id => $zero_block_cvterm_id })->first;
+is($stored_rep ? $stored_rep->value : undef, 0, "replicate stockprop is stored as 0");
+is($stored_block ? $stored_block->value : undef, 0, "block stockprop is stored as 0");
+
 print STDERR "\n\n   DONE with phenotyping tests.\n\n";
 
 
