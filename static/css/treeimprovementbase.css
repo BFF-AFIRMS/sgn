@@ -321,23 +321,25 @@ Buttons
 }
 
 /*
- * The colours of the default button. Every button that carries a colour variant
- * is left out, so this rule only ever describes a button with no variant at all.
- * That matters twice over:
+ * The colours of the default button. Buttons carrying a bootstrap colour variant
+ * are left out, so this rule only ever describes a button with no variant at all:
+ * bootstrap's stylesheet is imported into the sgn layer and this file into bff,
+ * so an unscoped rule here would flatten .btn-success, .btn-warning and .btn-link
+ * to the default colours -- which is how a success button ended up white on white,
+ * beneath its own white label.
  *
- * - bootstrap's colour variants (.btn-success, .btn-warning and .btn-link) bring
- *   their own colours, but bootstrap's stylesheet is imported into the sgn layer
- *   and this file into bff, so an unscoped rule here would flatten every one of
- *   them to the default colours -- which is how a success button ended up white
- *   on white, beneath its own white label.
- * - .btn-primary and .btn-danger are defined further down this file. The :not()
- *   list carries their specificity, so leaving them in scope would silently
- *   outrank those rules and paint both of them as default buttons.
+ * The exemption is wrapped in :where() so that it contributes no specificity: the
+ * selector stays one class, exactly like the bare .btn rule it replaced, and the
+ * rules below and elsewhere in this file keep beating it on source order the way
+ * they always did. Written as a plain :not() it would count its argument, sit at
+ * two classes, and quietly outrank .menu_click_dropdown, .btn-primary and
+ * anything else at one class.
  *
  * .btn-default and .btn-info are deliberately not exempt: both keep this file's
  * styling. .btn-info's pressed and focused states are spelled out below.
  */
-.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link),
+
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)),
 button.modesel {
     background:       var(--button-background);
     background-color: var(--button-background-color);
@@ -356,7 +358,7 @@ button.modesel {
     }
 }
 
-a.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link) {
+a.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)) {
     color: var(--button-text-color);
 }
 
@@ -371,7 +373,7 @@ div.dt-container .dt-paging .dt-paging-button:hover {
 }
 
 /* Hover colours, again only where the colours are the default ones. */
-.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link):hover,
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):hover,
 button.modesel:hover {
     background:       var(--button-hover-background);
     border-color:     var(--button-hover-border-color);
@@ -379,9 +381,9 @@ button.modesel:hover {
 }
 
 /* Active colours, again only where the colours are the default ones. */
-.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link):active,
-.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link):focus:hover,
-.btn:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link):active:focus {
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):active,
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):focus:hover,
+.btn:where(:not(.btn-primary, .btn-success, .btn-warning, .btn-danger, .btn-link)):active:focus {
     background:       var(--button-active-background);
 }
 
