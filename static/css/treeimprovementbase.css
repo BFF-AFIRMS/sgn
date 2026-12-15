@@ -5,7 +5,8 @@
 
     /* Border */
     --border-color: var(--gray-300);
-    --border-radius: 5px;
+    --border-radius: 5px;         /* Surfaces: wells, tables, panels */
+    --border-radius-control: 8px; /* Controls: buttons, inputs */
 
     /* Boostrap Breakpoints */
     --bs-sm:  576px;
@@ -312,7 +313,7 @@ Buttons
     background-color: var(--button-background-color);
     color:            var(--button-text-color);
     border:           1px solid var(--button-border-color);
-    border-radius:    var(--border-radius);
+    border-radius:    var(--border-radius-control);
     box-shadow:       var(--button-box-shadow);
     font-weight:      var(--font-weight-semi-bold);
     padding-left:     14px;
@@ -495,7 +496,7 @@ button.modesel:active {
 }
 
 .btn-group-vertical > .btn:first-child:not(:last-child) {
-    border-top-right-radius: var(--border-radius);
+    border-top-right-radius: var(--border-radius-control);
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
 }
@@ -503,7 +504,7 @@ button.modesel:active {
 .btn-group-vertical > .btn:last-child:not(:first-child) {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    border-bottom-left-radius: var(--border-radius);
+    border-bottom-left-radius: var(--border-radius-control);
 }
 
 button.modesel_hi {
@@ -514,7 +515,7 @@ button.modesel_hi {
 
 div.dt-container .dt-paging .dt-paging-button.current,
 div.dt-container .dt-paging .dt-paging-button {
-    border-radius:    var(--border-radius);
+    border-radius:    var(--border-radius-control);
     padding:          0px;
 }
 
@@ -760,7 +761,7 @@ Input
 
 input, select, textarea {
     background-color: white;
-    border-radius: var(--border-radius);
+    border-radius: var(--border-radius-control);
     border: 1px solid var(--gray-300);
     padding-left: calc(var(--padding-sm) * 2);
     padding-right: calc(var(--padding-sm) * 2);
