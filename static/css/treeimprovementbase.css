@@ -308,17 +308,36 @@ Buttons
 
 /* Standard */
 
+/* Metrics, shared by every button, variant or not. */
 .btn, button.modesel {
-    background:       var(--button-background);
-    background-color: var(--button-background-color);
-    color:            var(--button-text-color);
-    border:           1px solid var(--button-border-color);
+    border-width:     1px;
+    border-style:     solid;
     border-radius:    var(--border-radius-control);
     box-shadow:       var(--button-box-shadow);
     font-weight:      var(--font-weight-semi-bold);
     padding-left:     14px;
     padding-right:    14px;
     margin-right:     var(--padding-sm);
+}
+
+/*
+ * The colours of the default button. Buttons carrying one of bootstrap's
+ * contextual colour variants are left out: bootstrap's stylesheet is imported
+ * into the sgn layer and this file into bff, so without the exemption this rule
+ * would flatten .btn-success, .btn-info, .btn-warning and .btn-link to the
+ * default colours -- which is how a success button ended up white on white
+ * beneath its own white label. Those variants are bootstrap's own vocabulary and
+ * it already gives each of them a colour, so they are better left to it than
+ * mirrored here.
+ *
+ * .btn-default is deliberately not exempt: it is the default button.
+ */
+.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link),
+button.modesel {
+    background:       var(--button-background);
+    background-color: var(--button-background-color);
+    color:            var(--button-text-color);
+    border-color:     var(--button-border-color);
 }
 
 .btn-group .btn {
@@ -332,32 +351,32 @@ Buttons
     }
 }
 
-a.btn {
+a.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link) {
     color: var(--button-text-color);
 }
 
+/* Hover decoration, shared by every button. */
 .btn:hover,
 button.modesel:hover,
 button.modesel_hi:hover,
 div.dt-container .dt-paging .dt-paging-button.current:hover,
 div.dt-container .dt-paging .dt-paging-button:hover {
-    background:       var(--button-hover-background);
-    border-color:     var(--button-hover-border-color);
     box-shadow:       var(--button-hover-box-shadow);
-    color:            var(--button-text-color);
     text-shadow:      var(--text-hover-shadow);
 }
 
-.btn:active,
-.btn:active:hover
-.btn:focus,
-.btn:focus:hover,
-.btn:active:focus,
-.btn-info:active,
-.btn-info:active:hover,
-.btn-info:focus,
-.btn-info:focus:hover,
-.btn-info:active:focus {
+/* Hover colours, again only where the colours are the default ones. */
+.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):hover,
+button.modesel:hover {
+    background:       var(--button-hover-background);
+    border-color:     var(--button-hover-border-color);
+    color:            var(--button-text-color);
+}
+
+/* Active colours, again only where the colours are the default ones. */
+.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):active,
+.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):focus:hover,
+.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):active:focus {
     background:       var(--button-active-background);
 }
 
