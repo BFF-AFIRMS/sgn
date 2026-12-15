@@ -32,15 +32,15 @@
     --button-focus-outline-color: var(--gray-900);
 
     /* Button Primary */
-    --button-primary-background-color: var(--green-700);
+    --button-primary-background-color: var(--green-600);
     --button-primary-text-color:       white;
-    --button-primary-border-color:     var(--green-900);
+    --button-primary-border-color:     var(--green-800);
 
-    --button-primary-hover-background:   var(--green-800);
-    --button-primary-hover-border-color: var(--green-900);
+    --button-primary-hover-background:   var(--green-700);
+    --button-primary-hover-border-color: var(--green-800);
     --button-primary-hover-box-shadow:   var(--button-box-shadow);
 
-    --button-primary-active-background: var(--green-700);
+    --button-primary-active-background: var(--green-600);
 
     --button-primary-focus-outline-color: var(--green-900);
 
