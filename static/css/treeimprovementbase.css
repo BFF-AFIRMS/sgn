@@ -321,18 +321,22 @@ Buttons
 }
 
 /*
- * The colours of the default button. Buttons carrying one of bootstrap's
- * contextual colour variants are left out: bootstrap's stylesheet is imported
- * into the sgn layer and this file into bff, so without the exemption this rule
- * would flatten .btn-success, .btn-info, .btn-warning and .btn-link to the
- * default colours -- which is how a success button ended up white on white
- * beneath its own white label. Those variants are bootstrap's own vocabulary and
- * it already gives each of them a colour, so they are better left to it than
- * mirrored here.
+ * The colours of the default button. Every button that carries a colour variant
+ * is left out, so this rule only ever describes a button with no variant at all.
+ * That matters twice over:
+ *
+ * - bootstrap's colour variants (.btn-success, .btn-info, .btn-warning and
+ *   .btn-link) bring their own colours, but bootstrap's stylesheet is imported
+ *   into the sgn layer and this file into bff, so an unscoped rule here would
+ *   flatten every one of them to the default colours -- which is how a success
+ *   button ended up white on white, beneath its own white label.
+ * - .btn-primary and .btn-danger are defined further down this file. The :not()
+ *   list carries their specificity, so leaving them in scope would silently
+ *   outrank those rules and paint both of them as default buttons.
  *
  * .btn-default is deliberately not exempt: it is the default button.
  */
-.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link),
+.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link),
 button.modesel {
     background:       var(--button-background);
     background-color: var(--button-background-color);
@@ -351,7 +355,7 @@ button.modesel {
     }
 }
 
-a.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link) {
+a.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link) {
     color: var(--button-text-color);
 }
 
@@ -366,7 +370,7 @@ div.dt-container .dt-paging .dt-paging-button:hover {
 }
 
 /* Hover colours, again only where the colours are the default ones. */
-.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):hover,
+.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link):hover,
 button.modesel:hover {
     background:       var(--button-hover-background);
     border-color:     var(--button-hover-border-color);
@@ -374,9 +378,9 @@ button.modesel:hover {
 }
 
 /* Active colours, again only where the colours are the default ones. */
-.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):active,
-.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):focus:hover,
-.btn:not(.btn-success, .btn-info, .btn-warning, .btn-link):active:focus {
+.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link):active,
+.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link):focus:hover,
+.btn:not(.btn-primary, .btn-success, .btn-info, .btn-warning, .btn-danger, .btn-link):active:focus {
     background:       var(--button-active-background);
 }
 
