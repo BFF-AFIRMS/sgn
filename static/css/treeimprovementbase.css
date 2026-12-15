@@ -720,17 +720,20 @@ textarea:focus, textarea:active {
 }
 
 /*
- * Inputs joined to a button or addon by Bootstrap's .input-group sit flush against
- * it, so the side that touches it must not be rounded. Bootstrap sets this itself,
- * but this layer outranks it (bootstrap is imported into the sgn layer), so the
- * global border-radius above would otherwise win and leave a rounded gap.
+ * Inputs and buttons joined by Bootstrap's .input-group sit flush against each
+ * other, so the edge that touches a neighbour must not be rounded. Bootstrap sets
+ * this itself, but this layer outranks it (bootstrap is imported into the sgn
+ * layer), so the global border-radius on inputs and .btn would otherwise win and
+ * leave a rounded gap inside the group.
  */
-.input-group .form-control:not(:last-child) {
+.input-group .form-control:not(:last-child),
+.input-group-btn:not(:last-child) > .btn {
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
 }
 
-.input-group .form-control:not(:first-child) {
+.input-group .form-control:not(:first-child),
+.input-group-btn:not(:first-child) > .btn {
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
