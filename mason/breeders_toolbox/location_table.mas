@@ -3,7 +3,7 @@
 $user_id => undef
 </%args>
 
-<& /util/import_javascript.mas, classes => ['jquery.iframe-post-form' ] &>
+<& /util/import_javascript.mas, entries => ['functions'], classes => ['jquery.iframe-post-form' ] &>
 <br>
 
 <div style="display: flex; justify-content: flex-end; align-items: baseline; gap: 15px;">
@@ -151,8 +151,8 @@ jQuery(document).ready(function() {
             }
         });
 
-        // Keep the search box in sync with the URL query string, so a filtered table can be linked to or bookmarked
-        table.on('search.dt', function() {
+        // Keep the search box in sync with the URL query string, so a filtered table can be linked to or bookmarked.
+        table.on('search.dt', jsMod['functions'].debounce(function() {
             var params = new URLSearchParams(window.location.search);
             var search_term = table.search();
             if (search_term) {
@@ -162,7 +162,7 @@ jQuery(document).ready(function() {
             }
             var query_string = params.toString();
             window.history.replaceState(null, '', query_string ? window.location.pathname + '?' + query_string : window.location.pathname);
-        });
+        }, 250));
     }
 
     function updateLocationsTable() {
