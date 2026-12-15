@@ -75,6 +75,7 @@
     /* Font Weight */
     --font-weight-light:      300;
     --font-weight-medium:     400;
+    --font-weight-semi-bold:  500;
     --font-weight-bold:       600;
     --font-weight-extra-bold: 700;
 
@@ -313,6 +314,7 @@ Buttons
     border:           1px solid var(--button-border-color);
     border-radius:    var(--border-radius);
     box-shadow:       var(--button-box-shadow);
+    font-weight:      var(--font-weight-semi-bold);
     padding-left:     14px;
     padding-right:    14px;
     margin-right:     var(--padding-sm);
