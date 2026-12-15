@@ -1,0 +1,4 @@
+trial_name,breeding_program,location,year,design_type,description,plot_name,accession_name,plot_number,block_number,is_a_control,rep_number,row_number,col_number
+test_zero_block_rep_trial,test,test_location,2025,RCBD,Layout with a block and rep number of 0,test_zero_block_rep_trial1,test_accession1,1,0,0,0,1,1
+test_zero_block_rep_trial,test,test_location,2025,RCBD,Layout with a block and rep number of 0,test_zero_block_rep_trial2,test_accession2,2,0,0,1,1,2
+test_zero_block_rep_trial,test,test_location,2025,RCBD,Layout with a block and rep number of 0,test_zero_block_rep_trial3,test_accession3,3,99,0,0,1,3

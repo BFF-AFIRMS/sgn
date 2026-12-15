@@ -218,8 +218,9 @@ sub _validate_with_plugin {
       $seen_plot_numbers{$plot_number} = $row_name;
     }
 
-    #block number must not be blank
-    if (!$block_number || $block_number eq '') {
+    #block number must not be blank (0 is a valid block number, so only
+    #undefined or empty counts as missing)
+    if (!defined $block_number || $block_number eq '') {
       push @error_messages, "Row $row_name: block number missing";
     }
     #block number must be a positive integer
@@ -232,7 +233,7 @@ sub _validate_with_plugin {
         push @error_messages, "Row $row_name: is_a_control is not either yes, no 1, 0, or blank: $is_a_control";
       }
     }
-    if ($rep_number && !($rep_number =~ /^\d+?$/)){
+    if (defined $rep_number && $rep_number ne '' && !($rep_number =~ /^\d+?$/)){
       push @error_messages, "Row $row_name: rep_number must be a positive integer: $rep_number";
     }
     if ($range_number && !($range_number =~ /^\d+?$/)){
@@ -534,7 +535,9 @@ sub _parse_with_plugin {
     } else {
       $design{$key}->{is_a_control} = 0;
     }
-    if ($rep_number) {
+    # A rep number of 0 is a real number, not a missing value (0 is falsy
+    # in Perl), so only undefined or empty counts as missing.
+    if (defined $rep_number && $rep_number ne '') {
       $design{$key}->{rep_number} = $rep_number;
     }
     if ($range_number) {
