@@ -47,7 +47,7 @@
     /* Button Danger */
     --button-danger-background-color: var(--red-500);
     --button-danger-text-color:       var(--text-color-light);
-    --button-danger-border-color:     var(--red-500);
+    --button-danger-border-color:     var(--red-700);
 
     --button-danger-hover-background: var(--red-600);
     --button-danger-hover-border-color: var(--red-700);
