@@ -5,6 +5,7 @@ use warnings;
 
 use Test::More;
 
+use Selenium::Waiter qw(wait_until);
 use SGN::Test::WWW::WebDriver;
 
 # Fixture data: the "test_trial" project (137) is located at "test_location"
@@ -18,24 +19,30 @@ my $other_location_name = 'Cornell Biotech';
 # table wrapper div.
 my $search_box = '//div[@id="location_table_wrapper"]//div[contains(@class, "dt-search")]/input';
 
-sub search_box_value {
+# Every location is drawn as a "leaflet-marker-icon", including the custom
+# ExtraMarkers icons.
+sub pin_count {
     my ($t) = @_;
-    my $input = $t->find_element($search_box, 'xpath');
-    return $t->driver->execute_script('return arguments[0].value', $input);
+    my $pins = $t->driver->find_elements('#location_map .leaflet-marker-icon', 'css');
+    return scalar(@$pins);
 }
 
 my $t = SGN::Test::WWW::WebDriver->new();
 
 $t->while_logged_in_as("submitter", sub {
 
-    # Baseline: without a search parameter the table shows every location,
-    # which proves the table has loaded (and that filtering below does work).
+    # Baseline: without a search parameter the table shows every location, and so
+    # does the map, which proves both have loaded (and that the filtering below
+    # does work).
     $t->get_ok('/breeders/locations', 'navigate to the locations page');
     like(
         $t->get_attribute_ok('location_table', 'id', 'innerHTML', 'find the locations table'),
         qr/\Q$other_location_name\E/,
         "unfiltered table shows '$other_location_name'"
     );
+    ok((wait_until {
+        pin_count($t) > 1;
+    }), 'map shows every location when nothing is filtered');
 
     # The location in the trial details table links to the locations page,
     # filtered down to that location.
@@ -62,7 +69,7 @@ $t->while_logged_in_as("submitter", sub {
         'locations page URL carries the location name'
     );
     is(
-        search_box_value($t),
+        $t->get_attribute($search_box, 'xpath', 'value'),
         $location_name,
         'search box is pre-filled with the location name'
     );
@@ -71,10 +78,17 @@ $t->while_logged_in_as("submitter", sub {
     like($table_rows, qr/\Q$location_name\E/, "filtered table shows '$location_name'");
     unlike($table_rows, qr/\Q$other_location_name\E/, "filtered table hides '$other_location_name'");
 
+    # The map shows only the location the table is showing, on first load too: it
+    # used to draw every location, ignoring the search. It is rebuilt on a
+    # debounce, so the pins have to be waited for.
+    ok((wait_until {
+        pin_count($t) == 1;
+    }), 'map shows only the pin for the filtered location');
+
     # Reloading the same URL restores the same filtered view.
     $t->get_ok($t->driver->get_current_url(), 'reload the filtered locations page');
     is(
-        search_box_value($t),
+        $t->get_attribute($search_box, 'xpath', 'value'),
         $location_name,
         'search box is still pre-filled after a reload'
     );
@@ -83,12 +97,9 @@ $t->while_logged_in_as("submitter", sub {
     # resulting filtered view can be linked to or bookmarked.
     $t->clear_ok($search_box, 'xpath', 'clear the locations table search box');
     $t->send_keys_ok($search_box, 'xpath', 'Cornell', 'search for a different location');
-    sleep(1); # The URL is updated on a debounce, not on every keystroke
-    like(
-        $t->driver->get_current_url(),
-        qr/[?&]location_name=Cornell/,
-        'changes to the search box are mirrored back into the URL'
-    );
+    ok((wait_until {
+        $t->driver->get_current_url() =~ m/[?&]location_name=Cornell/
+    }), 'changes to the search box are mirrored back into the URL');
 });
 
 $t->driver->quit();
