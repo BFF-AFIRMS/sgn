@@ -13,6 +13,8 @@
  *    resolving in a `useEffect`, so it is enabled for the whole run.
  */
 
+import './dialog';
+
 import type { ReactElement } from 'react';
 import type { RenderOptions, RenderResult } from '@testing-library/react';
 import {

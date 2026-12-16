@@ -195,11 +195,10 @@ export const ReviewDesignStep: React.FC<ReviewDesignStepProps> = ({ onSuccess })
                 </button>
             </div>
 
-            {showTreatmentModal && (
-                <AddTreatmentsModal
-                    onClose={() => setShowTreatmentModal(false)}
-                />
-            )}
+            <AddTreatmentsModal
+                show={showTreatmentModal}
+                onClose={() => setShowTreatmentModal(false)}
+            />
         </div>
     );
 };

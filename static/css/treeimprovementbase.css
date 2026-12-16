@@ -1225,6 +1225,40 @@ div.wizard-panel {
 
 /*
 -------------------------------------------------------------------------------
+Modal Dialog
+-------------------------------------------------------------------------------
+*/
+
+/*
+ * The element and the backdrop of the native <dialog> modal (see
+ * js/source/include/@generic/components/Modal.tsx). Only those are defined here:
+ * the card inside keeps the shared .modal-dialog / .modal-content /
+ * .modal-header / .modal-body / .modal-footer rules from bootstrap.min.css, so a
+ * React dialog and a jQuery dialog look the same.
+ */
+dialog.bb_dialog {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow-y: auto;
+    /* Do not chain a scroll that reaches the end of the dialog to the page. */
+    overscroll-behavior: contain;
+}
+
+dialog.bb_dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/*
+-------------------------------------------------------------------------------
 Dynamic Sizing
 -------------------------------------------------------------------------------
 */

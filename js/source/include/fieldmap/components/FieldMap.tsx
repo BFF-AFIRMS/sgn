@@ -23,13 +23,7 @@ import { useView, ViewProvider } from '../contexts/ViewContext';
 import { HeatmapProvider } from '../contexts/HeatmapContext';
 import { GeoFieldMap } from './GeoFieldMap';
 import { SecondaryAxisModal } from '../modals/SecondaryAxisModal';
-import { useWorkingModal } from '../../working_modal';
-
-declare global {
-    interface JQuery {
-        modal: (action: string) => void;
-    }
-}
+import { WorkingModal } from '../../working_modal';
 
 const FieldMap: React.FC<FieldMapProps> = ({
     hasColAndRowNumbers,
@@ -53,8 +47,6 @@ const FieldMap: React.FC<FieldMapProps> = ({
         loading,
         setShowDownloadCSVModal,
     } = useModals();
-
-    useWorkingModal(loading);
 
     const { 
         zoom, pan, isDragging, containerRef,
@@ -124,6 +116,8 @@ const FieldMap: React.FC<FieldMapProps> = ({
             )}
 
             <FieldMapLegend />
+
+            <WorkingModal active={loading} />
 
             <DownloadCSVModal />
             {mode !== 'preview' && (

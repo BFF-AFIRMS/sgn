@@ -10,14 +10,12 @@ import { DesignDetailsStep } from '../include/add_trial/components/steps/DesignD
 import { ReviewDesignStep } from '../include/add_trial/components/steps/ReviewDesignStep';
 import { CompleteStep } from '../include/add_trial/components/steps/CompleteStep';
 import { PartialRepHelpModal } from '../include/add_trial/modals/PartialRepHelpModal';
-import { useWorkingModal } from '../include/working_modal';
+import { WorkingModal } from '../include/working_modal';
 
 export const AddTrialApp: React.FC = () => {
     const [showPrepHelp, setShowPrepHelp] = useState(false);
     const { maxStep, setMaxStep, updateField } = useTrialForm();
     const { isGenerating, isSaving } = useDesignResult();
-
-    useWorkingModal(isGenerating || isSaving);
 
     const steps = useMemo(() => [
         {
@@ -75,6 +73,8 @@ export const AddTrialApp: React.FC = () => {
 
                 <PartialRepHelpModal show={showPrepHelp} onClose={() => setShowPrepHelp(false)} />
             </form>
+
+            <WorkingModal active={isGenerating || isSaving} />
         </div>
     );
 };
