@@ -92,7 +92,7 @@ const FieldMap: React.FC<FieldMapProps> = ({
 
                         <div
                             ref={containerRef}
-                            className={`tw:relative tw:border tw:border-[#ddd] tw:bg-[#fcfcfc] ${mode !== 'preview' ? 'tw:h-300' : 'tw:h-200 panel panel-default'} tw:flex tw:overflow-hidden tw:select-none ${isDragging ? 'tw:cursor-grabbing' : 'tw:cursor-grab'}`}
+                            className={`tw:relative tw:border tw:border-[#ddd] tw:bg-[#fcfcfc] ${mode !== 'preview' ? 'tw:h-[65vh]' : 'tw:h-150 panel panel-default'} tw:flex tw:overflow-hidden tw:select-none ${isDragging ? 'tw:cursor-grabbing' : 'tw:cursor-grab'}`}
                             onMouseDown={handleMouseDown}
                             onMouseMove={handleMouseMove}
                             onMouseUp={handleMouseUpOrLeave}
