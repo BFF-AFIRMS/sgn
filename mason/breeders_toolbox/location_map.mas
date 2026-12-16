@@ -569,6 +569,10 @@ function initialize_map (id, locationJSON, table) {
             mymap.fitBounds(bounds);
         }
     }, 250));
+
+    // The table drew before the handler above was bound, so draw again to sync the map.
+    table.draw();
+
     return;
 }
 
