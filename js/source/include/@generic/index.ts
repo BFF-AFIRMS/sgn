@@ -1,4 +1,5 @@
 export * from './components/Button';
+export * from './components/Modal';
 
 export * from './svg/Check';
 export * from './svg/Ellipses';

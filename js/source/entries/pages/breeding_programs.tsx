@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { Button } from '~/@generic';
+import { Button, Modal } from '~/@generic';
 import { Alert } from '~/@generic/components/Alert';
 import { storeBreedingProgram, deleteBreedingProgram } from '~/breeding_programs/fetch';
 import {
@@ -55,10 +55,6 @@ export const BreedingProgramDialog: React.FC<BreedingProgramDialogProps> = ({
         setSaving(false);
     }, [show, program]);
 
-    if (!show) {
-        return null;
-    }
-
     const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
@@ -82,85 +78,60 @@ export const BreedingProgramDialog: React.FC<BreedingProgramDialogProps> = ({
     };
 
     return (
-        <div
+        <Modal
             id="store_breeding_program_dialog"
-            className="modal show tw:block tw:bg-black/50"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="store_breeding_program_dialog_title"
+            show={show}
+            onDismiss={onClose}
+            title={program ? 'Edit Breeding Program Details' : 'Store Breeding Program Details'}
+            footer={
+                <>
+                    <button type="button" className="btn btn-default" onClick={onClose} disabled={saving}>
+                        Close
+                    </button>
+                    <button
+                        id="store_breeding_program_submit"
+                        type="submit"
+                        form="store_breeding_program_form"
+                        className="btn btn-primary"
+                        disabled={saving}
+                    >
+                        Store Breeding Program Details
+                    </button>
+                </>
+            }
         >
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <button type="button" className="close" aria-label="Close" onClick={onClose}>
-                            &times;
-                        </button>
-                        <h4 className="modal-title" id="store_breeding_program_dialog_title">
-                            {program
-                                ? 'Edit Breeding Program Details'
-                                : 'Store Breeding Program Details'}
-                        </h4>
-                    </div>
-                    <form id="store_breeding_program_form" onSubmit={handleSubmit}>
-                        <div className="modal-body">
-                            <div className="form-group">
-                                <label
-                                    className="control-label"
-                                    htmlFor="store_breeding_program_name"
-                                >
-                                    Name:
-                                </label>
-                                <input
-                                    id="store_breeding_program_name"
-                                    className="form-control"
-                                    type="text"
-                                    value={name}
-                                    onChange={event => setName(event.target.value)}
-                                />
-                            </div>
-                            <div className="form-group">
-                                <label
-                                    className="control-label"
-                                    htmlFor="store_breeding_program_desc"
-                                >
-                                    Description:
-                                </label>
-                                <input
-                                    id="store_breeding_program_desc"
-                                    className="form-control"
-                                    type="text"
-                                    value={description}
-                                    onChange={event => setDescription(event.target.value)}
-                                />
-                            </div>
-                            {error && (
-                                <div className="alert alert-danger" role="alert">
-                                    {error}
-                                </div>
-                            )}
-                        </div>
-                        <div className="modal-footer">
-                            <button
-                                type="button"
-                                className="btn btn-default"
-                                onClick={onClose}
-                                disabled={saving}
-                            >
-                                Close
-                            </button>
-                            <button
-                                id="store_breeding_program_submit"
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={saving}
-                            >
-                                Store Breeding Program Details
-                            </button>
-                        </div>
-                    </form>
+            <form id="store_breeding_program_form" onSubmit={handleSubmit}>
+                <div className="form-group">
+                    <label className="control-label" htmlFor="store_breeding_program_name">
+                        Name:
+                    </label>
+                    <input
+                        id="store_breeding_program_name"
+                        className="form-control"
+                        type="text"
+                        value={name}
+                        onChange={event => setName(event.target.value)}
+                    />
                 </div>
-            </div>
-        </div>
+                <div className="form-group">
+                    <label className="control-label" htmlFor="store_breeding_program_desc">
+                        Description:
+                    </label>
+                    <input
+                        id="store_breeding_program_desc"
+                        className="form-control"
+                        type="text"
+                        value={description}
+                        onChange={event => setDescription(event.target.value)}
+                    />
+                </div>
+                {error && (
+                    <div className="alert alert-danger" role="alert">
+                        {error}
+                    </div>
+                )}
+            </form>
+        </Modal>
     );
 };
 
