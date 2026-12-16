@@ -48,15 +48,15 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click plot cell to open details modal
 	click_plot_cell_ok(0, 1);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for cross plot');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(normalize-space(),"Cross Name:")]]/td[2][contains(normalize-space(),"TEST_CROSS_01")]', 'xpath', 'Verify Cross Name displayed in summary table');
-	$t->find_element_ok('//div[contains(@class,"show")]//a[contains(normalize-space(),"Replace Cross")]', 'xpath', 'Verify "Replace Cross" tab title');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for cross plot');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(normalize-space(),"Cross Name:")]]/td[2][contains(normalize-space(),"TEST_CROSS_01")]', 'xpath', 'Verify Cross Name displayed in summary table');
+	$t->find_element_ok('//dialog[@open]//a[contains(normalize-space(),"Replace Cross")]', 'xpath', 'Verify "Replace Cross" tab title');
 
 	# Switch to Replace Cross tab and verify labels
-	$t->click_ok('//div[contains(@class,"show")]//a[contains(normalize-space(),"Replace Cross")]', 'xpath', 'Click Replace Cross tab');
-	$t->find_element_ok('//div[contains(@class,"show")]//label[contains(normalize-space(),"New Cross Name:")]', 'xpath', 'Verify "New Cross Name:" label');
-	$t->find_element_ok('//div[contains(@class,"show")]//button[contains(normalize-space(),"Update Cross")]', 'xpath', 'Verify "Update Cross" button');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for cross plot');
+	$t->click_ok('//dialog[@open]//a[contains(normalize-space(),"Replace Cross")]', 'xpath', 'Click Replace Cross tab');
+	$t->find_element_ok('//dialog[@open]//label[contains(normalize-space(),"New Cross Name:")]', 'xpath', 'Verify "New Cross Name:" label');
+	$t->find_element_ok('//dialog[@open]//button[contains(normalize-space(),"Update Cross")]', 'xpath', 'Verify "Update Cross" button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for cross plot');
 
 	# Interactive Hover Tooltip for Cross Plot
 	hover_plot_cell(0, 1);
@@ -94,15 +94,15 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click plot cell to open details modal
 	click_plot_cell_ok(0, 1);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for family plot');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(normalize-space(),"Family Name:")]]/td[2][contains(normalize-space(),"TEST_FAMILY_01")]', 'xpath', 'Verify Family Name displayed in summary table');
-	$t->find_element_ok('//div[contains(@class,"show")]//a[contains(normalize-space(),"Replace Family")]', 'xpath', 'Verify "Replace Family" tab title');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for family plot');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(normalize-space(),"Family Name:")]]/td[2][contains(normalize-space(),"TEST_FAMILY_01")]', 'xpath', 'Verify Family Name displayed in summary table');
+	$t->find_element_ok('//dialog[@open]//a[contains(normalize-space(),"Replace Family")]', 'xpath', 'Verify "Replace Family" tab title');
 
 	# Switch to Replace Family tab and verify labels
-	$t->click_ok('//div[contains(@class,"show")]//a[contains(normalize-space(),"Replace Family")]', 'xpath', 'Click Replace Family tab');
-	$t->find_element_ok('//div[contains(@class,"show")]//label[contains(normalize-space(),"New Family Name:")]', 'xpath', 'Verify "New Family Name:" label');
-	$t->find_element_ok('//div[contains(@class,"show")]//button[contains(normalize-space(),"Update Family")]', 'xpath', 'Verify "Update Family" button');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for family plot');
+	$t->click_ok('//dialog[@open]//a[contains(normalize-space(),"Replace Family")]', 'xpath', 'Click Replace Family tab');
+	$t->find_element_ok('//dialog[@open]//label[contains(normalize-space(),"New Family Name:")]', 'xpath', 'Verify "New Family Name:" label');
+	$t->find_element_ok('//dialog[@open]//button[contains(normalize-space(),"Update Family")]', 'xpath', 'Verify "Update Family" button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for family plot');
 
 	# Interactive Hover Tooltip for Family Plot
 	hover_plot_cell(0, 1);
