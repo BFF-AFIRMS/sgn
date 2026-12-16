@@ -136,9 +136,9 @@ $t->while_logged_in_as("curator", sub {
 	# =========================================================================
 	# Test canceling the Change Dimensions modal
 	$t->click_ok('//button[@title="Change Dimensions"]', 'xpath', 'Click Change Dimensions button to test cancel');
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath', 'Change Layout Dimensions modal is open');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Cancel")]', 'xpath', 'Click Cancel button in Change Dimensions modal');
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath')}), 'Change Layout Dimensions modal is closed');
+	$t->find_element_ok('//dialog[@open]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath', 'Change Layout Dimensions modal is open');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Cancel")]', 'xpath', 'Click Cancel button in Change Dimensions modal');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath')}), 'Change Layout Dimensions modal is closed');
 
 	# Test invalid dimensions error handling (rows * cols < total plots)
 	my $preserve_gaps_xpath = '//label[contains(text(),"Preserve gaps between plots")]/input';
@@ -147,7 +147,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->send_keys_ok('//label[contains(text(),"Rows")]/following-sibling::input', 'xpath', '2', 'Set Rows input to 2 (invalid)', clear => 1);
 	my $preserve_gaps_elem = $t->driver->find_element($preserve_gaps_xpath, 'xpath');
 	$t->click_ok($preserve_gaps_xpath, 'xpath', 'Uncheck Preserve Gaps') if $preserve_gaps_elem->is_selected();
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button with invalid dimensions');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button with invalid dimensions');
 	my $invalid_dim_alert = $t->get_alert_text();
 	is($invalid_dim_alert, "Those are not valid dimensions.\nPlease select dimensions that can accommodate your current plots.", 'Verify alert text for invalid dimensions');
 	$t->accept_alert_ok('Accept invalid dimensions alert');
@@ -158,7 +158,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->send_keys_ok('//label[contains(text(),"Rows")]/following-sibling::input', 'xpath', '2', 'Set Rows input to 2 (invalid)', clear => 1);
 	my $preserve_gaps_elem = $t->driver->find_element($preserve_gaps_xpath, 'xpath');
 	$t->click_ok($preserve_gaps_xpath, 'xpath', 'Check Preserve Gaps') unless $preserve_gaps_elem->is_selected();
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button with invalid dimensions');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button with invalid dimensions');
 	my $invalid_dim_alert = $t->get_alert_text();
 	is($invalid_dim_alert, "You cannot reduce dimensions if you want to preserve gaps.\nPlease select dimensions that can accommodate your current plots.", 'Verify alert text for invalid dimension reduction');
 	$t->accept_alert_ok('Accept invalid dimensions alert');
@@ -185,9 +185,9 @@ $t->while_logged_in_as("curator", sub {
 	# =========================================================================
 	# Verify opening and closing modal via toolbar button
 	$t->click_ok('//button[@title="Download Spatial Layout (CSV)"]', 'xpath', 'Click Download Spatial Layout toolbar button to test open/close');
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Download Spatial Layout Customizer")]', 'xpath', 'Download Spatial Layout Customizer modal is open');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in Download CSV modal');
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//h4[contains(text(),"Download Spatial Layout Customizer")]', 'xpath')}), 'Download CSV modal is closed after clicking Close');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Download Spatial Layout Customizer")]', 'xpath', 'Download Spatial Layout Customizer modal is open');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in Download CSV modal');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//h4[contains(text(),"Download Spatial Layout Customizer")]', 'xpath')}), 'Download CSV modal is closed after clicking Close');
 
 	# The tests below download the same layout with different column selections.
 	# The expected CSV is generated from the trial rather than committed as a

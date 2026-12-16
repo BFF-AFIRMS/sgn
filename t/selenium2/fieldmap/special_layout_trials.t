@@ -78,8 +78,8 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click Overlapping Plot opens Details Modal
 	click_plot_cell_ok(0, 1);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal opens when clicking overlapping plot');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal opens when clicking overlapping plot');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
 	# =========================================================================
 	# Intercrop Accession Display in Tooltip & Spatial Layout CSV
@@ -149,25 +149,25 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click Plot 101 (grid col 0, row 1) to open details modal
 	click_plot_cell_ok(0, 1);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for Plot 101');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for Plot 101');
 	$t->find_element_ok('//h5[contains(text(),"Plot Contents & Structure Hierarchy:")]', 'xpath', 'Verify Plot Contents & Structure Hierarchy heading');
 
 	# Verify direct plant coordinate grid table rendered
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find direct plant grid table');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//th[text()="2"]', 'xpath', 'Find plant grid row/column header 2');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find direct plant grid table');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//th[text()="2"]', 'xpath', 'Find plant grid row/column header 2');
 
 	# Verify all 4 direct plant cells rendered in the table with plant names
-	my $direct_plant_cells = $t->driver->find_elements('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell")]', 'xpath');
+	my $direct_plant_cells = $t->driver->find_elements('//dialog[@open]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell")]', 'xpath');
 	is(scalar(@$direct_plant_cells), 4, 'Direct plant grid contains 4 plant cells');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_1")]', 'xpath', 'Verify plant_1 in grid');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_4")]', 'xpath', 'Verify plant_4 in grid');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_1")]', 'xpath', 'Verify plant_1 in grid');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_4")]', 'xpath', 'Verify plant_4 in grid');
 
 	# Verify NO subplot containers or headings exist
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//div[contains(@class,"tw:font-bold") and contains(text(),"subplot")]', 'xpath')}), 'No subplot headings rendered in direct plant grid');
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//pre[contains(text(),"subplot")]', 'xpath')}), 'No subplot references in JSON hierarchy block');
-	$t->find_element_ok('//div[contains(@class,"show")]//pre[contains(text(),"plant")]', 'xpath', 'JSON hierarchy block contains plant nodes');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//div[contains(@class,"tw:font-bold") and contains(text(),"subplot")]', 'xpath')}), 'No subplot headings rendered in direct plant grid');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//pre[contains(text(),"subplot")]', 'xpath')}), 'No subplot references in JSON hierarchy block');
+	$t->find_element_ok('//dialog[@open]//pre[contains(text(),"plant")]', 'xpath', 'JSON hierarchy block contains plant nodes');
 
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for Plot 101');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for Plot 101');
 
 	# Interactive Hover Tooltip for Plot 101 displays plant list
 	hover_plot_cell(0, 1);
@@ -178,11 +178,11 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click Plot 102 (grid col 1, row 1) which has an empty slot at (row 2, col 1)
 	click_plot_cell_ok(1, 1);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for Plot 102');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find plant grid table for Plot 102');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell")]//span[contains(@class,"tw:text-gray-300") and text()="empty"]', 'xpath', 'Find empty slot placeholder in plant grid');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_1")]', 'xpath', 'Find plant_1 in Plot 102 grid');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for Plot 102');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for Plot 102');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find plant grid table for Plot 102');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell")]//span[contains(@class,"tw:text-gray-300") and text()="empty"]', 'xpath', 'Find empty slot placeholder in plant grid');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//td[contains(@class,"plant-grid-cell") and contains(.,"plant_1")]', 'xpath', 'Find plant_1 in Plot 102 grid');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal for Plot 102');
 
 	# Verify Download Plot Order panel renders "Include Plants" but NOT "Include Subplots"
 	$t->find_element_ok('//div[contains(@class,"panel")]//label[contains(.,"Include Plants")]/input', 'xpath', 'Find Include Plants checkbox in Download Plot Order panel');

@@ -83,17 +83,17 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click plot cell to open details modal
 	click_plot_cell_ok(0, 2);   # plot FM_SI_103
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open');
 	$t->find_element_ok('//h5[contains(text(),"Plot Contents & Structure Hierarchy:")]', 'xpath', 'Verify Plot Contents & Structure Hierarchy heading');
 
 	# Verify subplot structure and 3x3 plant coordinate grid
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find subplot plant grid table');
-	$t->find_element_ok('//div[contains(@class,"show")]//table[contains(@class,"plant-grid-table")]//th[text()="3"]', 'xpath', 'Find plant grid row/column header 3');
-	my $plant_cells = $t->driver->find_elements('//div[contains(@class,"show")]//td[contains(@class,"plant-grid-cell")]', 'xpath');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]', 'xpath', 'Find subplot plant grid table');
+	$t->find_element_ok('//dialog[@open]//table[contains(@class,"plant-grid-table")]//th[text()="3"]', 'xpath', 'Find plant grid row/column header 3');
+	my $plant_cells = $t->driver->find_elements('//dialog[@open]//td[contains(@class,"plant-grid-cell")]', 'xpath');
 	is(scalar(@$plant_cells), 9, 'Subplot grid contains 9 plant cells');
-	$t->find_element_ok('//div[contains(@class,"show")]//pre[contains(text(),"subplot")]', 'xpath', 'Verify subplot hierarchy in JSON pre block');
+	$t->find_element_ok('//dialog[@open]//pre[contains(text(),"subplot")]', 'xpath', 'Verify subplot hierarchy in JSON pre block');
 
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
 	# =========================================================================
 	# Plot Camera Icon & Images
@@ -156,14 +156,14 @@ $t->while_logged_in_as("curator", sub {
 
 	# Click the plot tile with the camera icon and verify image display in Plot Details modal
 	$t->click_ok('//*[local-name()="svg" and @id="' . $svg_id . '"]//*[local-name()="g"][.//*[local-name()="rect" and @fill="#ff8c00"]]/*[local-name()="rect" and @width="50"]', 'xpath', 'Click plot square that has camera icon');
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_SI_103")]', 'xpath', 'Verify plot details modal opened for FM_SI_103');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_SI_103")]', 'xpath', 'Verify plot details modal opened for FM_SI_103');
 
 	ok((wait_until {
-		scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//h5[strong[contains(text(),"Plot Images:")]]', 'xpath')}) > 0;
+		scalar(@{$t->driver->find_elements('//dialog[@open]//h5[strong[contains(text(),"Plot Images:")]]', 'xpath')}) > 0;
 	} timeout => 15, interval => 1), 'Wait for Plot Images section to appear in details modal');
-	$t->find_element_ok('//div[contains(@class,"show")]//h5[strong[contains(text(),"Plot Images:")]]', 'xpath', 'Verify Plot Images heading displayed');
-	$t->find_element_ok('//div[contains(@class,"show")]//h5[strong[contains(text(),"Plot Images:")]]/following-sibling::div//img', 'xpath', 'Verify plot image thumbnail rendered in details modal');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h5[strong[contains(text(),"Plot Images:")]]', 'xpath', 'Verify Plot Images heading displayed');
+	$t->find_element_ok('//dialog[@open]//h5[strong[contains(text(),"Plot Images:")]]/following-sibling::div//img', 'xpath', 'Verify plot image thumbnail rendered in details modal');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
 	# Verify uploaded image is also listed in Trial Images section table
 	$t->click_ok('trial_images_section_onswitch', 'id', 'Open trial images section to verify image table');

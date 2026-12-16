@@ -89,8 +89,8 @@ $t->while_logged_in_as("curator", sub {
 	# =========================================================================
 	# Plot Details Coordinates
 	# =========================================================================
-	my $details_coordinates_xpath = '//div[contains(@class,"show")]//tr[td[contains(text(),"Coordinates")]]/td[2]';
-	my $details_close_xpath = '//div[contains(@class,"show")]//button[contains(text(),"Close")]';
+	my $details_coordinates_xpath = '//dialog[@open]//tr[td[contains(text(),"Coordinates")]]/td[2]';
+	my $details_close_xpath = '//dialog[@open]//button[contains(text(),"Close")]';
 
 	# Normal plot coordinates
 	click_plot_cell_ok(2, 1);
