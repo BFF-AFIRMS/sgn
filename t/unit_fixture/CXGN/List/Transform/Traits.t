@@ -79,7 +79,7 @@ my $treatment = CXGN::Trait::Treatment->new({
     format => 'boolean'
 });
 
-my $exp_treatment_root_term = 'Experimental treatment ontology|EXPERIMENT_TREATMENT:0000000';
+my $exp_treatment_root_term = '["Experimental treatment ontology|EXPERIMENT_TREATMENT:0000000"]';
 $treatment->store($exp_treatment_root_term);
 my $treatment_id = $schema->resultset('Cv::Cvterm')->find({name => $treatment->name()})->cvterm_id();
 
