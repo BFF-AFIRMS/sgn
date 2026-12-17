@@ -48,74 +48,63 @@ has 'schema' => (
 
 =cut
 
-has 'scion' => (isa => 'Str', is => 'rw');
-has 'rootstock' => (isa => 'Str', is => 'rw');
+has 'scion' => (isa => 'Str', is => 'rw', required => 1);
+has 'rootstock' => (isa => 'Str|Undef', is => 'rw', required => 0);
+has 'uniquename' => (isa => 'Str', is => 'rw', required => 1);
 
-sub add_grafts {
+sub add_graft {
     my $self = shift;
-    my $separator_string = shift || "+";
     my $schema = $self->schema();
 
+    # Run initial validation
+    my $validation_result = $self->validate_graft();
+    if (defined $validation_result->{errors} && scalar @{$validation_result->{errors}}){
+        return $validation_result;
+    }
+
     my $transaction_error = "";
-    my $graft;
+    my $scion = $self->scion();
+    my $rootstock = $self->rootstock();
+    my $uniquename = $self->uniquename();
     my @errors;
-    my %return_errors;
+    my $graft_id;
     
     my $coderef = sub {
-        #print STDERR "Getting cvterms...\n";
-        # get cvterms for scion and rootstock
-        my $scion_of_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'scion_of', 'stock_relationship');
-        my $rootstock_of_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'rootstock_of', 'stock_relationship');
-	my $accession_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'accession', 'stock_type');
-	
-	my $scion_row = $schema->resultset('Stock::Stock')->find( { uniquename => $self->scion });
+        # Create graft stock record
+        my $accession_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'accession', 'stock_type')->cvterm_id();
+        my $scion_row = $self->schema->resultset('Stock::Stock')->find({uniquename => $scion});
+        my $graft_row = $self->schema->resultset('Stock::Stock')->create({
+            name => $uniquename,
+            uniquename => $uniquename,
+            type_id => $accession_cvterm_id,
+            organism_id => $scion_row->organism_id(),
+        });
+        $graft_id = $graft_row->stock_id();
 
-	my $rootstock_row = $schema->resultset('Stock::Stock')->find( { uniquename => $self->rootstock() });
-	
-	if ($scion_row && $rootstock_row) {
-	    $graft = join("", $self->scion(), $separator_string, $self->rootstock());
+        # Create stock relationship to scion
+        my $scion_of_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'scion_of', 'stock_relationship')->cvterm_id();
+        $self->schema()->resultset('Stock::StockRelationship')->find_or_create({
+            type_id => $scion_of_cvterm_id,
+            object_id => $graft_id,
+            subject_id => $scion_row->stock_id(),
+            value => 'clone',
+        });
 
-	    my $graft_row = $schema->resultset('Stock::Stock')->find( { uniquename => $graft });
-
-	    if ($graft_row) {
-		push @errors, "The name for the graft $graft already exists in the database, not storing.\n";
-	    }
-	    else {
-	        $graft_row = $self->schema->resultset('Stock::Stock')->create(
-		    {
-			name => $graft,
-			uniquename => $graft,
-			type_id => $accession_cvterm->cvterm_id()
-		    });
-	    }
-
-	    my $sr = $self->schema()->resultset('Stock::StockRelationship')->find_or_create(
-		{
-		    type_id => $scion_of_cvterm->cvterm_id(),
-		    object_id => $graft_row->stock_id(),
-		    subject_id => $scion_row->stock_id(),
-		});
-
-	    my $sr2 = $self->schema()->resultset('Stock::StockRelationship')->find_or_create(
-		{
-		    type_id => $rootstock_of_cvterm->cvterm_id(),
-		    object_id => $graft_row->stock_id(),
-		    subject_id => $rootstock_row->stock_id(),
-		});
-	}
-	else {
-	    if (!$scion_row) {
-		die "The scion ".$self->scion()." does not exist in the database.";
-	    }
-	    if (!$rootstock_row) {
-		die "The rootstock ".$self->rootstock()." does not exist in the database.";
-	    }
-	}
-
-	## TO DO: Need to add an attribute that this is a graft
+        # Create stock relationship to rootstock (optional)
+        if (defined $rootstock) {
+            my $rootstock_row = $self->schema->resultset('Stock::Stock')->find({uniquename => $rootstock});
+            my $rootstock_of_cvterm_id = SGN::Model::Cvterm->get_cvterm_row($self->schema(), 'rootstock_of', 'stock_relationship')->cvterm_id();
+            $self->schema()->resultset('Stock::StockRelationship')->find_or_create({
+                type_id => $rootstock_of_cvterm_id,
+                object_id => $graft_row->stock_id(),
+                subject_id => $rootstock_row->stock_id(),
+                value => 'clone',
+            });
+        }
+        ## TO DO: Need to add an attribute that this is a graft
     };
 
-    # try to add all crosses in a transaction
+    # try to graft records in a transaction
     try {
         print STDERR "Performing database operations... \n";
         $self->schema()->txn_do($coderef);
@@ -125,52 +114,54 @@ sub add_grafts {
     };
 
     if ($transaction_error) {
-        $return_errors{error} = "Transaction error creating pedigrees: $transaction_error";
-        print STDERR "Transaction error creating pedigrees: $transaction_error\n";
-        return { errors => \%return_errors };
+        print STDERR "Transaction error creating grafts: $transaction_error\n";
+        return { errors => "Transaction error creating grafts: $transaction_error" };
     }
-    print STDERR "Returning new graft $graft\n";
-    return { errors => \%return_errors, graft => $graft };
+    print STDERR "Returning new graft $uniquename\n";
+    return { uniquename => $uniquename, stock_id => $graft_id};
 }
 
-sub validate_grafts {
+sub validate_graft {
     my $self = shift;
-    my $separator_string = shift || '+';
     
     my $schema = $self->schema();
-    my %return_errors;
     my @errors;
     my @missing_accessions;
     my @grafts_already_present;
-    
-    my $scion_row = $schema->resultset('Stock::Stock')->find( { uniquename => $self->scion() });
 
-    if (!$scion_row) {
-	push @missing_accessions, $self->scion();
-	push @errors, "Parental accession ".$self->scion(), " does not exist in the database\n";
-    }
-    
-    my $rootstock_row = $schema->resultset('Stock::Stock')->find( { uniquename => $self->rootstock() });
+	my $scion = $self->scion();
+	my $rootstock = $self->rootstock();
+	my $uniquename = $self->uniquename();
 
-    if (!$rootstock_row) {
-	push @missing_accessions, $self->rootstock();
-	push @errors, "Parental accession ".$self->rootstock(), " does not exist in the database\n";
-    }
-    
-    my @messages;
-    
-    if ($scion_row && $rootstock_row) {
-	my $graft = join("", $self->scion, $separator_string, $self->rootstock);
-	
-	my $graft_row = $schema->resultset('Stock::Stock')->find( { uniquename => $graft });
-	
-	if ($graft_row) {
-	    push @grafts_already_present, $graft_row->uniquename();
-	    push @messages, "The name for the graft $graft already exists in the database, not storing.\n";
+	if (defined $rootstock && $scion eq $rootstock){
+		push @errors, "$uniquename: Scion and rootstock are the same ($scion).";
 	}
 
-	return { errors => \@errors, messages => \@messages, missing_accessions => \@missing_accessions, grafts_already_present => \@grafts_already_present  };
+	# Validate parental scion
+    my $scion_row = $schema->resultset('Stock::Stock')->find( { uniquename => $scion });
+    if (!$scion_row) {
+	push @missing_accessions, $scion;
+	push @errors, "$uniquename: Parental scion does not exist in the database ($scion).";
     }
+    
+	# Validate parental rootstock
+	my $rootstock_row;
+	if (defined $rootstock){
+		$rootstock_row = $schema->resultset('Stock::Stock')->find( { uniquename => $rootstock });
+		if (!$rootstock_row) {
+			push @missing_accessions, $rootstock;
+			push @errors, "$uniquename: Parental rootstock does not exist in the database ($rootstock).";
+		}
+	}
+    
+	# Validate new graft
+	my $graft_row = $schema->resultset('Stock::Stock')->find( { uniquename => $uniquename });
+	if ($graft_row) {
+	    push @grafts_already_present, $uniquename;
+	    push @errors, "$uniquename: Graft name already exists in the database.";
+	}
+
+	return { errors => \@errors, missing_accessions => \@missing_accessions, grafts_already_present => \@grafts_already_present  };
 }
 
 

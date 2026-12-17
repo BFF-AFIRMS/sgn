@@ -98,13 +98,14 @@ jQuery(document).ready(function ($) {
             success: function(response) {
                 jQuery('#working_modal').modal('hide');
                 if (response.error) {
-                    alert('An Error Occured: No grafts were saved! Try Fixing Your File For The Issues Identified In the Validation. '+response.error);
+                    alert('An Error Occured: '+response.error);
                 }
                 else {
-		    //alert("RESPONSE: "+JSON.stringify(response));
                     jQuery('#graft_upload_success_dialog_message').modal('show');
-		    jQuery('#list_of_uploaded_grafts').val(response.added_grafts);
-		    jQuery('#list_of_already_uploaded_grafts').val(response.grafts_already_present);
+                    const graftLinks = response.added_grafts.map(([uniquename, stock_id]) => {
+                        return `<a href="/stock/${stock_id}/view" target="_blank">${uniquename}</a>`;
+                    }).join("<br/>");
+                    jQuery('#list_of_uploaded_grafts').html(graftLinks);
                 }
             },
             error: function(response) {
