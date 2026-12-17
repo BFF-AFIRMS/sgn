@@ -119,6 +119,8 @@ function PedigreeViewer(server,auth,version,urlFunc){
                         'mother_id':mother,
                         'father_id':father,
                         'name':ped_pro_germId[1].germplasmName,
+                        'female_parent_is_scion': ped_pro_germId[0].additionalInfo.femaleParentIsScion,
+                        'male_parent_is_rootstock': ped_pro_germId[0].additionalInfo.maleParentIsRootstock,
                         'children':ped_pro_germId[1].progeny.filter(Boolean).map(function(d){
                             return d.germplasmDbId;
                         })
@@ -427,11 +429,12 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 var representative = d.sinks[0].type=="node-group"?
                         d.sinks[0].value[0].value 
                         : d.sinks[0].value;
+                console.log("representative:", representative);
                 if (representative.mother_id == d.source.id){
-                    return "red";
+                    return representative.female_parent_is_scion === 1 ? "green" : "red";
                 } 
                 else {
-                    return "blue";
+                    return representative.male_parent_is_rootstock === 1 ? "orange" : "blue";
                 }
               }
               return 'gray';
