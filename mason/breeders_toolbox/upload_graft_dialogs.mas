@@ -38,13 +38,8 @@
  	  <h2>The graft upload was successful.</h2>
 
 	  Successfully created:<br />
-	  <textarea id="list_of_uploaded_grafts">
-	  </textarea>
+	  <div id="list_of_uploaded_grafts"></div>
 	  <br />
-	  
-	  Already in the system:<br />
-	  <textarea id="list_of_already_uploaded_grafts">
-	  </textarea>
 
 	  <div id="list_of_grafts_with_problem"></div>
         </div>
@@ -108,6 +103,7 @@
 	  <table class="table table-hover table-bordered">
   	  <body>
 	    <tr>
+            <td>graft name</td>
     	      <td>scion accession</td>
               <td>rootstock accession</td>
   	    </tr>
@@ -116,13 +112,18 @@
 	  
 	  <h4>Required fields:</h4>
 	  <ul>
-            <li>scion accession (exact name must exist in the database)</li>
-            <li>rootstock accession (must exist in the database)</li>
+            <li><b>graft name:</b> A new unique name to identify the graft.</li>
+            <li><b>scion accession:</b> Exact name must exist in the database.</li>
+	  </ul>
+
+	  <h4>Optional fields:</h4>
+	  <ul>
+            <li><b>rootstock accession:</b> Exact name must exist in the database.</li>
 	  </ul>
 	  
 	  <h4>Notes</h4>
 	  <ul>
-	    <li>The graft accession will be created in the database upon upload. The name of the graft will be "scion"+"rootstock", where "+" is the default graft separator character. The default separator can be changed before upload. The default can be changed in the sgn_local.conf, default_graft_separator key.
+	    <li>The graft accession will be created in the database upon upload.
 	  </ul>
         </div>
 	
