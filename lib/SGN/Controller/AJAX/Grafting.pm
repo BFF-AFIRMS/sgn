@@ -31,8 +31,6 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     my $self = shift;
     my $c = shift;
     my $session_id = $c->req->param("sgn_session_id");
-    
-    my $separator_string = $c->config->{graft_separator_string};
 
     my $user_id;
     my $user_name;
@@ -134,8 +132,6 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     
     my $overwrite_grafts = $c->req->param('overwrite_grafts') ne 'false' ? $c->req->param('overwrite_grafts') : 0;
     my $session_id = $c->req->param("sgn_session_id");
-    
-    my $separator_string = $c->config->{graft_separator_string};
 
     my $user_id;
     my $user_role;
@@ -186,26 +182,29 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     }
     my $error;
     foreach my $g (@$grafts) {
-	my ($scion, $rootstock) = @$g;
+	my ($graft_name, $scion, $rootstock) = @$g;
 	print STDERR "Storing scion & rootstock: $scion & $rootstock.\n";
-	my $add = CXGN::Pedigree::AddGrafts->new({ schema=>$schema });
-	$add->scion($scion);
-	$add->rootstock($rootstock);
+	my $add = CXGN::Pedigree::AddGrafts->new({
+        schema=>$schema,
+        scion=>$scion,
+        rootstock=>$rootstock,
+        uniquename=>$graft_name,
+    });
 	
-	my $info = $add->add_grafts($separator_string);
+	my $info = $add->add_graft();
 
 	print STDERR "Added grafts info: ".Dumper($info);
 	
-	if (exists($info->{errors}) && defined($info->{error}) && $info->{error} ne ''){
-	    push @error_grafts, $info->{error};
+	if (defined($info->{errors}) && scalar @{$info->{errors}}){
+	    push @error_grafts, $info->{errors};
 	}
 	else {
-	    push @added_grafts, $info->{graft};
+	    push @added_grafts, [$info->{uniquename}, $info->{stock_id}];
 	}
     }
-    
-    if (@error_grafts){
-        $c->stash->{rest} = { error => join(", ",@error_grafts) };
+
+    if (scalar @error_grafts){
+        $c->stash->{rest} = { error => \@error_grafts };
         $c->detach();
     }
     $c->stash->{rest} = { success => 1, added_grafts => \@added_grafts, grafts_already_present =>\@grafts_already_present };
@@ -220,20 +219,24 @@ sub validate_grafts {
     # check if all accessions exist
     #
     my $schema = $c->dbic_schema("Bio::Chado::Schema");
-    my $separator_string = $c->config->{graft_separator_string};
     
-    my ($scion_accession, $rootstock_accession) = @$header;
+    my ($graft_name, $scion_accession, $rootstock_accession) = @$header;
 
+    # Validate file headers
     my %header_errors;
     my @grafts_already_present;
     my @missing_accessions;
-    
+
+    if ($graft_name ne 'graft name') {
+	$header_errors{'graft name'} = "First column must have header 'graft name' (not '$graft_name'); ";
+    }
+
     if ($scion_accession ne 'scion accession') {
-	$header_errors{'scion accession'} = "First column must have header 'scion accession' (not '$scion_accession'); ";
+	$header_errors{'scion accession'} = "Second column must have header 'scion accession' (not '$scion_accession'); ";
     }
     
     if ($rootstock_accession ne 'rootstock accession') {
-	$header_errors{'rootstock accession'} = "Second column must have header 'rootstock accession' (not '$rootstock_accession'); ";
+	$header_errors{'rootstock accession'} = "Third column must have header 'rootstock accession' (not '$rootstock_accession'); ";
     }
     
     if (%header_errors) {
@@ -244,18 +247,16 @@ sub validate_grafts {
     my @errors;
     foreach my $g (@$grafts) { 
 	
-	my ($scion, $rootstock) = @$g;
+	my ($graft_name, $scion, $rootstock) = @$g;
 	
-	if ($scion eq $rootstock) {
-	    push @errors, "Scion and rootstock ($scion and $rootstock) designate the same accession. Not generating a graft.\n";
-	    
-	}
-	
-	my $add = CXGN::Pedigree::AddGrafts->new({ schema=>$schema });
-	$add->scion($scion);
-	$add->rootstock($rootstock);
+	my $add = CXGN::Pedigree::AddGrafts->new({
+        schema=>$schema,
+        scion=>$scion,
+        rootstock=>$rootstock,
+        uniquename=>$graft_name,
+    });
        
-	my $graft_check = $add->validate_grafts($separator_string);
+	my $graft_check = $add->validate_graft();
 
 	if ($graft_check) { 
 	    push @missing_accessions, @{$graft_check->{missing_accessions}};
@@ -263,16 +264,12 @@ sub validate_grafts {
 	}
 	
 	if (defined($graft_check->{errors}) && @{$graft_check->{errors}} > 0){
-	    push @errors, "There was a problem validating graft between $scion and $rootstock (".join("\n", @{$graft_check->{errors}}).")";
+	    push @errors, join("\n", @{$graft_check->{errors}}) . "\n";
 	}
-    }
-
-    if (@grafts_already_present == @$grafts) {
-	push @errors, "All grafts are already in the database. Nothing remains to be done :-) ";
     }
     
     if (@errors){
-        return {error => join",", @errors };
+        return {error => join"<br/>", @errors };
     } else {
         return { success => 1, grafts_already_present => \@grafts_already_present, missing_accessions => \@missing_accessions };
     }
