@@ -278,18 +278,10 @@ jQuery('#object_select_clear, #attribute_select_clear, #method_select_clear, #un
   var select_id = name.substring(0, name.length - 6);
   clearAllOptions(document.getElementById(select_id));
 
-  if (name === 'object_select_clear' && object_html){
-    jQuery("#object_select_div").html(object_html);
-  } else if (name === 'attribute_select_clear' && attribute_html){
-    jQuery("#attribute_select_div").html(attribute_html);
-  } else if (name === 'method_select_clear' && method_html){
-    jQuery("#method_select_div").html(method_html);
-  } else if (name === 'unit_select_clear' && unit_html){
-    jQuery("#unit_select_div").html(unit_html);
-  } else if (name === 'trait_select_clear' && trait_html) {
-    jQuery("#trait_select_div").html(trait_html);
-  } else if (name === 'meta_select_clear' && meta_html) {
-    jQuery("#meta_select_div").html(meta_html);
+  const item_type = select_id.replace('_select', '');
+  const default_html = window[item_type + '_html'];
+  if (default_html) {
+    jQuery("#" + item_type + "_select_div").html(default_html);
   }
 
   display_matching_traits();
