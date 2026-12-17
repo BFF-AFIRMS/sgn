@@ -185,39 +185,29 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
     </&>
     <&| /page/info_section.mas, title => 'Usage', collapsible=>1, collapsed=>1, id=>'stock_search_usage_panel' &>
 
-    <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="project">Project Name: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="project" placeholder="Type to Autocomplete"/>
-          </div>
+    <div class="tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-6 tw:md:grid-cols-2">
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="project">Project Name: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="project" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="location">Project Location: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="location" placeholder="Type to Autocomplete"/>
-          </div>
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="location">Project Location: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="location" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="year">Project Year: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="year" placeholder="Type to Autocomplete"/>
-          </div>
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="year">Project Year: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="year" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label">Breeding Program: </label>
-          <div class="col-sm-9" >
-            <% $breeding_programs_select %>
-          </div>
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap">Breeding Program: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <% $breeding_programs_select %>
         </div>
       </div>
     </div>
@@ -225,31 +215,23 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
     </&>
     <&| /page/info_section.mas, title => 'Phenotypes', collapsible=>1, collapsed=>1, id=>'stock_search_phenotypes_panel' &>
 
-    <div class="row">
-        <div class="col-sm-6">
-          <div class="form-group form-group-sm">
-            <label class="col-sm-3 control-label" for="trait">Trait: </label>
-            <div class="col-sm-9" >
-              <input type="text" class="form-control" id="trait" placeholder="Type to Autocomplete"/>
-            </div>
-          </div>
-        </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="minimum_trait_value">Minimum Trait Value: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="minimum_trait_value" />
-          </div>
+    <div class="tw:grid tw:grid-cols-1 tw:gap-x-6 tw:gap-y-6 tw:md:grid-cols-2">
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="trait">Trait: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="trait" placeholder="Type to Autocomplete"/>
         </div>
       </div>
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="minimum_trait_value">Minimum Trait Value: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="minimum_trait_value" />
+        </div>
       </div>
-      <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="maximum_trait_value">Maximum Trait Value: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="maximum_trait_value" />
-          </div>
+      <div class="form-group form-group-sm tw:mb-0 tw:flex tw:items-center tw:gap-3">
+        <label class="control-label tw:mb-0 tw:w-44 tw:shrink-0 tw:whitespace-nowrap" for="maximum_trait_value">Maximum Trait Value: </label>
+        <div class="tw:flex-1 tw:min-w-0">
+          <input type="text" class="form-control" id="maximum_trait_value" />
         </div>
       </div>
     </div>
