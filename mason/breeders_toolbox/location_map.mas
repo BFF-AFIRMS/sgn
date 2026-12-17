@@ -3,7 +3,8 @@
 $user_id => undef
 </%args>
 
-<& /util/import_javascript.mas, classes => ['leaflet', 'esri-leaflet', 'esri-leaflet-geocoder-debug', 'leaflet_extra-markers_min', 'jquery.dstk'] &>
+<& /util/import_javascript.mas, entries => ['functions'], classes => ['leaflet', 'esri-leaflet', 'esri-leaflet-geocoder-debug', 'leaflet_extra-markers_min', 'jquery.dstk'] &>
+
 <center><p><i> Add a new location by clicking on the map. Or select an exisiting location to view details and options.</i></p></center>
 <br>
 <div id="location_map" style="height: 540px;"></div>
@@ -539,7 +540,10 @@ function initialize_map (id, locationJSON, table) {
       expanded: true
     }).addTo(mymap);
 
-    table.on( 'draw.dt', function () {  // recreate location layer based on filtered table contents
+    // Rebuilding every marker and re-fitting the map is expensive, and 'draw.dt' fires on each
+    // keystroke in the table search box, so wait for typing to settle before touching the map.
+    table.on( 'draw.dt', jsMod['functions'].debounce(function () {
+        // recreate location layer based on filtered table contents
         location_layer.clearLayers();
         var ids = {};
         table.column(0,  { search:'applied' } ).data().each(function(value, index) {
@@ -551,15 +555,24 @@ function initialize_map (id, locationJSON, table) {
                 return ids[feature.properties.Id];
             },
             pointToLayer: function (feature, latlng) {
-               return L.marker(latlng, style(feature));
-           },
-           onEachFeature: onEachFeature
+                return L.marker(latlng, style(feature));
+            },
+            onEachFeature: onEachFeature
         });
 
         layerControl.addOverlay(location_layer, "Locations");
         location_layer.addTo(mymap);
-        mymap.fitBounds(location_layer.getBounds());
-    });
+
+        var bounds = location_layer.getBounds();
+        // fitBounds() throws on an empty layer, which happens whenever the search matches nothing
+        if (bounds.isValid()) {
+            mymap.fitBounds(bounds);
+        }
+    }, 250));
+
+    // The table drew before the handler above was bound, so draw again to sync the map.
+    table.draw();
+
     return;
 }
 
