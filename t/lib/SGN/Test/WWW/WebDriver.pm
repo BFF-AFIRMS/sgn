@@ -80,7 +80,7 @@ has 'host' => ( is => 'rw',
 # shorter than the implicit wait has no effect. Thus, the implicit wait serves
 # as the lower bound when a custom timeout parameter is provided. 
 has 'implicit_wait' => ( is => 'rw', default => 10 * 1000 );
-has 'explicit_wait' => ( is => 'rw', default => 90 * 1000 );
+has 'explicit_wait' => ( is => 'rw', default => 10 * 1000 );
 
 has 'driver' => ( is => 'rw',
           isa => 'Selenium::Remote::Driver',

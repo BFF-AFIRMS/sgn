@@ -11,7 +11,7 @@
       <div class="modal-body">
         <div class="container-fluid">
           <!-- div class="well">To Overwrite previous scion and/or rootstocks, in the case that an accession already has scions/rootstocks <input type="checkbox" checked id="graft_upload_overwrite_graft" /></div -->
- 	  <table class="table table-hover">
+	  <table class="table table-hover borderless">
     	    <tbody></tbody>
   	  </table>
         </div>
@@ -103,7 +103,7 @@
 	  <table class="table table-hover table-bordered">
   	  <body>
 	    <tr>
-            <td>graft name</td>
+            <td>graft accession</td>
     	      <td>scion accession</td>
               <td>rootstock accession</td>
   	    </tr>
@@ -112,7 +112,7 @@
 	  
 	  <h4>Required fields:</h4>
 	  <ul>
-            <li><b>graft name:</b> A new unique name to identify the graft.</li>
+            <li><b>graft accession:</b> A new unique name to identify the graft.</li>
             <li><b>scion accession:</b> Exact name must exist in the database.</li>
 	  </ul>
 
