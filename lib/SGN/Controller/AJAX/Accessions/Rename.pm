@@ -29,8 +29,6 @@ sub upload_rename_accessions_verify : Path('/ajax/rename_accessions/upload_verif
     my $self = shift;
     my $c = shift;
     my $session_id = $c->req->param("sgn_session_id");
-    
-    #my $separator_string = $c->config->{graft_separator_string};
 
     my $user_id;
     my $user_name;

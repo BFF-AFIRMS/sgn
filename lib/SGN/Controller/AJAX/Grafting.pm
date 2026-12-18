@@ -31,8 +31,6 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     my $self = shift;
     my $c = shift;
     my $session_id = $c->req->param("sgn_session_id");
-    
-    my $separator_string = $c->config->{graft_separator_string};
 
     my $user_id;
     my $user_name;
@@ -46,7 +44,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
         my $dbh = $c->dbc->dbh;
         my @user_info = CXGN::Login->new($dbh)->query_from_cookie($session_id);
         if (!$user_info[0]){
-            $c->stash->{rest} = {error=>'You must be logged in to upload seedlots!'};
+            $c->stash->{rest} = {errors=> ('You must be logged in to upload grafts!')};
             $c->detach();
         }
         $user_id = $user_info[0];
@@ -56,7 +54,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     } else{
 	print STDERR "We do not have a session id...\n";
         if (!$c->user){
-            $c->stash->{rest} = {error=>'You must be logged in to upload seedlots!'};
+            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
             $c->detach();
         }
         $user_id = $c->user()->get_object()->get_sp_person_id();
@@ -65,7 +63,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     }
     
     if (!any { $_ eq "curator" || $_ eq "submitter" }  ($user_role)  ) {
-	$c->stash->{rest} = {error =>  "You have insufficient privileges to add grafts." };
+	$c->stash->{rest} = {errors =>  ("You have insufficient privileges to add grafts.") };
 	return;
     }
     
@@ -83,7 +81,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     # check file type by file name extension
     #
     if ($upload_original_name =~ /\.xls$|\.xlsx/) {
-	$c->stash->{rest} = { error => "Grafting upload requires a tab delimited file. Excel files (.xls and .xlsx) are currently not supported. Please convert the file and try again." };
+	$c->stash->{rest} = { errors => ("Grafting upload requires a tab delimited file. Excel files (.xls and .xlsx) are currently not supported. Please convert the file and try again.") };
 	return;
     }
     
@@ -108,7 +106,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     my $archived_filename_with_path = $uploader->archive();
     
     if (!$archived_filename_with_path) {
-	$c->stash->{rest} = {error => "Could not save file $upload_original_name in archive",};
+	$c->stash->{rest} = {errors => ("Could not save file $upload_original_name in archive"),};
 	return;
     }
     
@@ -134,8 +132,6 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     
     my $overwrite_grafts = $c->req->param('overwrite_grafts') ne 'false' ? $c->req->param('overwrite_grafts') : 0;
     my $session_id = $c->req->param("sgn_session_id");
-    
-    my $separator_string = $c->config->{graft_separator_string};
 
     my $user_id;
     my $user_role;
@@ -146,7 +142,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
         my $dbh = $c->dbc->dbh;
         my @user_info = CXGN::Login->new($dbh)->query_from_cookie($session_id);
         if (!$user_info[0]){
-            $c->stash->{rest} = {error=>'You must be logged in to upload seedlots!'};
+            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
             $c->detach();
         }
         $user_id = $user_info[0];
@@ -156,7 +152,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     } else{
 	print STDERR "We do not have a session id...\n";
         if (!$c->user){
-            $c->stash->{rest} = {error=>'You must be logged in to upload seedlots!'};
+            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
             $c->detach();
         }
         $user_id = $c->user()->get_object()->get_sp_person_id();
@@ -165,7 +161,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     }
     
     if (!any { $_ eq "curator" || $_ eq "submitter" } ($user_role)  ) {
-	$c->stash->{rest} = {error =>  "You have insufficient privileges to add grafts." };
+	$c->stash->{rest} = {errors =>  ("You have insufficient privileges to add grafts.") };
 	return;
     }
 
@@ -174,7 +170,13 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     my ($header, $grafts) = _get_grafts_from_file($c, $archived_filename);
     
     my $info = $self->validate_grafts($c, $header, $grafts);
-    
+    my @errors = defined $info->{errors} ? @{$info->{errors}} : ();
+    if (scalar @errors){
+        $c->stash->{rest} = { errors => \@errors };
+        $c->detach();
+        return;
+    }
+
     print STDERR "FILE CONTENTS: ".Dumper($grafts);
     
     my @added_grafts;
@@ -186,26 +188,29 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     }
     my $error;
     foreach my $g (@$grafts) {
-	my ($scion, $rootstock) = @$g;
+	my ($graft_name, $scion, $rootstock) = @$g;
 	print STDERR "Storing scion & rootstock: $scion & $rootstock.\n";
-	my $add = CXGN::Pedigree::AddGrafts->new({ schema=>$schema });
-	$add->scion($scion);
-	$add->rootstock($rootstock);
+	my $add = CXGN::Pedigree::AddGrafts->new({
+        schema=>$schema,
+        scion=>$scion,
+        rootstock=>$rootstock,
+        uniquename=>$graft_name,
+    });
 	
-	my $info = $add->add_grafts($separator_string);
+	my $info = $add->add_graft();
 
 	print STDERR "Added grafts info: ".Dumper($info);
 	
-	if (exists($info->{errors}) && defined($info->{error}) && $info->{error} ne ''){
-	    push @error_grafts, $info->{error};
+	if (defined($info->{errors}) && scalar @{$info->{errors}}){
+	    push @error_grafts, $info->{errors};
 	}
 	else {
-	    push @added_grafts, $info->{graft};
+	    push @added_grafts, [$info->{uniquename}, $info->{stock_id}];
 	}
     }
-    
-    if (@error_grafts){
-        $c->stash->{rest} = { error => join(", ",@error_grafts) };
+
+    if (scalar @error_grafts){
+        $c->stash->{rest} = { errors => \@error_grafts };
         $c->detach();
     }
     $c->stash->{rest} = { success => 1, added_grafts => \@added_grafts, grafts_already_present =>\@grafts_already_present };
@@ -216,63 +221,69 @@ sub validate_grafts {
     my $c = shift;
     my $header = shift;
     my $grafts = shift;
-    
-    # check if all accessions exist
-    #
-    my $schema = $c->dbic_schema("Bio::Chado::Schema");
-    my $separator_string = $c->config->{graft_separator_string};
-    
-    my ($scion_accession, $rootstock_accession) = @$header;
 
-    my %header_errors;
+    my $schema = $c->dbic_schema("Bio::Chado::Schema");
+    
+    # =========================================================================
+    # Validate file headers
+
+    my ($graft_accession, $scion_accession, $rootstock_accession) = @$header;
+    my @header_errors;
     my @grafts_already_present;
     my @missing_accessions;
-    
+
+    if ($graft_accession ne 'graft accession') {
+        push @header_errors, "First column must have header 'graft accession' (not '$graft_accession'); ";
+    }
+
     if ($scion_accession ne 'scion accession') {
-	$header_errors{'scion accession'} = "First column must have header 'scion accession' (not '$scion_accession'); ";
+	    push @header_errors, "Second column must have header 'scion accession' (not '$scion_accession'); ";
     }
     
     if ($rootstock_accession ne 'rootstock accession') {
-	$header_errors{'rootstock accession'} = "Second column must have header 'rootstock accession' (not '$rootstock_accession'); ";
+	    push @header_errors, "Third column must have header 'rootstock accession' (not '$rootstock_accession'); ";
     }
     
-    if (%header_errors) {
-	my $error = join "<br />", values %header_errors;
-	return { error => $error  };
-    }
-    
-    my @errors;
-    foreach my $g (@$grafts) { 
-	
-	my ($scion, $rootstock) = @$g;
-	
-	if ($scion eq $rootstock) {
-	    push @errors, "Scion and rootstock ($scion and $rootstock) designate the same accession. Not generating a graft.\n";
-	    
-	}
-	
-	my $add = CXGN::Pedigree::AddGrafts->new({ schema=>$schema });
-	$add->scion($scion);
-	$add->rootstock($rootstock);
-       
-	my $graft_check = $add->validate_grafts($separator_string);
-
-	if ($graft_check) { 
-	    push @missing_accessions, @{$graft_check->{missing_accessions}};
-	    push @grafts_already_present, @{$graft_check->{grafts_already_present}};
-	}
-	
-	if (defined($graft_check->{errors}) && @{$graft_check->{errors}} > 0){
-	    push @errors, "There was a problem validating graft between $scion and $rootstock (".join("\n", @{$graft_check->{errors}}).")";
-	}
+    if (scalar @header_errors) {
+	    return { errors => \@header_errors };
     }
 
-    if (@grafts_already_present == @$grafts) {
-	push @errors, "All grafts are already in the database. Nothing remains to be done :-) ";
+    # =========================================================================
+    # Validate grafts
+
+    my $graft_names_seen = {};
+
+    my @validation_errors;
+    foreach my $g (@$grafts) {
+        my ($graft_name, $scion, $rootstock) = @$g;
+
+        if (exists $graft_names_seen->{$graft_name}){
+            push @validation_errors, "Graft accession appears multiple times: $graft_name";
+        } else {
+            $graft_names_seen->{$graft_name} = 1;
+        }
+
+        my $add = CXGN::Pedigree::AddGrafts->new({
+            schema=>$schema,
+            scion=>$scion,
+            rootstock=>$rootstock,
+            uniquename=>$graft_name,
+        });
+
+        my $graft_check = $add->validate_graft();
+
+        if ($graft_check) {
+            push @missing_accessions, @{$graft_check->{missing_accessions}};
+            push @grafts_already_present, @{$graft_check->{grafts_already_present}};
+        }
+
+        if (defined($graft_check->{errors}) && @{$graft_check->{errors}} > 0){
+            push @validation_errors, @{$graft_check->{errors}};
+        }
     }
-    
-    if (@errors){
-        return {error => join",", @errors };
+
+    if (scalar @validation_errors){
+        return {errors => \@validation_errors };
     } else {
         return { success => 1, grafts_already_present => \@grafts_already_present, missing_accessions => \@missing_accessions };
     }
@@ -298,11 +309,11 @@ sub _get_grafts_from_file {
     while (<$F>) {
 	chomp;
 	s/\r//g;
-	my ($scion, $rootstock) = split /\t/;
+	my ($uniquename, $scion, $rootstock) = split /\t/;
 	
 	$scion =~ s/^\s+|\s+$//g;     # trim whitespace from front and end..
 	$rootstock =~ s/^\s+|\s+$//g; # trim also
-	push @grafts, [ $scion, $rootstock ];
+	push @grafts, [ $uniquename, $scion, $rootstock ];
     }
 
     return \@header, \@grafts;
