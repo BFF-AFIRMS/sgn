@@ -239,6 +239,18 @@ $stock_id
                 return "/stock/"+dbId+"/view";
             });
 
+            pdg.data(function(germplasmDbId){
+                return fetch(`/brapi/v2/germplasm?germplasmDbId=${germplasmDbId}`)
+                    .then(resp=>resp.json())
+                    .then(result=> {
+                        const data = result.result.data[0];
+                        const familyName = data.additionalInfo ? data.additionalInfo.familyName : '';
+                        return [
+                            {name: "family",  values: [{value: familyName, color:"#baffc9"}]},
+                        ];
+                    });
+            })
+
             pdg.newTree(STOCK_ID,function(){
                 pdg.drawViewer("#pdgv-wrap",600,600);
                 jQuery("#pdgv-loading-indicator").hide();
