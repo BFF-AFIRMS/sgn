@@ -55,8 +55,8 @@ jQuery(document).ready(function ($) {
 
             var html;
 
-            if (response.error) {
-                html = '<h3>The Following Issues Were Identified</h3><p class="bg-warning">'+response.error+'</p>';
+            if (response.errors) {
+                html = '<h3>The Following Issues Were Identified</h3><p class="bg-warning" id="upload_graft_validation_errors">'+response.errors.join('<br/>')+'</p>';
 		$('#upload_graft_store').prop("disabled", true);
             }
             else {
@@ -97,8 +97,8 @@ jQuery(document).ready(function ($) {
             },
             success: function(response) {
                 jQuery('#working_modal').modal('hide');
-                if (response.error) {
-                    alert('An Error Occured: '+response.error);
+                if (response.errors) {
+                    alert('An Error Occured: '+ response.errors.join(', '));
                 }
                 else {
                     jQuery('#graft_upload_success_dialog_message').modal('show');

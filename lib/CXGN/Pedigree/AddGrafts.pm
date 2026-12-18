@@ -133,6 +133,13 @@ sub validate_graft {
 	my $rootstock = $self->rootstock();
 	my $uniquename = $self->uniquename();
 
+	if ($uniquename eq ''){
+		push @errors, "Unknown graft accession: Uniquename cannot be an empty string ('')";
+	}
+	if ($scion eq ''){
+		push @errors, "$uniquename: Scion cannot be an empty string ('').";
+	}
+
 	if (defined $rootstock && $scion eq $rootstock){
 		push @errors, "$uniquename: Scion and rootstock are the same ($scion).";
 	}
@@ -140,13 +147,13 @@ sub validate_graft {
 	# Validate parental scion
     my $scion_row = $schema->resultset('Stock::Stock')->find( { uniquename => $scion });
     if (!$scion_row) {
-	push @missing_accessions, $scion;
-	push @errors, "$uniquename: Parental scion does not exist in the database ($scion).";
+	    push @missing_accessions, $scion;
+	    push @errors, "$uniquename: Parental scion does not exist in the database ($scion).";
     }
     
 	# Validate parental rootstock
 	my $rootstock_row;
-	if (defined $rootstock){
+	if (defined $rootstock && $rootstock ne ''){
 		$rootstock_row = $schema->resultset('Stock::Stock')->find( { uniquename => $rootstock });
 		if (!$rootstock_row) {
 			push @missing_accessions, $rootstock;
@@ -158,7 +165,7 @@ sub validate_graft {
 	my $graft_row = $schema->resultset('Stock::Stock')->find( { uniquename => $uniquename });
 	if ($graft_row) {
 	    push @grafts_already_present, $uniquename;
-	    push @errors, "$uniquename: Graft name already exists in the database.";
+	    push @errors, "$uniquename: Graft already exists in the database.";
 	}
 
 	return { errors => \@errors, missing_accessions => \@missing_accessions, grafts_already_present => \@grafts_already_present  };
