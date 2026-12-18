@@ -1,2 +1,1 @@
-export * from './utils/workingModal';
-export * from './hooks/useWorkingModal';
+export * from './components/WorkingModal';

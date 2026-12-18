@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { Modal } from '../../@generic';
 import { PlotStructureNode } from '../types';
 import { RenderPlantGrid, RenderSubplotGrid } from '../components/PlantSubplotGrids';
 import { AccessionAutocomplete } from '../../autocomplete';
@@ -92,12 +94,10 @@ export const PlotDetailsModal: React.FC<PlotDetailsModalProps> = ({ }) => {
         }
     }, [selectedPlot, newAccession, newPlotName, replaceAccession, setShow, setShowEditAccession, setShowCuratorWarning]);
 
-    if (!show || !selectedPlot) return null;
-
     // Adjust displayed X and Y coordinates if the plot has been rotated (ie. reversed axis)
     // Row/Col inversion handling is not required, because the coordinates are correct either way
     let coordinates = '';
-    if (selectedPlot.observationUnitPosition?.positionCoordinateX){
+    if (selectedPlot?.observationUnitPosition?.positionCoordinateX) {
         const coordX = Number(selectedPlot.observationUnitPosition?.positionCoordinateX);
         const coordY = Number(selectedPlot.observationUnitPosition?.positionCoordinateY);
         const rowNumber = !axisOrientation.y.reversed ? coordY : 1 + bounds.maxRow - coordY;
@@ -106,100 +106,97 @@ export const PlotDetailsModal: React.FC<PlotDetailsModalProps> = ({ }) => {
     }
 
     return <>
-        <div className="modal show tw:block tw:bg-black/50">
-            <div className="modal-dialog modal-lg">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <button type="button" className="close" onClick={() => setShow(false)}>&times;</button>
-                        <h4 className="modal-title">Plot Details: {selectedPlot.observationUnitName}</h4>
-                    </div>
-                    <div className="modal-body">
-                        <ul className="nav nav-tabs tw:mb-3.75">
-                            <li className={!showEditAccession ? 'active' : ''}>
-                                <a className="tw:cursor-pointer" onClick={() => setShowEditAccession(false)}>Summary</a>
-                            </li>
-                            <li className={showEditAccession ? 'active' : ''}>
-                                <a className="tw:cursor-pointer" onClick={() => setShowEditAccession(true)}>Replace {stockLabel}</a>
-                            </li>
-                        </ul>
+        <Modal
+            show={show && selectedPlot !== null}
+            onDismiss={() => setShow(false)}
+            title={`Plot Details: ${selectedPlot?.observationUnitName ?? ''}`}
+            size="lg"
+            footer={<button className="btn btn-default" onClick={() => setShow(false)}>Close</button>}
+        >
+            {selectedPlot && (
+                <>
+                    <ul className="nav nav-tabs tw:mb-3.75">
+                        <li className={!showEditAccession ? 'active' : ''}>
+                            <a className="tw:cursor-pointer" onClick={() => setShowEditAccession(false)}>Summary</a>
+                        </li>
+                        <li className={showEditAccession ? 'active' : ''}>
+                            <a className="tw:cursor-pointer" onClick={() => setShowEditAccession(true)}>Replace {stockLabel}</a>
+                        </li>
+                    </ul>
 
-                        {!showEditAccession ? (
-                            <div className="tw:p-2.5">
-                                <table className="table table-bordered">
-                                    <tbody>
+                    {!showEditAccession ? (
+                        <div className="tw:p-2.5">
+                            <table className="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <td className="tw:w-[30%] tw:font-bold">Plot Database ID:</td>
+                                        <td>{selectedPlot.observationUnitDbId}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="tw:font-bold">{stockLabel} Name:</td>
+                                        <td>{plotAccessionName(selectedPlot)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="tw:font-bold">Plot Number:</td>
+                                        <td>{selectedPlot.observationUnitPosition?.observationLevel?.levelCode}</td>
+                                    </tr>
+                                    {selectedPlot.observationUnitPosition?.positionCoordinateX && (
                                         <tr>
-                                            <td className="tw:w-[30%] tw:font-bold">Plot Database ID:</td>
-                                            <td>{selectedPlot.observationUnitDbId}</td>
+                                            <td className="tw:font-bold">Coordinates (X / Y):</td>
+                                            <td>{coordinates}</td>
                                         </tr>
-                                        <tr>
-                                            <td className="tw:font-bold">{stockLabel} Name:</td>
-                                            <td>{plotAccessionName(selectedPlot)}</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="tw:font-bold">Plot Number:</td>
-                                            <td>{selectedPlot.observationUnitPosition?.observationLevel?.levelCode}</td>
-                                        </tr>
-                                        {selectedPlot.observationUnitPosition?.positionCoordinateX && (
-                                            <tr>
-                                                <td className="tw:font-bold">Coordinates (X / Y):</td>
-                                                <td>{coordinates}</td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
+                                    )}
+                                </tbody>
+                            </table>
 
-                                {/* Expandable Plot Structure Section */}
-                                {plotStructure && (
-                                    <div className="tw:mt-5">
-                                        <h5 className="tw:font-bold tw:mb-2">Plot Contents & Structure Hierarchy:</h5>
-                                        {plotStructureLayoutType === 'subplot_grid' ? (
-                                            <div className="tw:p-2.5 tw:border tw:rounded tw:bg-[#fafafa]">
-                                                <RenderSubplotGrid node={plotStructure} />
-                                            </div>
-                                        ) : plotStructureLayoutType === 'plant_grid' ? (
-                                            <div className="tw:p-2.5 tw:border tw:rounded tw:bg-[#fafafa]">
-                                                <RenderPlantGrid node={plotStructure} />
-                                            </div>
-                                        ) : null}
-                                        <div className="tw:max-h-62.5 tw:overflow-y-auto tw:bg-[#f5f5f5] tw:p-2.5 tw:rounded tw:text-xs">
-                                            <pre className="tw:border-0 tw:bg-transparent tw:p-0 tw:m-0">{JSON.stringify(plotStructure, null, 2)}</pre>
+                            {/* Expandable Plot Structure Section */}
+                            {plotStructure && (
+                                <div className="tw:mt-5">
+                                    <h5 className="tw:font-bold tw:mb-2">Plot Contents & Structure Hierarchy:</h5>
+                                    {plotStructureLayoutType === 'subplot_grid' ? (
+                                        <div className="tw:p-2.5 tw:border tw:rounded tw:bg-[#fafafa]">
+                                            <RenderSubplotGrid node={plotStructure} />
                                         </div>
+                                    ) : plotStructureLayoutType === 'plant_grid' ? (
+                                        <div className="tw:p-2.5 tw:border tw:rounded tw:bg-[#fafafa]">
+                                            <RenderPlantGrid node={plotStructure} />
+                                        </div>
+                                    ) : null}
+                                    <div className="tw:max-h-62.5 tw:overflow-y-auto tw:bg-[#f5f5f5] tw:p-2.5 tw:rounded tw:text-xs">
+                                        <pre className="tw:border-0 tw:bg-transparent tw:p-0 tw:m-0">{JSON.stringify(plotStructure, null, 2)}</pre>
                                     </div>
-                                )}
+                                </div>
+                            )}
 
-                                {plotImages && (
-                                    <div className="tw:mt-5">
-                                        <h5><strong>Plot Images:</strong></h5>
-                                        <div dangerouslySetInnerHTML={{ __html: plotImages }} />
-                                    </div>
-                                )}
+                            {plotImages && (
+                                <div className="tw:mt-5">
+                                    <h5><strong>Plot Images:</strong></h5>
+                                    <div dangerouslySetInnerHTML={{ __html: plotImages }} />
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="tw:p-2.5">
+                            <div className="form-group">
+                                <label>New {stockLabel} Name:</label>
+                                <AccessionAutocomplete value={newAccession} onChange={setNewAccession} className="form-control" />
                             </div>
-                        ) : (
-                            <div className="tw:p-2.5">
-                                <div className="form-group">
-                                    <label>New {stockLabel} Name:</label>
-                                    <AccessionAutocomplete value={newAccession} onChange={setNewAccession} className="form-control" />
-                                </div>
-                                <div className="form-group">
-                                    <label>New Plot Name (Optional):</label>
-                                    <input type="text" className="form-control" value={newPlotName} onChange={e => setNewPlotName(e.target.value)} />
-                                </div>
-                                <div className="alert alert-warning">
-                                    Replacing this {stockLabel.toLowerCase()} will update layout structures and replicates. Ensure changes are correct.
-                                </div>
-                                <button className="btn btn-primary tw:mr-2" onClick={() => handleReplaceAccession('check')}>Update {stockLabel}</button>
-                                {selectedView !== 'fieldmap' && selectedView !== 'geofieldmap' && hasHeatmapValue && (
-                                    <button className="btn btn-warning" onClick={() => setShowSuppressModal(true)}>Suppress Current Trait Value</button>
-                                )}
+                            <div className="form-group">
+                                <label>New Plot Name (Optional):</label>
+                                <input type="text" className="form-control" value={newPlotName} onChange={e => setNewPlotName(e.target.value)} />
                             </div>
-                        )}
-                    </div>
-                    <div className="modal-footer">
-                        <button className="btn btn-default" onClick={() => setShow(false)}>Close</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+                            <div className="alert alert-warning">
+                                Replacing this {stockLabel.toLowerCase()} will update layout structures and replicates. Ensure changes are correct.
+                            </div>
+                            <button className="btn btn-primary tw:mr-2" onClick={() => handleReplaceAccession('check')}>Update {stockLabel}</button>
+                            {selectedView !== 'fieldmap' && selectedView !== 'geofieldmap' && hasHeatmapValue && (
+                                <button className="btn btn-warning" onClick={() => setShowSuppressModal(true)}>Suppress Current Trait Value</button>
+                            )}
+                        </div>
+                    )}
+                </>
+            )}
+        </Modal>
         <CuratorWarningModal show={showCuratorWarning} setShow={setShowCuratorWarning} handleReplaceAccession={handleReplaceAccession} />
         <SuppressPhenotypeModal show={showSuppressModal} setShow={setShowSuppressModal} setShowPlotDetails={setShow} />
     </>;
@@ -221,26 +218,20 @@ export const CuratorWarningModal: React.FC<CuratorWarningModalProps> = ({
     setShow,
     handleReplaceAccession
 }) => {
-    if (!show) return null;
-
     return (
-        <div className="modal show tw:block tw:bg-black/50">
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <button type="button" className="close" onClick={() => setShow(false)}>&times;</button>
-                        <h4 className="modal-title">Curator Override Warning</h4>
-                    </div>
-                    <div className="modal-body">
-                        <p>One or more traits have already been assayed for this trial. Are you sure you want to replace this accession?</p>
-                    </div>
-                    <div className="modal-footer">
-                        <button className="btn btn-default" onClick={() => setShow(false)}>No</button>
-                        <button className="btn btn-primary" onClick={() => handleReplaceAccession('override')}>Yes, Override</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <Modal
+            show={show}
+            onDismiss={() => setShow(false)}
+            title="Curator Override Warning"
+            footer={
+                <>
+                    <button className="btn btn-default" onClick={() => setShow(false)}>No</button>
+                    <button className="btn btn-primary" onClick={() => handleReplaceAccession('override')}>Yes, Override</button>
+                </>
+            }
+        >
+            <p>One or more traits have already been assayed for this trial. Are you sure you want to replace this accession?</p>
+        </Modal>
     );
 };
 
@@ -283,27 +274,21 @@ export const SuppressPhenotypeModal: React.FC<SuppressPhenotypeModalProps> = ({
         }
     }
 
-    if (!show) return null;
-
     return (
-        <div className="modal show tw:block tw:bg-black/50">
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <button type="button" className="close" onClick={() => setShow(false)}>&times;</button>
-                        <h4 className="modal-title">Suppress Plot Phenotype Measurement</h4>
-                    </div>
-                    <div className="modal-body">
-                        <p>Suppressed measurements will be seen as outliers and can be excluded during phenotype analysis.</p>
-                        <div><strong>Plot Name:</strong> {plotName}</div>
-                        <div><strong>Phenotype Value:</strong> {phenotypeValue}</div>
-                    </div>
-                    <div className="modal-footer">
-                        <button className="btn btn-default" onClick={() => setShow(false)}>Close</button>
-                        <button className="btn btn-danger" onClick={handleSuppressPhenotype}>Suppress Phenotype</button>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <Modal
+            show={show}
+            onDismiss={() => setShow(false)}
+            title="Suppress Plot Phenotype Measurement"
+            footer={
+                <>
+                    <button className="btn btn-default" onClick={() => setShow(false)}>Close</button>
+                    <button className="btn btn-danger" onClick={handleSuppressPhenotype}>Suppress Phenotype</button>
+                </>
+            }
+        >
+            <p>Suppressed measurements will be seen as outliers and can be excluded during phenotype analysis.</p>
+            <div><strong>Plot Name:</strong> {plotName}</div>
+            <div><strong>Phenotype Value:</strong> {phenotypeValue}</div>
+        </Modal>
     );
 };

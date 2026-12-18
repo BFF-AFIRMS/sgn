@@ -65,54 +65,54 @@ $t->while_logged_in_as("curator", sub {
 	# Plot Details Modal & Accession Replacement (Curator Override)
 	# =========================================================================
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify initial plot name FM_PD_206 in modal header');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA30572")]', 'xpath', 'Verify accession name IITA-TMS-IBA30572 is displayed in the details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify initial plot name FM_PD_206 in modal header');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA30572")]', 'xpath', 'Verify accession name IITA-TMS-IBA30572 is displayed in the details modal');
 	$t->find_element_ok('//tr[td[contains(text(),"Plot Number")]]/td[2][contains(text(),"206")]', 'xpath', 'Verify plot number 206 is displayed in the details modal');
 	$t->find_element_ok('//tr[td[contains(text(),"Coordinates")]]/td[2][contains(normalize-space(),"3 / 3")]', 'xpath', 'Verify coordinates are 3 / 3');
 	$t->find_element_ok('//h5[contains(text(),"Plot Contents & Structure Hierarchy:")]/following-sibling::div/pre[contains(text(),"FM_PD_206")]', 'xpath', 'Verify plot contents and structure hierarchy is displayed in the details modal');
 
 	# Replace accession and confirm curator override dialog
-	$t->click_ok('//div[contains(@class,"show")]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab');
-	$t->send_keys_ok('//div[contains(@class,"show")]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input', 'xpath', 'XG120015', 'Set New Accession Name input to XG120015');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Update")]', 'xpath', 'Click Update Accession button');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Override")]', 'xpath', 'Click override button in modal');
+	$t->click_ok('//dialog[@open]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab');
+	$t->send_keys_ok('//dialog[@open]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input', 'xpath', 'XG120015', 'Set New Accession Name input to XG120015');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Update")]', 'xpath', 'Click Update Accession button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Override")]', 'xpath', 'Click override button in modal');
 	$t->accept_alert_ok('Accept alert after updating accession');
 
 	# Verify updated accession in plot details
 	$t->wait_for_network_idle();
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"XG120015")]', 'xpath', 'Verify accession name XG120015 is displayed in the details modal');
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify plot name remains FM_PD_206 when new plot name is omitted');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in details modal');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"XG120015")]', 'xpath', 'Verify accession name XG120015 is displayed in the details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify plot name remains FM_PD_206 when new plot name is omitted');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in details modal');
 
 	# =========================================================================
 	# Custom Plot Renaming on Accession Change
 	# =========================================================================
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify plot name before custom renaming');
-	$t->click_ok('//div[contains(@class,"show")]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab for custom renaming');
-	$t->send_keys_ok('//div[contains(@class,"show")]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input', 'xpath', 'IITA-TMS-IBA30572', 'Set New Accession Name input to IITA-TMS-IBA30572', clear => 1);
-	$t->send_keys_ok('//div[contains(@class,"show")]//label[contains(text(),"New Plot Name")]/following-sibling::input', 'xpath', 'FM_PD_206_renamed', 'Set New Plot Name input to FM_PD_206_renamed', clear => 1);
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Update")]', 'xpath', 'Click Update Accession button with custom plot name');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Override")]', 'xpath', 'Click override button in modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Verify plot name before custom renaming');
+	$t->click_ok('//dialog[@open]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab for custom renaming');
+	$t->send_keys_ok('//dialog[@open]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input', 'xpath', 'IITA-TMS-IBA30572', 'Set New Accession Name input to IITA-TMS-IBA30572', clear => 1);
+	$t->send_keys_ok('//dialog[@open]//label[contains(text(),"New Plot Name")]/following-sibling::input', 'xpath', 'FM_PD_206_renamed', 'Set New Plot Name input to FM_PD_206_renamed', clear => 1);
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Update")]', 'xpath', 'Click Update Accession button with custom plot name');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Override")]', 'xpath', 'Click override button in modal');
 	$t->accept_alert_ok('Accept alert after updating accession and plot name');
 	$t->wait_for_network_idle();
 
 	# Verify updated plot name and accession in plot details
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206_renamed")]', 'xpath', 'Verify updated plot name FM_PD_206_renamed in modal header');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA30572")]', 'xpath', 'Verify accession name IITA-TMS-IBA30572 in details modal');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206_renamed")]', 'xpath', 'Verify updated plot name FM_PD_206_renamed in modal header');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA30572")]', 'xpath', 'Verify accession name IITA-TMS-IBA30572 in details modal');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Click Close button in details modal');
 
 	# =========================================================================
 	# Accession Autocomplete Dropdown Interaction (Plot Details Modal)
 	# =========================================================================
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for autocomplete testing');
-	$t->click_ok('//div[contains(@class,"show")]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab for autocomplete test');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(text(),"Plot Details")]', 'xpath', 'Plot details modal is open for autocomplete testing');
+	$t->click_ok('//dialog[@open]//a[contains(text(),"Replace")]', 'xpath', 'Click Replace Accession tab for autocomplete test');
 
-	my $replace_acc_input_xpath = '//div[contains(@class,"show")]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input';
-	my $replace_acc_dropdown_xpath = '//div[contains(@class,"show")]//label[contains(normalize-space(),"Accession")]/following-sibling::div//ul[contains(@class,"dropdown-menu")]';
+	my $replace_acc_input_xpath = '//dialog[@open]//label[contains(normalize-space(),"Accession")]/following-sibling::div//input';
+	my $replace_acc_dropdown_xpath = '//dialog[@open]//label[contains(normalize-space(),"Accession")]/following-sibling::div//ul[contains(@class,"dropdown-menu")]';
 
 	# Verify dropdown is not displayed initially
 	ok(!scalar(@{$t->driver->find_elements($replace_acc_dropdown_xpath, 'xpath')}), 'Autocomplete dropdown is not displayed when input is empty');
@@ -126,7 +126,7 @@ $t->while_logged_in_as("curator", sub {
 	$t->find_element_ok($replace_acc_dropdown_xpath . '//li[contains(.,"IITA-TMS-IBA980002")]', 'xpath', 'Find IITA-TMS-IBA980002 in suggestions');
 
 	# Test onBlur dismissal: clicking outside the input (e.g. modal title) dismisses suggestions
-	$t->click_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title")]', 'xpath', 'Click modal title to blur accession input');
+	$t->click_ok('//dialog[@open]//h4[contains(@class,"modal-title")]', 'xpath', 'Click modal title to blur accession input');
 	ok((wait_until {
 		scalar(@{$t->driver->find_elements($replace_acc_dropdown_xpath, 'xpath')}) == 0;
 	} timeout => 5, interval => 0.5), 'Autocomplete dropdown dismissed on input blur');
@@ -149,16 +149,16 @@ $t->while_logged_in_as("curator", sub {
 	ok(!scalar(@{$t->driver->find_elements($replace_acc_dropdown_xpath, 'xpath')}), 'Autocomplete dropdown is not displayed when input is cleared');
 
 	# Close Plot Details modal without submitting
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal after autocomplete test');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal after autocomplete test');
 
 	# =========================================================================
 	# Accession Autocomplete Dropdown Interaction (Dimensions Modal)
 	# =========================================================================
 	$t->click_ok('//button[@title="Change Dimensions"]', 'xpath', 'Click Change Dimensions button for autocomplete test');
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath', 'Change Layout Dimensions modal is open');
+	$t->find_element_ok('//dialog[@open]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath', 'Change Layout Dimensions modal is open');
 
-	my $filler_acc_input_xpath = '//div[contains(@class,"show")]//label[contains(text(),"Filler Accession")]/following-sibling::div//input';
-	my $filler_acc_dropdown_xpath = '//div[contains(@class,"show")]//label[contains(text(),"Filler Accession")]/following-sibling::div//ul[contains(@class,"dropdown-menu")]';
+	my $filler_acc_input_xpath = '//dialog[@open]//label[contains(text(),"Filler Accession")]/following-sibling::div//input';
+	my $filler_acc_dropdown_xpath = '//dialog[@open]//label[contains(text(),"Filler Accession")]/following-sibling::div//ul[contains(@class,"dropdown-menu")]';
 
 	# Verify dropdown is not displayed initially
 	ok(!scalar(@{$t->driver->find_elements($filler_acc_dropdown_xpath, 'xpath')}), 'Filler accession autocomplete dropdown is not displayed initially');
@@ -186,8 +186,8 @@ $t->while_logged_in_as("curator", sub {
 	$t->clear_ok($filler_acc_input_xpath, 'xpath', 'Clear Filler Accession input before canceling modal');
 
 	# Cancel and close Change Dimensions modal
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Cancel")]', 'xpath', 'Cancel and close Change Dimensions modal');
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath')}), 'Change Layout Dimensions modal is closed');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Cancel")]', 'xpath', 'Cancel and close Change Dimensions modal');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//h4[contains(text(),"Change Layout Dimensions")]', 'xpath')}), 'Change Layout Dimensions modal is closed');
 
 	# =========================================================================
 	# Double-Click Plot Navigation
@@ -211,7 +211,7 @@ $t->while_logged_in_as("curator", sub {
 
 	my $opened_url = $t->driver->execute_script('return window.__lastOpenedUrl;');
 	is($opened_url, "/stock/$plot_206_id/view", "Verify window.open called with /stock/$plot_206_id/view on double click");
-	ok(!scalar(@{$t->driver->find_elements('//div[contains(@class,"show")]//h4[contains(text(),"Plot Details")]', 'xpath')}), 'Plot Details modal did not open on double click');
+	ok(!scalar(@{$t->driver->find_elements('//dialog[@open]//h4[contains(text(),"Plot Details")]', 'xpath')}), 'Plot Details modal did not open on double click');
 
 	# If a new window or tab was opened, verify its URL, close it, and switch back
 	my $has_new_window = eval {
@@ -239,8 +239,8 @@ $t->while_logged_in_as("curator", sub {
 
 	# Verify normal single click still opens details modal afterwards
 	click_plot_cell_ok(3, 3);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Plot details modal opens on single click after double-click test');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"FM_PD_206")]', 'xpath', 'Plot details modal opens on single click after double-click test');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 });
 
 $t->driver->quit();

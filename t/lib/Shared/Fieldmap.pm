@@ -518,7 +518,7 @@ sub set_dimensions {
 		$t->send_keys_ok('//label[contains(text(),"Rows")]/following-sibling::input', 'xpath', $rows, "Set Rows input to $rows", clear => 1);
 	}
 	if (defined $filler_accession) {
-		$t->send_keys_ok('//div[contains(@class,"show")]//label[contains(text(),"Filler Accession")]/following-sibling::div//input', 'xpath', $filler_accession, "Set Filler Accession input to $filler_accession", clear => 1);
+		$t->send_keys_ok('//dialog[@open]//label[contains(text(),"Filler Accession")]/following-sibling::div//input', 'xpath', $filler_accession, "Set Filler Accession input to $filler_accession", clear => 1);
 	}
 	if (defined $preserve_gaps){
 		my $preserve_gaps_xpath = '//label[contains(text(),"Preserve gaps between plots")]/input';
@@ -530,7 +530,7 @@ sub set_dimensions {
 			$t->click_ok($preserve_gaps_xpath, 'xpath', 'Uncheck Preserve gaps between plots');
 		}
 	}
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button');
 }
 
 # Open the Change Secondary Axis modal and configure labels and comma-separated axis values
@@ -541,7 +541,7 @@ sub set_secondary_axis {
 	$t->send_keys_ok('//label[contains(text(),"Secondary Y Axis Label")]/following-sibling::input', 'xpath', $y_label, "Enter new secondary y axis label", clear => 1);
 	$t->send_keys_ok('//label[contains(text(),"Secondary X Axis Values")]/following-sibling::input', 'xpath', $x_values, "Enter new secondary x axis values", clear => 1);
 	$t->send_keys_ok('//label[contains(text(),"Secondary Y Axis Values")]/following-sibling::input', 'xpath', $y_values, "Enter new secondary y axis values", clear => 1);
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button');
 }
 
 # Open the Change Secondary Axis modal, clear all inputs using clear_ok, and apply
@@ -551,7 +551,7 @@ sub clear_secondary_axis {
 	$t->clear_ok('//label[contains(text(),"Secondary Y Axis Label")]/following-sibling::input', 'xpath', 'Clear secondary y axis label');
 	$t->clear_ok('//label[contains(text(),"Secondary X Axis Values")]/following-sibling::input', 'xpath', 'Clear secondary x axis values');
 	$t->clear_ok('//label[contains(text(),"Secondary Y Axis Values")]/following-sibling::input', 'xpath', 'Clear secondary y axis values');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button to clear secondary axis');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Apply")]', 'xpath', 'Click Apply button to clear secondary axis');
 }
 
 # Select a view from the "Select Layout View" dropdown (e.g. Field Layout or Assayed Trait)
@@ -871,7 +871,7 @@ sub download_spatial_layout_ok {
 	$t->click_ok($trigger_xpath, 'xpath', 'Click Download Spatial Layout button');
 
 	foreach my $label (@$all_checkbox_labels) {
-		my $element = $t->find_element_ok('//div[contains(@class,"show")]//label[contains(text(),"' . $label . '")]/input', 'xpath', "Find checkbox for '$label'");
+		my $element = $t->find_element_ok('//dialog[@open]//label[contains(text(),"' . $label . '")]/input', 'xpath', "Find checkbox for '$label'");
 		if ( grep { $_ eq $label } @$checkboxes ){
 			ok($element->click(), "Enable checkbox for '$label'") unless $element->is_selected();
 		} else {
@@ -880,7 +880,7 @@ sub download_spatial_layout_ok {
 	}
 
 	$t->click_option_ok('//label[contains(text(),"Border Label:")]/following-sibling::select/option[@value="' . $border_label . '"]', 'xpath', "Select Border Label=$border_label");
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Download CSV")]', 'xpath', 'Click Download CSV button');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Download CSV")]', 'xpath', 'Click Download CSV button');
 
 	ok((wait_until {
 		-e $file_path;
