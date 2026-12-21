@@ -259,6 +259,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `group_expander_${d.parents[0].value.name}`;})
               .html("&#xe092;")
               .attr('fill',"white");
             //create expander handles on nodes
@@ -283,6 +284,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `child_expander_${d.value.name}`;})
               .html("&#xe094;")
               .attr('fill',"white");
             child_expander.on("click",function(d){
@@ -315,6 +317,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `parent_expander_${d.value.name}`;})
               .html("&#xe093;")
               .attr('fill',"white");
             parent_expander.on("click",function(d){
@@ -339,6 +342,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("ry",20)
               .attr("x",-110);
             nodeNodes.append('rect').classed("node-name-wrapper",true)
+              .attr('id', function(d){ return `${d.value.name}_rect`})
               .attr('fill', function(d){ return d.value.is_clone ? 'black' : 'white'; })
               .attr('stroke',"grey")
               .attr('stroke-width',2)
@@ -453,6 +457,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               })
               .attr('fill','none')
               .attr('stroke',link_color)
+              .attr('id', function(d){return d.id})
               .attr('opacity',function(d){
                 if (d.type=="parent->mid") return 0.7;
                 return 0.999;
