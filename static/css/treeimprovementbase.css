@@ -817,6 +817,7 @@ textarea:focus, textarea:active {
 }
 
 .input-group .form-control:not(:last-child),
+.input-group-addon:not(:last-child),
 .input-group-btn:not(:last-child) > .btn,
 .input-group-btn:not(:last-child) > .form-control,
 .input-group-btn > .btn:not(:last-child) {
@@ -825,6 +826,7 @@ textarea:focus, textarea:active {
 }
 
 .input-group .form-control:not(:first-child),
+.input-group-addon:not(:first-child),
 .input-group-btn:not(:first-child) > .btn,
 .input-group-btn:not(:first-child) > .form-control,
 .input-group-btn > .btn:not(:first-child) {
@@ -832,13 +834,28 @@ textarea:focus, textarea:active {
     border-bottom-left-radius: 0;
 }
 
+/* Only the outer edge of an add-on is bordered, as in Bootstrap. */
+.input-group-addon:first-child {
+    border-right-width: 0;
+}
+
+.input-group-addon:last-child {
+    border-left-width: 0;
+}
+
+.input-group-addon:not(:last-child),
+.input-group-btn > .btn {
+    margin-right: 0;
+}
+
+.input-group-addon {
+    font-size: var(--font-size-sm);
+    line-height: 1;
+}
+
 /* Reset the base span rule's font size so the whitespace between buttons doesn't render as gaps */
 .input-group-btn {
     font-size: 0;
-}
-
-.input-group-btn > .btn {
-    margin-right: 0;
 }
 
 /*
@@ -1008,6 +1025,17 @@ Navbar
 
 .navbar-toggle, .navbar-form {
     margin-top: 12px;
+}
+
+/* When the search box expands, its button joins the input as an add-on (a
+ * table cell), and a table cell's margin does not apply, so the button would
+ * lose its trailing margin. Carry that spacing on the group instead. */
+.navbar-form .input-group {
+    margin-right: var(--padding-sm);
+}
+
+.navbar-form .input-group > .btn {
+    margin-right: 0;
 }
 
 #login_button_html_div {
