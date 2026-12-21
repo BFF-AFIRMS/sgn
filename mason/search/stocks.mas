@@ -185,39 +185,29 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
     </&>
     <&| /page/info_section.mas, title => 'Usage', collapsible=>1, collapsed=>1, id=>'stock_search_usage_panel' &>
 
-    <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="project">Project Name: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="project" placeholder="Type to Autocomplete"/>
-          </div>
+    <div class="form-2-column">
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="project">Project Name: </label>
+        <div>
+          <input type="text" class="form-control" id="project" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="location">Project Location: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="location" placeholder="Type to Autocomplete"/>
-          </div>
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="location">Project Location: </label>
+        <div>
+          <input type="text" class="form-control" id="location" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-    </div>
-    <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="year">Project Year: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="year" placeholder="Type to Autocomplete"/>
-          </div>
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="year">Project Year: </label>
+        <div>
+          <input type="text" class="form-control" id="year" placeholder="Type to Autocomplete"/>
         </div>
       </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label">Breeding Program: </label>
-          <div class="col-sm-9" >
-            <% $breeding_programs_select %>
-          </div>
+      <div class="form-group form-group-sm">
+        <label class="control-label">Breeding Program: </label>
+        <div>
+          <% $breeding_programs_select %>
         </div>
       </div>
     </div>
@@ -225,31 +215,23 @@ my @view_column_options = (@{ $editable_stock_props || [] }, 'organism', 'synony
     </&>
     <&| /page/info_section.mas, title => 'Phenotypes', collapsible=>1, collapsed=>1, id=>'stock_search_phenotypes_panel' &>
 
-    <div class="row">
-        <div class="col-sm-6">
-          <div class="form-group form-group-sm">
-            <label class="col-sm-3 control-label" for="trait">Trait: </label>
-            <div class="col-sm-9" >
-              <input type="text" class="form-control" id="trait" placeholder="Type to Autocomplete"/>
-            </div>
-          </div>
-        </div>
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="minimum_trait_value">Minimum Trait Value: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="minimum_trait_value" />
-          </div>
+    <div class="form-2-column">
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="trait">Trait: </label>
+        <div>
+          <input type="text" class="form-control" id="trait" placeholder="Type to Autocomplete"/>
         </div>
       </div>
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="minimum_trait_value">Minimum Trait Value: </label>
+        <div>
+          <input type="text" class="form-control" id="minimum_trait_value" />
+        </div>
       </div>
-      <div class="row">
-      <div class="col-sm-6">
-        <div class="form-group form-group-sm">
-          <label class="col-sm-3 control-label" for="maximum_trait_value">Maximum Trait Value: </label>
-          <div class="col-sm-9" >
-            <input type="text" class="form-control" id="maximum_trait_value" />
-          </div>
+      <div class="form-group form-group-sm">
+        <label class="control-label" for="maximum_trait_value">Maximum Trait Value: </label>
+        <div>
+          <input type="text" class="form-control" id="maximum_trait_value" />
         </div>
       </div>
     </div>

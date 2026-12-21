@@ -662,6 +662,38 @@ Forms
     white-space: break-spaces;
 }
 
+/* Stock search advanced panel: two-column grid of label/input rows. */
+.form-2-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--padding-xl);
+}
+
+@media only screen and (min-width: 768px) {
+    .form-2-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.form-2-column .form-group {
+    display: flex;
+    align-items: center;
+    gap: var(--padding-lg);
+    margin-bottom: 0;
+}
+
+.form-2-column .form-group > .control-label {
+    flex-shrink: 0;
+    width: 11rem;
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.form-2-column .form-group > div {
+    flex: 1;
+    min-width: 0;
+}
+
 .static-form-value-cell {
     text-wrap: wrap;
 }
