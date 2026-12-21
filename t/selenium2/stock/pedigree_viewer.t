@@ -80,7 +80,7 @@ $t->while_logged_in_as("curator", sub {
     # Check children of test_accession_1
     $t->find_element_ok("$text_xpath text()='test_accession1']", 'xpath', 'Find node test_accession1');
     $t->click_ok("$text_xpath \@id='child_expander_test_accession1']", 'xpath', 'Expand children of test_accession1');
-    $t->find_element_ok("$path_xpath \@id='LINK::38840-->--S::38840' and \@stroke='red']", 'xpath', 'Link from test_accession1 is red');
+    $t->find_element_ok("$path_xpath \@id='test_accession1->mid' and \@stroke='red']", 'xpath', 'Link from test_accession1 is red');
     $t->click_ok("$text_xpath \@id='group_expander_test_accession1']", 'xpath', 'Expand children group of test_accession1');
 
     # Check child nodes of test_accession1
@@ -89,9 +89,9 @@ $t->while_logged_in_as("curator", sub {
     $t->find_element_ok("$text_xpath text()='scion_only']", 'xpath', 'Find node scion_only');
 
     # Check child links of test_accession1
-    $t->find_element_ok("$path_xpath \@id='LINK::parents-->--41797' and \@stroke='purple']", 'xpath', 'Link from test_accession1 to test-accession4 is purple');
-    $t->find_element_ok("$path_xpath \@id='LINK::parents-->--38843' and \@stroke='purple']", 'xpath', 'Link from test_accession1 to scion_only is purple');
-    $t->find_element_ok("$path_xpath \@id='LINK::parents-->--41796' and \@stroke='purple']", 'xpath', 'Link from test_accession1 to scion_and_rootstock is purple');
+    $t->find_element_ok("$path_xpath \@id='mid->test_accession4' and \@stroke='purple']", 'xpath', 'Link to test-accession4 is purple');
+    $t->find_element_ok("$path_xpath \@id='mid->scion_and_rootstock' and \@stroke='purple']", 'xpath', 'Link to scion_and_rootstock is purple');
+    $t->find_element_ok("$path_xpath \@id='mid->scion_only' and \@stroke='purple']", 'xpath', 'Link to scion_only is purple');
 
     # Child node colors of crosses vs clones
     $t->find_element_ok("$rect_xpath \@id='scion_and_rootstock_rect' and \@fill='black']", 'xpath', 'Clone has black fill');
@@ -100,11 +100,11 @@ $t->while_logged_in_as("curator", sub {
     # Check parents of test_accession4
     $t->click_ok("$text_xpath \@id='parent_expander_test_accession4']", 'xpath', 'Expand parents of test_accession4');
     $t->find_element_ok("$text_xpath text()='test_accession2']", 'xpath', 'Find node test_accession2');
-    $t->find_element_ok("$path_xpath \@id='LINK::38841-->--S::38840++M++38841' and \@stroke='blue']", 'xpath', 'Link from test_accession2 is blue');
+    $t->find_element_ok("$path_xpath \@id='test_accession2->mid' and \@stroke='blue']", 'xpath', 'Link from test_accession2 is blue');
 
     # Check children of test_accession4
     $t->click_ok("$text_xpath \@id='child_expander_test_accession4']", 'xpath', 'Expand children of test_accession4');
-    $t->find_element_ok("$path_xpath \@id='LINK::38843-->--S::38843' and \@stroke='red']", 'xpath', 'Link from test_accession4 is red');
+    $t->find_element_ok("$path_xpath \@id='test_accession4->mid' and \@stroke='red']", 'xpath', 'Link from test_accession4 is red');
     $t->click_ok("$text_xpath \@id='group_expander_test_accession4']", 'xpath', 'Expand children group of test_accession4');
 
     # Check child nodes of test_accession4
