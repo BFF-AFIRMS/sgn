@@ -66,7 +66,6 @@ sub add_graft {
     my $scion = $self->scion();
     my $rootstock = $self->rootstock();
     my $uniquename = $self->uniquename();
-    my @errors;
     my $graft_id;
     
     my $coderef = sub {
@@ -101,10 +100,9 @@ sub add_graft {
                 value => 'clone',
             });
         }
-        ## TO DO: Need to add an attribute that this is a graft
     };
 
-    # try to graft records in a transaction
+    # try to add graft records in a transaction
     try {
         print STDERR "Performing database operations... \n";
         $self->schema()->txn_do($coderef);
@@ -115,7 +113,7 @@ sub add_graft {
 
     if ($transaction_error) {
         print STDERR "Transaction error creating grafts: $transaction_error\n";
-        return { errors => "Transaction error creating grafts: $transaction_error" };
+        return { errors => ("Transaction error creating grafts: $transaction_error") };
     }
     print STDERR "Returning new graft $uniquename\n";
     return { uniquename => $uniquename, stock_id => $graft_id};
