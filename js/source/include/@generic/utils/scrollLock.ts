@@ -12,6 +12,21 @@
  * jQuery modals.
  */
 
+/**
+ * CSS class applied to the selected elements when the scroll is locked.
+ */
+const CSS_OPEN_CLASS = 'bff-dialog-open';
+
+/**
+ * CSS variable to store the scrollbar gutter width.
+ */
+const CSS_GUTTER_VAR = '--bff-dialog-gutter';
+
+/**
+ * Selectors for elements that should receive the scroll lock class.
+ */
+const SELECTORS = ['body', '.navbar-fixed-top'];
+
 const measureScrollbarWidth = (): number => {
 	const probe = document.createElement('div');
 	probe.style.cssText = 'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll;';
@@ -33,9 +48,15 @@ export const lockScroll = (): void => {
 	// not shift sideways underneath the dialog.
 	const gutter = measureScrollbarWidth();
 	if (gutter > 0) {
-		document.body.style.setProperty('--bff-dialog-gutter', `${gutter}px`);
+		document.body.style.setProperty(CSS_GUTTER_VAR, `${gutter}px`);
 	}
-	document.body.classList.add('bff-dialog-open');
+
+	SELECTORS.forEach(selector => {
+		const el = document.querySelector(selector);
+		if (el) {
+			el.classList.add(CSS_OPEN_CLASS);
+		}
+	});
 };
 
 export const unlockScroll = (): void => {
@@ -48,6 +69,12 @@ export const unlockScroll = (): void => {
 		return;
 	}
 
-	document.body.classList.remove('bff-dialog-open');
-	document.body.style.removeProperty('--bff-dialog-gutter');
+	document.body.style.removeProperty(CSS_GUTTER_VAR);
+
+	SELECTORS.forEach(selector => {
+		const el = document.querySelector(selector);
+		if (el) {
+			el.classList.remove(CSS_OPEN_CLASS);
+		}
+	});
 };

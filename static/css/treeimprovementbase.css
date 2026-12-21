@@ -1264,7 +1264,7 @@ dialog.bff-dialog::backdrop {
  * Held by scrollLock.ts, which reference counts it and supplies the
  * gutter variable so the page does not shift sideways when the scrollbar goes away.
  */
-body.bff-dialog-open {
+.bff-dialog-open {
     overflow: hidden;
 
     /*
