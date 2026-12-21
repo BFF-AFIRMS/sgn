@@ -457,7 +457,17 @@ function PedigreeViewer(server,auth,version,urlFunc){
               })
               .attr('fill','none')
               .attr('stroke',link_color)
-              .attr('id', function(d){return d.id})
+              //.attr('id', function(d){return d.id})
+              .attr('id', function(d){
+                console.log("d: ", d);
+                if (d.type === "parent->mid"){
+                  return `${d.source.value.name}->mid`;
+                } else if (d.type === "mid->child") {
+                  return `mid->${d.sink.value.name}`;
+                } else {
+                  return d.id;
+                }
+              })
               .attr('opacity',function(d){
                 if (d.type=="parent->mid") return 0.7;
                 return 0.999;
