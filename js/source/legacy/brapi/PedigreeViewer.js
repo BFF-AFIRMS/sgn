@@ -119,7 +119,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                         'mother_id':mother,
                         'father_id':father,
                         'name':ped_pro_germId[1].germplasmName,
-                        'is_clone': ped_pro_germId[0].additionalInfo?.isClone,
+                        'is_graft': ped_pro_germId[0].additionalInfo?.isGraft,
                         'children':ped_pro_germId[1].progeny.filter(Boolean).map(function(d){
                             return d.germplasmDbId;
                         })
@@ -343,7 +343,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("x",-110);
             nodeNodes.append('rect').classed("node-name-wrapper",true)
               .attr('id', function(d){ return `${d.value.name}_rect`})
-              .attr('fill', function(d){ return d.value.is_clone ? 'black' : 'white'; })
+              .attr('fill', function(d){ return d.value.is_graft ? 'black' : 'white'; })
               .attr('stroke',"grey")
               .attr('stroke-width',2)
               .attr("width",200)
@@ -371,7 +371,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 .text(function(d){
                   return d.value.name;
                 })
-                .attr('fill',function(d){ return d.value.is_clone ? 'white' : 'black'; })
+                .attr('fill',function(d){ return d.value.is_graft ? 'white' : 'black'; })
               nodeNodes.filter(function(d){return d.url===undefined;})
                 .append('text').classed('node-name-text',true)
                 .attr('y',15)

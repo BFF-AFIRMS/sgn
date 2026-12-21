@@ -318,7 +318,7 @@ sub germplasm_pedigree {
 
         my $mother;
         my $father;
-        my $is_clone = 0;
+        my $is_graft = 0;
 
         ## Get parents relationships
         my $cvterm_female_parent = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'female_parent', 'stock_relationship')->cvterm_id();
@@ -341,7 +341,7 @@ sub germplasm_pedigree {
             $mother = $self->bcs_schema->resultset("Stock::Stock")->find({stock_id => $female_parent_stock_id})->uniquename();
             my $type_id = $female_parent_relationship->type_id();
             if ($type_id == $cvterm_scion_of){
-                $is_clone = 1;
+                $is_graft = 1;
             }
         }
         my $male_parent_relationship = $stock_relationships->find({type_id => { in => [ $cvterm_male_parent, $cvterm_rootstock_of ]}, subject_id => {'not_in' => $direct_descendant_ids}});
@@ -350,7 +350,7 @@ sub germplasm_pedigree {
             $father = $self->bcs_schema->resultset("Stock::Stock")->find({stock_id => $male_parent_stock_id})->uniquename();
             my $type_id = $male_parent_relationship->type_id();
             if ($type_id == $cvterm_rootstock_of){
-                $is_clone = 1;
+                $is_graft = 1;
             }
         }
 
@@ -452,7 +452,7 @@ sub germplasm_pedigree {
             parents=>$parent,
             pedigree=>"$mother/$father",
             additionalInfo=>{
-                isClone=>$is_clone,
+                isGraft=>$is_graft,
             },
             siblings=>\@siblings
         );
