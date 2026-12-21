@@ -1118,6 +1118,29 @@ table.dataTable td.dt-type-date {
     margin-top: 0;
     margin-bottom: 0;
 }
+
+/*
+ * Remove the border radius from the inner tables to avoid rounding at the junctions.
+ */
+.dt-scroll-headInner > table {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.dt-scroll-body > table {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.dt-container:not(.dt-empty-footer) .dt-scroll-body > table {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.dt-scroll-footInner > table {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
 /*.table>tbody>tr>td, */
 
 
