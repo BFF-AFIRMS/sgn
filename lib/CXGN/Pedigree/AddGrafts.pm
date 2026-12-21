@@ -113,7 +113,7 @@ sub add_graft {
 
     if ($transaction_error) {
         print STDERR "Transaction error creating grafts: $transaction_error\n";
-        return { errors => ("Transaction error creating grafts: $transaction_error") };
+        return { errors => ["Transaction error creating grafts: $transaction_error"] };
     }
     print STDERR "Returning new graft $uniquename\n";
     return { uniquename => $uniquename, stock_id => $graft_id};
@@ -137,6 +137,10 @@ sub validate_graft {
 	if ($scion eq ''){
 		push @errors, "$uniquename: Scion cannot be an empty string ('').";
 	}
+    # Rootstock is optional, make missing value consistent as undefined
+    if ($rootstock eq ''){
+        $self->rootstock(undef);
+    }
 
 	if (defined $rootstock && $scion eq $rootstock){
 		push @errors, "$uniquename: Scion and rootstock are the same ($scion).";
@@ -163,7 +167,7 @@ sub validate_graft {
 	my $graft_row = $schema->resultset('Stock::Stock')->find( { uniquename => $uniquename });
 	if ($graft_row) {
 	    push @grafts_already_present, $uniquename;
-	    push @errors, "$uniquename: Graft already exists in the database.";
+	    push @errors, "$uniquename: Accession already exists in the database.";
 	}
 
 	return { errors => \@errors, missing_accessions => \@missing_accessions, grafts_already_present => \@grafts_already_present  };
