@@ -574,7 +574,7 @@ sub set_value_ok {
 Waits for a working dialog to disappear.  The default id is "working_modal".
 
 The React pages show their own busy dialog ("working_modal_react") alongside the
-Bootstrap "working_modal" that the jQuery pages still drive, so with the default
+Bootstrap "working_modal" that the jQuery pages still use, so with the default
 id both are polled and the wait returns only once neither of them is visible.
 With an explicit $id (for example "blast_working_modal") only that element is
 waited on.
@@ -584,7 +584,7 @@ sub wait_for_working_dialog {
     my $max = shift || 300;
     my $id = shift || "working_modal";
 
-    # The Bootstrap #working_modal is still driven by the legacy jQuery pages;
+    # The Bootstrap #working_modal is still used by the legacy jQuery pages;
     # the React pages show their own busy <dialog> instead (see
     # js/source/include/working_modal/components/WorkingModal.tsx). Wait until
     # neither of them is on screen.

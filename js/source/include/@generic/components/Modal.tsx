@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 
+import { lockScroll, unlockScroll } from '../utils/scrollLock';
+
 /** Card width, mirroring Bootstrap's `.modal-sm` / default / `.modal-lg`. */
 export type ModalSize = 'sm' | 'md' | 'lg';
 
@@ -90,6 +92,17 @@ export const Modal: React.FC<ModalProps> = ({
 		} else if (!show && dialog.open) {
 			dialog.close();
 		}
+	}, [show]);
+
+	// Hold the page scroll lock while the dialog is open, and release it if the
+	// component unmounts while still open.
+	useEffect(() => {
+		if (!show) {
+			return undefined;
+		}
+
+		lockScroll();
+		return unlockScroll;
 	}, [show]);
 
 	// Escape would close the element by itself, leaving `show` stale. Prevent

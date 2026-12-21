@@ -6,7 +6,6 @@ import { getDesignTreatments, extractDesignPlots } from '../utils/designAdapters
 import { useParsedDesign } from '../hooks/useParsedDesign';
 
 interface AddTreatmentsModalProps {
-    /** Whether the dialog is open. */
     show: boolean;
     onClose: () => void;
 }

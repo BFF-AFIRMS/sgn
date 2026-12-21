@@ -1230,10 +1230,10 @@ Modal Dialog
 */
 
 /*
- * The element and the backdrop of the native <dialog> modal (see
- * js/source/include/@generic/components/Modal.tsx). Only those are defined here:
- * the card inside keeps the shared .modal-dialog / .modal-content /
- * .modal-header / .modal-body / .modal-footer rules from bootstrap.min.css, so a
+ * The element and the backdrop of the native <dialog> modal.
+ * 
+ * The card inside keeps the shared .modal-dialog / .modal-content /
+ * .modal-header / .modal-body / .modal-footer rules from bootstrap, so a
  * React dialog and a jQuery dialog look the same.
  */
 dialog.bb_dialog {
@@ -1255,6 +1255,23 @@ dialog.bb_dialog {
 
 dialog.bb_dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * Locks the page behind an open dialog. showModal() makes the background inert
+ * but does not lock the scrollbar.
+ *
+ * Held by scrollLock.ts, which reference counts it and supplies the
+ * gutter variable so the page does not shift sideways when the scrollbar goes away.
+ */
+body.bb_dialog_open {
+    overflow: hidden;
+
+    /*
+     * Bootstrap already sets an inline padding style for its modals, so to avoid
+     * conflicts we use a CSS variable read by this class style for the gutter instead.
+     */
+    padding-right: var(--bb-dialog-gutter, 0px);
 }
 
 /*
