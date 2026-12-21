@@ -370,6 +370,8 @@ sub germplasm_progeny {
     my $status = $self->status;
     my $mother_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'female_parent', 'stock_relationship')->cvterm_id();
     my $father_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'male_parent', 'stock_relationship')->cvterm_id();
+    my $scion_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'scion_of', 'stock_relationship')->cvterm_id();
+    my $rootstock_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'rootstock_of', 'stock_relationship')->cvterm_id();
     my $accession_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'accession', 'stock_type')->cvterm_id();
     #print STDERR Dumper $stock_id;
     my $stock = $self->bcs_schema()->resultset("Stock::Stock")->find({
@@ -380,12 +382,12 @@ sub germplasm_progeny {
         [
             {
                 'me.subject_id' => $stock_id,
-                'me.type_id' => $father_cvterm,
+                'me.type_id' => { in => [ $father_cvterm, $rootstock_cvterm ]},
                 'object.type_id'=> $accession_cvterm
             },
             {
                 'me.subject_id' => $stock_id,
-                'me.type_id' => $mother_cvterm,
+                'me.type_id' => { in => [ $mother_cvterm, $scion_cvterm ]},
                 'object.type_id'=> $accession_cvterm
             }
         ],
@@ -397,7 +399,7 @@ sub germplasm_progeny {
     );
     my $full_data = [];
     while (my $edge = $edges->next) {
-        if ($edge->type_id==$mother_cvterm){
+        if ($edge->type_id==$mother_cvterm || $edge->type_id==$scion_cvterm){
             push @{$full_data}, {
                 germplasmDbId => $edge->object_id,
                 progenyGermplasmDbId => $edge->object_id,
