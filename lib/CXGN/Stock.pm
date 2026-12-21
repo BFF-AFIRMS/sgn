@@ -1396,7 +1396,7 @@ sub get_ancestor_hash {
   $pedigree{'name'} = $stock->uniquename();
   $pedigree{'female_parent'} = undef;
   $pedigree{'male_parent'} = undef;
-  $pedigree{'is_clone'} = 0;
+  $pedigree{'is_graft'} = 0;
   $pedigree{'link'} = "/stock/$stock_id/view";
 
   #get cvterms for parent relationships
@@ -1412,7 +1412,7 @@ sub get_ancestor_hash {
     my $female_parent_stock_id = $female_parent_relationship->subject_id();
     my $type_id = $female_parent_relationship->type_id();
     if ($type_id == $cvterm_scion_of->cvterm_id()){
-        $pedigree{'is_clone'} = 1;
+        $pedigree{'is_graft'} = 1;
     }
     $pedigree{'cross_type'} = $female_parent_relationship->value();
 	$pedigree{'female_parent'} = get_ancestor_hash( $self, $female_parent_stock_id, $direct_descendant_ids );
@@ -1423,7 +1423,7 @@ sub get_ancestor_hash {
     my $male_parent_stock_id = $male_parent_relationship->subject_id();
     my $type_id = $male_parent_relationship->type_id();
     if ($type_id == $cvterm_rootstock_of->cvterm_id()){
-        $pedigree{'is_clone'} = 1;
+        $pedigree{'is_graft'} = 1;
     }
 	$pedigree{'male_parent'} = get_ancestor_hash( $self, $male_parent_stock_id, $direct_descendant_ids );
   }
