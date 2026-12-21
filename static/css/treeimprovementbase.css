@@ -666,7 +666,7 @@ Forms
 .form-2-column {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--padding-xl);
 }
 
 @media only screen and (min-width: 768px) {
@@ -678,7 +678,7 @@ Forms
 .form-2-column .form-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--padding-lg);
     margin-bottom: 0;
 }
 
