@@ -8,6 +8,7 @@ use Test::More;
 use Test::WWW::Mechanize;
 use LWP::UserAgent;
 use CXGN::BreederSearch;
+use CXGN::Pedigree::AddGrafts;
 
 #Needed to update IO::Socket::SSL
 use Data::Dumper;
@@ -15,6 +16,7 @@ use JSON;
 local $Data::Dumper::Indent = 1;
 
 my $f = SGN::Test::Fixture->new(); # calculate db stats
+my $schema = $f->bcs_schema();
 
 my $mech = Test::WWW::Mechanize->new;
 my $ua   = LWP::UserAgent->new;
@@ -75,10 +77,21 @@ $response = decode_json $mech->content;
 print STDERR "\n\n" . Dumper $response;
 is_deeply($response, {'metadata' => {'pagination' => {'totalCount' => 1,'totalPages' => 1,'currentPage' => 0,'pageSize' => 10},'datafiles' => [],'status' => [{'messageType' => 'INFO','message' => 'BrAPI base call found with page=0, pageSize=10'},{'message' => 'Loading CXGN::BrAPI::v2::Germplasm','messageType' => 'INFO'},{'messageType' => 'INFO','message' => 'Germplasm detail result constructed'}]},'result' => {'storageTypeCodes' => [],'germplasmPUI' => '','collectingInfo' => {},'breedingInstitutes' => {'instituteCode' => '','instituteName' => ''},'safetyDuplicateInstitutes' => undef,'genus' => 'Manihot','species' => 'Manihot esculenta','subtaxonAuthority' => undef,'commonCropName' => undef,'remarks' => undef,'alternateIDs' => [41279],'donorInfo' => [],'speciesAuthority' => undef,'biologicalStatusOfAccessionCode' => 0,'instituteCode' => '','accessionNames' => ['IITA-TMS-IBA30572','IITA-TMS-IBA30572'],'mlsStatus' => undef,'accessionNumber' => '','acquisitionDate' => undef,'germplasmDbId' => '41279','subtaxon' => undef,'ancestralData' => 'NA/NA','countryOfOrigin' => ''}});
 
+# pedigree without graft
 $mech->get_ok('http://localhost:3010/brapi/v2/germplasm/38876/pedigree');
 $response = decode_json $mech->content;
 print STDERR "\n\n" . Dumper $response;
-is_deeply($response, {'metadata' => {'pagination' => {'currentPage' => 0,'pageSize' => 1,'totalPages' => 1,'totalCount' => 1},'datafiles' => [],'status' => [{'messageType' => 'INFO','message' => 'BrAPI base call found with page=0, pageSize=10'},{'messageType' => 'INFO','message' => 'Loading CXGN::BrAPI::v2::Germplasm'},{'messageType' => 'INFO','message' => 'Germplasm pedigree result constructed'}]},'result' => {'germplasmName' => 'test5P004','germplasmDbId' => '38876','crossingProjectDbId' => undef,'familyCode' => undef,'pedigree' => 'test_accession4/test_accession5','parents' => [{'parentType' => 'FEMALE','germplasmName' => 'test_accession4','germplasmDbId' => '38843'},{'germplasmDbId' => '38844','germplasmName' => 'test_accession5','parentType' => 'MALE'}],'crossingYear' => undef,'siblings' => [{'germplasmName' => 'new_test_crossP001','germplasmDbId' => '38846'},{'germplasmDbId' => '38847','germplasmName' => 'new_test_crossP002'},{'germplasmDbId' => '38848','germplasmName' => 'new_test_crossP003'},{'germplasmName' => 'new_test_crossP004','germplasmDbId' => '38849'},{'germplasmDbId' => '38850','germplasmName' => 'new_test_crossP005'},{'germplasmName' => 'new_test_crossP006','germplasmDbId' => '38851'},{'germplasmDbId' => '38852','germplasmName' => 'new_test_crossP007'},{'germplasmName' => 'new_test_crossP008','germplasmDbId' => '38853'},{'germplasmDbId' => '38854','germplasmName' => 'new_test_crossP009'},{'germplasmName' => 'new_test_crossP010','germplasmDbId' => '38855'},{'germplasmDbId' => '38873','germplasmName' => 'test5P001'},{'germplasmDbId' => '38874','germplasmName' => 'test5P002'},{'germplasmDbId' => '38875','germplasmName' => 'test5P003'},{'germplasmName' => 'test5P005','germplasmDbId' => '38877'}]}});
+is_deeply($response, {'metadata' => {'pagination' => {'currentPage' => 0,'pageSize' => 1,'totalPages' => 1,'totalCount' => 1},'datafiles' => [],'status' => [{'messageType' => 'INFO','message' => 'BrAPI base call found with page=0, pageSize=10'},{'messageType' => 'INFO','message' => 'Loading CXGN::BrAPI::v2::Germplasm'},{'messageType' => 'INFO','message' => 'Germplasm pedigree result constructed'}]},'result' => {'germplasmName' => 'test5P004','germplasmDbId' => '38876','crossingProjectDbId' => undef, 'additionalInfo' => {isGraft => 0}, 'familyCode' => undef,'pedigree' => 'test_accession4/test_accession5', 'parents' => [{'parentType' => 'FEMALE','germplasmName' => 'test_accession4','germplasmDbId' => '38843'},{'germplasmDbId' => '38844','germplasmName' => 'test_accession5','parentType' => 'MALE'}],'crossingYear' => undef,'siblings' => [{'germplasmName' => 'new_test_crossP001','germplasmDbId' => '38846'},{'germplasmDbId' => '38847','germplasmName' => 'new_test_crossP002'},{'germplasmDbId' => '38848','germplasmName' => 'new_test_crossP003'},{'germplasmName' => 'new_test_crossP004','germplasmDbId' => '38849'},{'germplasmDbId' => '38850','germplasmName' => 'new_test_crossP005'},{'germplasmName' => 'new_test_crossP006','germplasmDbId' => '38851'},{'germplasmDbId' => '38852','germplasmName' => 'new_test_crossP007'},{'germplasmName' => 'new_test_crossP008','germplasmDbId' => '38853'},{'germplasmDbId' => '38854','germplasmName' => 'new_test_crossP009'},{'germplasmName' => 'new_test_crossP010','germplasmDbId' => '38855'},{'germplasmDbId' => '38873','germplasmName' => 'test5P001'},{'germplasmDbId' => '38874','germplasmName' => 'test5P002'},{'germplasmDbId' => '38875','germplasmName' => 'test5P003'},{'germplasmName' => 'test5P005','germplasmDbId' => '38877'}]}});
+
+# pedigree with graft
+my $add = CXGN::Pedigree::AddGrafts->new({ schema=>$schema, scion=>"test_accession1",  rootstock=>"test_accession2", uniquename=>"scion_and_rootstock" });
+my $add_graft_result = $add->add_graft();
+my $graft_stock_id = $add_graft_result->{stock_id};
+$mech->get_ok("http://localhost:3010/brapi/v2/germplasm/$graft_stock_id/pedigree");
+$response = decode_json $mech->content;
+print STDERR "\n\n" . Dumper $response;
+is_deeply($response, {'metadata' => {'pagination' => {'currentPage' => 0,'pageSize' => 1,'totalPages' => 1,'totalCount' => 1},'datafiles' => [],'status' => [{'messageType' => 'INFO','message' => 'BrAPI base call found with page=0, pageSize=10'},{'messageType' => 'INFO','message' => 'Loading CXGN::BrAPI::v2::Germplasm'},{'messageType' => 'INFO','message' => 'Germplasm pedigree result constructed'}]},'result' => {'germplasmName' => 'scion_and_rootstock','germplasmDbId' => $graft_stock_id,'crossingProjectDbId' => undef, 'additionalInfo' => {isGraft => 1}, 'familyCode' => undef,'pedigree' => 'test_accession1/test_accession2', 'parents' => [{'parentType' => 'FEMALE','germplasmName' => 'test_accession1','germplasmDbId' => '38840'},{'germplasmDbId' => '38841','germplasmName' => 'test_accession2','parentType' => 'MALE'}],'crossingYear' => undef,'siblings' => [{'germplasmDbId' => '38843', germplasmName => 'test_accession4'}]}});
+
 
 $mech->post_ok('http://localhost:3010/brapi/v2/search/germplasm', ['germplasmDbIds' => ['40326']]);
 $response = decode_json $mech->content;
