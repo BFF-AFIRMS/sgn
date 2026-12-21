@@ -459,7 +459,6 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr('stroke',link_color)
               //.attr('id', function(d){return d.id})
               .attr('id', function(d){
-                console.log("d: ", d);
                 if (d.type === "parent->mid"){
                   return `${d.source.value.name}->mid`;
                 } else if (d.type === "mid->child") {
