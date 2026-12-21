@@ -175,16 +175,20 @@ $stock_id
         </span> Scroll to Zoom
     </span>&nbsp;&nbsp;
     <span style="white-space:nowrap;">
+        <span class="glyphicon glyphicon-circle-arrow-right" style="color:purple;" aria-hidden="true">
+        </span> Expand Pedigree
+    </span>&nbsp;&nbsp;
+    <span style="white-space:nowrap;">
         <span class="glyphicon glyphicon-minus" style="color:red;" aria-hidden="true">
-        </span> Female Parent
+        </span> Female Parent (or Scion)
     </span>&nbsp;&nbsp;
     <span style="white-space:nowrap;">
         <span class="glyphicon glyphicon-minus" style="color:blue;" aria-hidden="true">
-        </span> Male Parent
+        </span> Male Parent (or Rootstock)
     </span>&nbsp;&nbsp;
     <span style="white-space:nowrap;">
-        <span class="glyphicon glyphicon-circle-arrow-right" style="color:purple;" aria-hidden="true">
-        </span> Expand Pedigree
+        <span class="glyphicon glyphicon-adjust" style="color:black;" aria-hidden="true">
+        </span> Cross | Clone
     </span>
 
 </div>
