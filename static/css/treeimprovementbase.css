@@ -1236,7 +1236,7 @@ Modal Dialog
  * .modal-header / .modal-body / .modal-footer rules from bootstrap, so a
  * React dialog and a jQuery dialog look the same.
  */
-dialog.bb_dialog {
+dialog.bff-dialog {
     position: fixed;
     inset: 0;
     width: auto;
@@ -1253,7 +1253,7 @@ dialog.bb_dialog {
     overscroll-behavior: contain;
 }
 
-dialog.bb_dialog::backdrop {
+dialog.bff-dialog::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
 }
 
@@ -1264,14 +1264,14 @@ dialog.bb_dialog::backdrop {
  * Held by scrollLock.ts, which reference counts it and supplies the
  * gutter variable so the page does not shift sideways when the scrollbar goes away.
  */
-body.bb_dialog_open {
+body.bff-dialog-open {
     overflow: hidden;
 
     /*
      * Bootstrap already sets an inline padding style for its modals, so to avoid
      * conflicts we use a CSS variable read by this class style for the gutter instead.
      */
-    padding-right: var(--bb-dialog-gutter, 0px);
+    padding-right: var(--bff-dialog-gutter, 0px);
 }
 
 /*

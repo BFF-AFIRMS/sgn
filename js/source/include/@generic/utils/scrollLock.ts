@@ -33,9 +33,9 @@ export const lockScroll = (): void => {
 	// not shift sideways underneath the dialog.
 	const gutter = measureScrollbarWidth();
 	if (gutter > 0) {
-		document.body.style.setProperty('--bb-dialog-gutter', `${gutter}px`);
+		document.body.style.setProperty('--bff-dialog-gutter', `${gutter}px`);
 	}
-	document.body.classList.add('bb_dialog_open');
+	document.body.classList.add('bff-dialog-open');
 };
 
 export const unlockScroll = (): void => {
@@ -48,6 +48,6 @@ export const unlockScroll = (): void => {
 		return;
 	}
 
-	document.body.classList.remove('bb_dialog_open');
-	document.body.style.removeProperty('--bb-dialog-gutter');
+	document.body.classList.remove('bff-dialog-open');
+	document.body.style.removeProperty('--bff-dialog-gutter');
 };

@@ -91,10 +91,10 @@ test('Modal - label is used when there is no title', t => {
 
 test('Modal - locks page scroll while open', t => {
     const { rerender } = render(t, <Modal show title="Title">body</Modal>);
-    t.ok(document.body.classList.contains('bb_dialog_open'), 'locks the page while open');
+    t.ok(document.body.classList.contains('bff-dialog-open'), 'locks the page while open');
 
     rerender(<Modal show={false} title="Title">body</Modal>);
-    t.notOk(document.body.classList.contains('bb_dialog_open'), 'unlocks the page on close');
+    t.notOk(document.body.classList.contains('bff-dialog-open'), 'unlocks the page on close');
     t.end();
 });
 
@@ -103,9 +103,9 @@ test('Modal - the lock is held until the last dialog closes', t => {
     const second = render(t, <Modal show title="Second">b</Modal>);
 
     first.rerender(<Modal show={false} title="First">a</Modal>);
-    t.ok(document.body.classList.contains('bb_dialog_open'), 'still locked while the second dialog is open');
+    t.ok(document.body.classList.contains('bff-dialog-open'), 'still locked while the second dialog is open');
 
     second.rerender(<Modal show={false} title="Second">b</Modal>);
-    t.notOk(document.body.classList.contains('bb_dialog_open'), 'released once the last dialog closes');
+    t.notOk(document.body.classList.contains('bff-dialog-open'), 'released once the last dialog closes');
     t.end();
 });

@@ -60,7 +60,7 @@ const SIZES: Record<ModalSize, string> = {
  * The panel inside keeps Bootstrap's shared `.modal-dialog` / `.modal-content` /
  * `.modal-header` / `.modal-body` / `.modal-footer` rules, so a React dialog and
  * a jQuery dialog look the same; only the element and its backdrop are ours
- * (`dialog.bb_dialog` in treeimprovementbase.css).
+ * (`dialog.bff-dialog` in treeimprovementbase.css).
  */
 export const Modal: React.FC<ModalProps> = ({
 	show,
@@ -118,7 +118,7 @@ export const Modal: React.FC<ModalProps> = ({
 		<dialog
 			ref={ref}
 			id={id}
-			className={`bb_dialog ${className ?? ''}`}
+			className={`bff-dialog ${className ?? ''}`}
 			aria-labelledby={title !== undefined ? titleId : undefined}
 			aria-label={title === undefined ? label : undefined}
 			onCancel={handleCancelRequest}
