@@ -318,8 +318,6 @@ sub germplasm_pedigree {
 
         my $mother;
         my $father;
-        my $female_parent_is_scion = 0;
-        my $male_parent_is_rootstock = 0;
 
         ## Get parents relationships
         my $cvterm_female_parent = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'female_parent', 'stock_relationship')->cvterm_id();
@@ -340,19 +338,11 @@ sub germplasm_pedigree {
         if ($female_parent_relationship) {
             $female_parent_stock_id = $female_parent_relationship->subject_id();
             $mother = $self->bcs_schema->resultset("Stock::Stock")->find({stock_id => $female_parent_stock_id})->uniquename();
-            my $type_id = $female_parent_relationship->type_id();
-            if ($type_id == $cvterm_scion_of){
-                $female_parent_is_scion = 1;
-            }
         }
         my $male_parent_relationship = $stock_relationships->find({type_id => { in => [ $cvterm_male_parent, $cvterm_rootstock_of ]}, subject_id => {'not_in' => $direct_descendant_ids}});
         if ($male_parent_relationship) {
             $male_parent_stock_id = $male_parent_relationship->subject_id();
             $father = $self->bcs_schema->resultset("Stock::Stock")->find({stock_id => $male_parent_stock_id})->uniquename();
-            my $type_id = $male_parent_relationship->type_id();
-            if ($type_id == $cvterm_rootstock_of){
-                $male_parent_is_rootstock = 1;
-            }
         }
 
         ##Get sibblings
@@ -384,7 +374,7 @@ sub germplasm_pedigree {
         my @siblings = ();
         my $cross_plan;
 
-        if ($h) {
+        if ($h){
             while (my($female_parent_id, $female_parent_name, $male_parent_id, $male_parent_name, $progeny_id, $progeny_name, $cross_type) = $h->fetchrow_array()){
                 if ($progeny_id ne $stock_id){
                     push @siblings, {
@@ -452,10 +442,6 @@ sub germplasm_pedigree {
             germplasmName=>$stock_uniquename,
             parents=>$parent,
             pedigree=>"$mother/$father",
-            additionalInfo=>{
-                femaleParentIsScion=>$female_parent_is_scion,
-                maleParentIsRootstock=>$male_parent_is_rootstock,
-            },
             siblings=>\@siblings
         );
     }
