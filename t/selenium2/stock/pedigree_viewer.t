@@ -11,6 +11,7 @@ use warnings;
 use Test::More;
 use File::Slurp;
 use CXGN::Pedigree::AddFamilyNames;
+use CXGN::Stock;
 use SGN::Test::Fixture;
 use SGN::Test::WWW::WebDriver;
 
@@ -61,7 +62,6 @@ $t->while_logged_in_as("curator", sub {
     $t->find_element_ok("$text_xpath text()='test_accession1']", 'xpath', 'Find node test_accession1');
     $t->click_ok("$text_xpath \@id='child_expander_test_accession1']", 'xpath', 'Expand children of test_accession1');
     $t->find_element_ok("$path_xpath \@id='test_accession1->mid' and \@stroke='red']", 'xpath', 'Link from test_accession1 is red');
-    $t->click_ok("$text_xpath \@id='group_expander_test_accession1']", 'xpath', 'Expand children group of test_accession1');
 
     # Check child nodes of test_accession1
     $t->find_element_ok("$text_xpath text()='test_accession4']", 'xpath', 'Find node test_accession4');
@@ -120,6 +120,9 @@ $t->while_logged_in_as("curator", sub {
     $t->click_ok('upload_graft_store', 'id', 'Click Store');
     $t->find_element_ok('//h2[contains(text(), "The graft upload was successful")]', 'xpath', 'Wait for The graft upload was successful');
 
+    my $scion_and_rootstock_id = $schema->resultset('Stock::Stock')->find({uniquename => 'scion_and_rootstock'})->stock_id();
+    my $scion_only_id = $schema->resultset('Stock::Stock')->find({uniquename => 'scion_only'})->stock_id();
+
     # Open pedigreeViewer
     $t->get_ok('/stock/38840/view', 'Navigate to test_accession1 stock page');
     $t->click_ok('stock_pedigree_section_onswitch', 'id', 'Open pedigree section');
@@ -140,6 +143,10 @@ $t->while_logged_in_as("curator", sub {
     # Child node colors of crosses vs clones
     $t->find_element_ok("$rect_xpath \@id='scion_and_rootstock_rect' and \@fill='black']", 'xpath', 'Clone has black fill');
     $t->find_element_ok("$rect_xpath \@id='test_accession4_rect' and \@fill='white']", 'xpath', 'Cross has white fill');
+
+    # Delete grafts to reset database state
+    CXGN::Stock->new({ schema => $schema, stock_id => $scion_and_rootstock_id })->hard_delete();
+    CXGN::Stock->new({ schema => $schema, stock_id => $scion_only_id })->hard_delete();
 
     # =========================================================================
     # Marker Data (synonyms, familyName, crossType)
@@ -165,7 +172,6 @@ $t->while_logged_in_as("curator", sub {
     $t->find_element_ok("$app_xpath", 'xpath', 'Find pedigreeViewer');
 
     $t->click_ok("$text_xpath \@id='child_expander_test_accession1']", 'xpath', 'Expand children of test_accession1');
-    $t->click_ok("$text_xpath \@id='group_expander_test_accession1']", 'xpath', 'Expand children group of test_accession1');
     $t->click_ok("$text_xpath \@id='parent_expander_test_accession4']", 'xpath', 'Expand parents of test_accession4');
     $t->click_ok("$text_xpath \@id='child_expander_test_accession4']", 'xpath', 'Expand children of test_accession4');
     $t->click_ok("$text_xpath \@id='group_expander_test_accession4']", 'xpath', 'Expand children group of test_accession4');
