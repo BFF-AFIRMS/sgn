@@ -39,9 +39,12 @@ function PedigreeViewer(server,auth,version,urlFunc){
             loaded_nodes = {};
             var all_nodes = []; 
             var levels =0;
-            var number_ancestors;
-            if(version=='v1.3' || version=='v2.0'){ number_ancestors =3; }
-            else {number_ancestors = 10 };
+            var number_ancestors = 1;
+            // The upstream changes the levels of ancestors based on the BrAPI version number
+            // This seems like it could have significant performance impacts, so lets keep
+            // the default of just one generation of ancestors shown on initial load
+            // if(version=='v1.3' || version=='v2.0'){ number_ancestors =2; }
+            // else {number_ancestors = 10 };
 
             load_node_and_all_ancestors([stock_id]);
             function load_node_and_all_ancestors(ids){
