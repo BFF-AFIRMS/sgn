@@ -25,6 +25,8 @@ function PedigreeViewer(server,auth,version,urlFunc){
         var tree_level_padding = tree_level_padding_default;
 
         var max_text_size = 0;
+
+        var germplasm_db_id_to_name = {};
         
         urlFunc = urlFunc!=undefined?urlFunc:function(){return null};
              
@@ -79,6 +81,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 if(marker_data[germplasmID]) return Promise.resolve(marker_data[germplasmID]);
                 var marker_val = Promise.resolve(accessor(germplasmID));
                 marker_val.then((md)=>{
+                    md = md.map((m) => {m.germplasmDbId = germplasmID; return m;});
                     marker_data[germplasmID] = md;
                     md.forEach(mv=>{
                         widths[0] = Math.max(widths[0]||0,getTextSize(mv.name)+10);
@@ -168,6 +171,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                     if(ped_pro_germId[0].parent2Type=="MALE"){
                         father = ped_pro_germId[0].parent2DbId;
                     }
+                    germplasm_db_id_to_name[ped_pro_germId[2]] = ped_pro_germId[1].defaultDisplayName;
                     return {
                         'id':ped_pro_germId[2],
                         'mother_id':mother,
@@ -185,6 +189,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                     if(i>=0) mother = ped_pro_germId[0].parents[i].germplasmDbId;
                     if(j>=0) father = ped_pro_germId[0].parents[j].germplasmDbId;
 
+                    germplasm_db_id_to_name[ped_pro_germId[2]] = ped_pro_germId[1].germplasmName;
                     return {
                         'id':ped_pro_germId[2],
                         'mother_id':mother,
@@ -557,6 +562,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 .attr("ry",10)
                 .attr("x",0);
             newmks.append("text")
+                .attr('id', function(d){ return germplasm_db_id_to_name[d.germplasmDbId] + `_${d.name}_data_name`})
                 .attr("fill","black")
                 .attr("stroke","none")
                 .attr("text-anchor","middle")
@@ -569,7 +575,11 @@ function PedigreeViewer(server,auth,version,urlFunc){
             allmks.select("text")
                 .attr("x",d=>marker_data.__widths[0]/2)
                 .text((d)=>d.name);
-            var vals = allmks.select(".marker-vals").selectAll(".marker-val").data(d=>d.values);
+            var vals = allmks.select(".marker-vals").selectAll(".marker-val").data(d=> {
+                d.values[0].germplasmDbId = d.germplasmDbId;
+                d.values[0].name = d.name;
+                return d.values
+            });
             vals.exit().remove();
             var newvals = vals.enter().append("g").classed("marker-val",true);
             newvals.append("rect")
@@ -580,6 +590,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 .attr("x",0)
                 .attr("stroke","none");
             newvals.append("text")
+                .attr('id', function(d){ return germplasm_db_id_to_name[d.germplasmDbId] + `_${d.name}_data_value`})
                 .attr("fill","black")
                 .attr("stroke","none")
                 .attr("text-anchor","middle")
