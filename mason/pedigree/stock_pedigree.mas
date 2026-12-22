@@ -252,6 +252,16 @@ $stock_id
                         data.synonyms.forEach((s) => {
                             nodeData.push({name: "synonym",  values: [{value: s.synonym, color:"#fffec2"}]})
                         });
+                        // Family Name as light red
+                        const familyName = data.additionalInfo?.familyName ?? '';
+                        if (familyName){
+                            nodeData.push({name: "familyName",  values: [{value: familyName, color:"#ffc6c2"}]})
+                        }
+                        // Cross type as light  blue
+                        const crossType = data.additionalInfo?.crossType ?? '';
+                        if (crossType && crossType !== 'NA'){
+                            nodeData.push({name: "crossType",  values: [{value: crossType, color:"#c2fffe"}]})
+                        }
                         return nodeData;
                     });
             })
