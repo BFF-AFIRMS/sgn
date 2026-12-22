@@ -244,12 +244,11 @@ $stock_id
                     .then(resp=>resp.json())
                     .then(result=> {
                         const data = result.result.data[0];
-                        // Examples of accessing other attributes and stock properties
-                        // const familyName = data.additionalInfo?.familyName ?? '';
-                        // const state = data.additionalInfo?.additionalProps?.state ?? '';
+                        // Species as light green
                         var nodeData = [
                             {name: "species",  values: [{value: data.species, color:"#baffc9"}]},
                         ];
+                        // Synonyms as light yellow
                         data.synonyms.forEach((s) => {
                             nodeData.push({name: "synonym",  values: [{value: s.synonym, color:"#fffec2"}]})
                         });
