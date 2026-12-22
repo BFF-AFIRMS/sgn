@@ -71,8 +71,8 @@ $t->while_logged_in_as("curator", sub {
 
 	# Verify details modal for unsaved filler plot
 	click_plot_cell_ok(0, 0);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"Filler")]', 'xpath', 'Plot details modal opens for unsaved filler plot');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"Filler")]', 'xpath', 'Plot details modal opens for unsaved filler plot');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
 	# Colour by germplasm before submitting. The filler plots come back from
 	# BrAPI with entryType 'test' (ObservationUnits.pm derives entryType from
@@ -93,9 +93,9 @@ $t->while_logged_in_as("curator", sub {
 
 	# Verify newly created filler plot details
 	click_plot_cell_ok(0, 0);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"' . $trial_id . ' filler")]', 'xpath', 'Verify saved filler plot name in modal header');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA980581")]', 'xpath', 'Verify filler accession name IITA-TMS-IBA980581 in details modal');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"' . $trial_id . ' filler")]', 'xpath', 'Verify saved filler plot name in modal header');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA980581")]', 'xpath', 'Verify filler accession name IITA-TMS-IBA980581 in details modal');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 
 	# Verify persistence across page reload
 	$t->wait_for_network_idle();
@@ -105,9 +105,9 @@ $t->while_logged_in_as("curator", sub {
 	$t->find_element_ok('//*[@id="' . $svg_id . '"]', 'xpath', 'Find fieldmap SVG on reloaded page');
 	find_plot_cell_ok(0, 0, $palette[4]);
 	click_plot_cell_ok(0, 0);
-	$t->find_element_ok('//div[contains(@class,"show")]//h4[contains(@class,"modal-title") and contains(.,"' . $trial_id . ' filler")]', 'xpath', 'Verify persisted filler plot name in modal header after reload');
-	$t->find_element_ok('//div[contains(@class,"show")]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA980581")]', 'xpath', 'Verify persisted filler accession name in details modal after reload');
-	$t->click_ok('//div[contains(@class,"show")]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
+	$t->find_element_ok('//dialog[@open]//h4[contains(@class,"modal-title") and contains(.,"' . $trial_id . ' filler")]', 'xpath', 'Verify persisted filler plot name in modal header after reload');
+	$t->find_element_ok('//dialog[@open]//tr[td[contains(text(),"Accession")]]/td[2][contains(text(),"IITA-TMS-IBA980581")]', 'xpath', 'Verify persisted filler accession name in details modal after reload');
+	$t->click_ok('//dialog[@open]//button[contains(text(),"Close")]', 'xpath', 'Close plot details modal');
 });
 
 $t->driver->quit();

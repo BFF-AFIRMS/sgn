@@ -572,11 +572,24 @@ sub set_value_ok {
 
 =item wait_for_working_dialog($self, $max, $id)
 Waits for a working dialog to disappear.  The default id is "working_modal".
+
+The React pages show their own busy dialog ("working_modal_react") alongside the
+Bootstrap "working_modal" that the jQuery pages still use, so with the default
+id both are polled and the wait returns only once neither of them is visible.
+With an explicit $id (for example "blast_working_modal") only that element is
+waited on.
 =cut
 sub wait_for_working_dialog {
     my $self = shift;
     my $max = shift || 300;
     my $id = shift || "working_modal";
+
+    # The Bootstrap #working_modal is still used by the legacy jQuery pages;
+    # the React pages show their own busy <dialog> instead (see
+    # js/source/include/working_modal/components/WorkingModal.tsx). Wait until
+    # neither of them is on screen.
+    my @ids = ($id);
+    push @ids, 'working_modal_react' if $id eq 'working_modal';
 
     $self->screenshot("wait_for_working_dialog_${id}_start");
 
@@ -586,10 +599,20 @@ sub wait_for_working_dialog {
 
     my $is_hidden = 0;
     my $count = 0;
-    print STDERR "... waiting for working dialog ...\n";
+    print STDERR "... waiting for working dialog (" . join(', ', @ids) . ") ...\n";
     while ( !$is_hidden && $count < $max ) {
-        my $wd = $self->find_element($id, "id");
-        $is_hidden = $wd->is_hidden();
+        my $is_shown = eval {
+            $self->driver->execute_script(q{
+                var ids = arguments[0];
+                var shown = function (el) {
+                    return !!el && !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+                };
+                return ids.some(function (id) { return shown(document.getElementById(id)); });
+            }, \@ids);
+        };
+        # A navigation or a background alert can make execute_script fail; that
+        # is not evidence that the dialog has gone, so keep waiting.
+        $is_hidden = defined $is_shown ? !$is_shown : 0;
         $count++;
         sleep(1);
     }
