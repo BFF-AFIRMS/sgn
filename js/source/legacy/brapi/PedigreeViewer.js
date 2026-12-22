@@ -247,6 +247,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                         'mother_id':mother,
                         'father_id':father,
                         'name': ped_pro_germId[x].germplasmName,
+                        'is_graft': ped_pro_germId[0].additionalInfo?.isGraft,
                         'children':ped_pro_germId[x].progeny.filter(Boolean).map(function(d){
                             return d.germplasmDbId;
                         })
