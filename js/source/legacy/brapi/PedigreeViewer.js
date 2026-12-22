@@ -12,8 +12,8 @@ function PedigreeViewer(server,auth,version,urlFunc){
         var loaded_nodes = {};
         var myTree = null;
         var locationSelector = null;
-        var pedigrees =null;
 
+        // New variables coming in from the upstream version
         var load_markers = function(){return []};
         var marker_data = {};
         var getTextSize = TextSizer("16","Inter");
@@ -24,8 +24,12 @@ function PedigreeViewer(server,auth,version,urlFunc){
         var tree_level_padding_default = 200;
         var tree_level_padding = tree_level_padding_default;
 
+        // New custom variable for dynamic node padding
         var max_text_size = 0;
 
+        // Mapping of germplasmDbId to germplasmName, useful for constructing ids for
+        // svg elements when all we have is germplasmDbId. Constructing ids using
+        // names makes testing much easier, since ids can change.
         var germplasm_db_id_to_name = {};
         
         urlFunc = urlFunc!=undefined?urlFunc:function(){return null};
@@ -38,9 +42,6 @@ function PedigreeViewer(server,auth,version,urlFunc){
             var number_ancestors;
             if(version=='v1.3' || version=='v2.0'){ number_ancestors =3; }
             else {number_ancestors = 10 };
-
-            var germplasm = brapijs.data([stock_id]);
-            pedigrees = germplasm.germplasm_pedigree(function(d){return {'germplasmDbId':d,'pedigreeDepth':number_ancestors,'progenyDepth':number_ancestors}});
 
             load_node_and_all_ancestors([stock_id]);
             function load_node_and_all_ancestors(ids){
@@ -72,6 +73,8 @@ function PedigreeViewer(server,auth,version,urlFunc){
             drawTree(undefined,draw_width,draw_height);
         };
 
+        // New function allows rendering extra contextual data. Called 'marker_data' because
+        // the intial application was to render genotyping marker alleles alongside germplasm name
         pdgv.data = function(accessor){
             tree_level_padding = tree_level_padding_default;
             marker_data = {};
@@ -146,9 +149,9 @@ function PedigreeViewer(server,auth,version,urlFunc){
           if(version=='v1.3' || version=='v2.0'){
 
             var germplasm = brapijs.data(stock_ids);
-            var pedigrees1 = germplasm.germplasm_pedigree(function(d){return {'germplasmDbId':d,'pageSize':1000}});
-            var progenies = germplasm.germplasm_progeny(function(d){return {'germplasmDbId':d, 'pageSize':1000}},"map");
-            pedigrees1.join(progenies,germplasm).filter(function(ped_pro_germId){
+            var pedigrees = germplasm.germplasm_pedigree(function(d){return {'germplasmDbId':d,'pageSize':1000}});
+            var progenies = germplasm.germplasm_progeny(function(d){return {'germplasmDbId':d,'pageSize':1000}},"map");
+            pedigrees.join(progenies,germplasm).filter(function(ped_pro_germId){
                 if (ped_pro_germId[0]===null || ped_pro_germId[1]===null) {
                     console.log("Failed to load progeny or pedigree for "+ped_pro_germId[2]);
                     return false;
@@ -171,6 +174,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                     if(ped_pro_germId[0].parent2Type=="MALE"){
                         father = ped_pro_germId[0].parent2DbId;
                     }
+                    // Update the object that maps ids to names for svg element ids
                     germplasm_db_id_to_name[ped_pro_germId[2]] = ped_pro_germId[1].defaultDisplayName;
                     return {
                         'id':ped_pro_germId[2],
@@ -189,6 +193,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                     if(i>=0) mother = ped_pro_germId[0].parents[i].germplasmDbId;
                     if(j>=0) father = ped_pro_germId[0].parents[j].germplasmDbId;
 
+                    // Update the object that maps ids to names for svg element ids
                     germplasm_db_id_to_name[ped_pro_germId[2]] = ped_pro_germId[1].germplasmName;
                     return {
                         'id':ped_pro_germId[2],
@@ -216,15 +221,14 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 callback(nodes);
             });
           } else {
+            var germplasm = brapijs.data([stock_id]);
+            var pedigrees = germplasm.germplasm_pedigree(function(d){return {'germplasmDbId':d,'pedigreeDepth':number_ancestors,'progenyDepth':number_ancestors}});
             pedigrees.map(function(ped_pro_germId){
               return ped_pro_germId.data;
-
             }).map(function(ped_pro_germId){
                 var nodes = stock_ids.map(stock_id => {
 
-                    var mother = null,
-                        father = null;
-
+                    var mother = null, father = null;
                     var x = ped_pro_germId.findIndex(x => x.germplasmDbId === stock_id);
 
                     if(x<0) { return null }
@@ -538,8 +542,6 @@ function PedigreeViewer(server,auth,version,urlFunc){
                     .attr("x",-(w+10)/2);
                 nn.select('.marker_group').attr("transform",`translate(${w/2},0)`)
             });
-
-
 
             var allNodes = newNodes.merge(nodes);
 
