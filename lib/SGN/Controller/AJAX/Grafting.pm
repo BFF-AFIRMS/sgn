@@ -44,7 +44,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
         my $dbh = $c->dbc->dbh;
         my @user_info = CXGN::Login->new($dbh)->query_from_cookie($session_id);
         if (!$user_info[0]){
-            $c->stash->{rest} = {errors=> ('You must be logged in to upload grafts!')};
+            $c->stash->{rest} = {errors => ['You must be logged in to upload grafts!']};
             $c->detach();
         }
         $user_id = $user_info[0];
@@ -54,7 +54,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     } else{
 	print STDERR "We do not have a session id...\n";
         if (!$c->user){
-            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
+            $c->stash->{rest} = {errors =>['You must be logged in to upload grafts!']};
             $c->detach();
         }
         $user_id = $c->user()->get_object()->get_sp_person_id();
@@ -63,7 +63,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     }
     
     if (!any { $_ eq "curator" || $_ eq "submitter" }  ($user_role)  ) {
-	$c->stash->{rest} = {errors =>  ("You have insufficient privileges to add grafts.") };
+	$c->stash->{rest} = {errors => ["You have insufficient privileges to add grafts."] };
 	return;
     }
     
@@ -80,8 +80,9 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     
     # check file type by file name extension
     #
+    print STDERR "\n\nupload_original_name: $upload_original_name\n\n";
     if ($upload_original_name =~ /\.xls$|\.xlsx/) {
-	$c->stash->{rest} = { errors => ("Grafting upload requires a tab delimited file. Excel files (.xls and .xlsx) are currently not supported. Please convert the file and try again.") };
+	$c->stash->{rest} = {errors => ["Grafting upload requires a tab delimited file. Excel files (.xls and .xlsx) are currently not supported. Please convert the file and try again."] };
 	return;
     }
     
@@ -106,7 +107,7 @@ sub upload_grafts_verify : Path('/ajax/grafts/upload_verify') Args(0)  {
     my $archived_filename_with_path = $uploader->archive();
     
     if (!$archived_filename_with_path) {
-	$c->stash->{rest} = {errors => ("Could not save file $upload_original_name in archive"),};
+	$c->stash->{rest} = {errors => ["Could not save file $upload_original_name in archive"],};
 	return;
     }
     
@@ -142,7 +143,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
         my $dbh = $c->dbc->dbh;
         my @user_info = CXGN::Login->new($dbh)->query_from_cookie($session_id);
         if (!$user_info[0]){
-            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
+            $c->stash->{rest} = {errors => ['You must be logged in to upload grafts!']};
             $c->detach();
         }
         $user_id = $user_info[0];
@@ -152,7 +153,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     } else{
 	print STDERR "We do not have a session id...\n";
         if (!$c->user){
-            $c->stash->{rest} = {errors=>('You must be logged in to upload grafts!')};
+            $c->stash->{rest} = {errors => ['You must be logged in to upload grafts!']};
             $c->detach();
         }
         $user_id = $c->user()->get_object()->get_sp_person_id();
@@ -161,7 +162,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
     }
     
     if (!any { $_ eq "curator" || $_ eq "submitter" } ($user_role)  ) {
-	$c->stash->{rest} = {errors =>  ("You have insufficient privileges to add grafts.") };
+	$c->stash->{rest} = {errors => ["You have insufficient privileges to add grafts."]};
 	return;
     }
 
@@ -202,7 +203,7 @@ sub upload_grafts_store : Path('/ajax/grafts/upload_store') Args(0)  {
 	print STDERR "Added grafts info: ".Dumper($info);
 	
 	if (defined($info->{errors}) && scalar @{$info->{errors}}){
-	    push @error_grafts, $info->{errors};
+	    push @error_grafts, @{$info->{errors}};
 	}
 	else {
 	    push @added_grafts, [$info->{uniquename}, $info->{stock_id}];

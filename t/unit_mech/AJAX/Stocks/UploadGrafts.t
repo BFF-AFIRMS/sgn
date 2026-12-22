@@ -14,6 +14,7 @@ use Test::More;
 use Test::WWW::Mechanize;
 use LWP::UserAgent;
 use CXGN::List;
+use File::Basename;
 use File::Slurp;
 
 use Data::Dumper;
@@ -29,13 +30,15 @@ my $mech = Test::WWW::Mechanize->new;
 sub graft_upload_verify {
     my ($file_path, $tsv_content, $sgn_session_id) = @_;
 
+    my $file_name = basename($file_path);
+
     write_file($file_path, $tsv_content);
     my $ua = LWP::UserAgent->new;
     my $response = $ua->post(
             'http://localhost:3010/ajax/grafts/upload_verify',
             Content_Type => 'form-data',
             Content => [
-                graft_uploaded_file => [ $file_path, 'graft_uploaded_file', Content_Type => 'text/html', ],
+                graft_uploaded_file => [ $file_path, $file_name, Content_Type => 'text/html', ],
                 sgn_session_id => $sgn_session_id,
             ]
         );
@@ -113,6 +116,38 @@ my $items_list = $items->[0];
 
 my $validation = CXGN::List::Validate->new();
 $validation->validate($schema, 'accessions', $items_list);
+
+# =============================================================================
+# Wrong file format (error)
+# =============================================================================
+
+# Wrong file format (error)
+$upload_graft_tsv = ("");
+# Verify
+$result = graft_upload_verify($file_path . ".xlsx", $upload_graft_tsv, $sgn_session_id);
+is_deeply(
+    $result->{errors},
+    ['Grafting upload requires a tab delimited file. Excel files (.xls and .xlsx) are currently not supported. Please convert the file and try again.'],
+    'Excel file format has expected verify errors'
+);
+
+# =============================================================================
+# No authentication (error)
+# =============================================================================
+
+$upload_graft_tsv = ("");
+$result = graft_upload_verify($file_path . ".xlsx", $upload_graft_tsv);
+is_deeply(
+    $result->{errors},
+    ['You must be logged in to upload grafts!'],
+    'No sgn_session_id has expected verify errors'
+);
+$result = graft_upload_store($file_path . ".xlsx", $upload_graft_tsv);
+is_deeply(
+    $result->{errors},
+    ['You must be logged in to upload grafts!'],
+    'No sgn_session_id has expected store errors'
+);
 
 # =============================================================================
 # Empty graft accession (error)
@@ -278,7 +313,9 @@ ok(!defined $result->{added_grafts}, 'uploading duplicate grafts has no added_gr
 
 # clean up
 #
-ok(unlink($file_path), 'delete graft upload file');
+if ( -e $file_path ){
+    ok(unlink($file_path), 'delete graft upload file');
+}
 $f->clean_up_db();
 
 done_testing();
