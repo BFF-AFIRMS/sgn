@@ -8,6 +8,7 @@ import { useHeatmap } from '../contexts/HeatmapContext';
 import { useZoomPan } from '../contexts/ZoomPanContext';
 import { useModals } from '../contexts/ModalsContext';
 import { findLevelCode } from '../utils/levels';
+import { applyToPoint, cellToSvgMatrix } from '../utils/transforms';
 
 interface PlotTileProps {
     plot: Plot;
@@ -199,6 +200,11 @@ export const PlotLayer: React.FC<PlotLayerProps> = ({
         setShowPlotDetails,
     } = useModals();
 
+    const toSvg = useMemo(
+        () => cellToSvgMatrix(renderBounds, invertCols, invertRows),
+        [renderBounds, invertCols, invertRows]
+    );
+
     const plotList = useMemo(() => {
         const uniquePlots = new Map<string, Plot>();
         gridMatrix.forEach(row => {
@@ -337,14 +343,13 @@ export const PlotLayer: React.FC<PlotLayerProps> = ({
     return (
         <>
             {gridMatrix.map((row, rIdx) => {
-                const displayY = invertRows ? rIdx : renderBounds.numRows - rIdx - 1;
+                const rowNum = renderBounds.minRow + rIdx;
 
                 return (
                     <g key={`row-group-${rIdx}`}>
                         {row.map((plot, cIdx) => {
-                            const displayXIdx = invertCols ? renderBounds.numCols - cIdx - 1 : cIdx;
-                            const plotX = displayXIdx * 52;
-                            const plotY = displayY * 52;
+                            const colNum = renderBounds.minCol + cIdx;
+                            const { x: plotX, y: plotY } = applyToPoint(toSvg, { x: colNum, y: rowNum });
 
                             return (
                                 <PlotTile
