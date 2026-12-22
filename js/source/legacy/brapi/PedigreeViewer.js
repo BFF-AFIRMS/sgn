@@ -16,13 +16,15 @@ function PedigreeViewer(server,auth,version,urlFunc){
 
         var load_markers = function(){return []};
         var marker_data = {};
-        var getTextSize = TextSizer("18","Inter");
+        var getTextSize = TextSizer("16","Inter");
 
-        var tree_node_padding_default = 220;
+        var tree_node_padding_default = 0;
         var tree_node_padding = tree_node_padding_default;
 
         var tree_level_padding_default = 200;
         var tree_level_padding = tree_level_padding_default;
+
+        var max_text_size = 0;
         
         urlFunc = urlFunc!=undefined?urlFunc:function(){return null};
              
@@ -69,7 +71,6 @@ function PedigreeViewer(server,auth,version,urlFunc){
         };
 
         pdgv.data = function(accessor){
-            tree_node_padding = tree_node_padding_default;
             tree_level_padding = tree_level_padding_default;
             marker_data = {};
             marker_data.__widths = [0];
@@ -91,9 +92,9 @@ function PedigreeViewer(server,auth,version,urlFunc){
                             }
                         })
                         if(widths[0]){
-                            var p = tree_node_padding_default+15;
-                            p += d3.sum(widths)
-                            p += (widths.length-1)*(5)
+                            // Add 28 pixels for little grey line to the right of text label
+                            var p = max_text_size + 28;
+                            p += d3.sum(widths);
                             if(p>tree_node_padding){
                                 tree_node_padding = p;
                                 if(myTree) myTree.nodePadding(tree_node_padding)
@@ -199,6 +200,14 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 loaded_nodes[node.id] = node;
                 load_markers(node.id);
             }).all(function(nodes){
+                // Get the length of the longest text label, then add 32 px of padding
+                // This padding size is chosen for consistency with the marker data padding
+                const current_text_size = nodes.map((n) => getTextSize(n.name)).reduce((a, b) => Math.max(a, b), -Infinity) + 32;
+                // Keep track of the maximum text size, we will need this later if we are rendering marker data
+                if (current_text_size > max_text_size) max_text_size = current_text_size;
+                // Update the tree spacing based on the labels we've seen so far
+                if (max_text_size > tree_node_padding) tree_node_padding = max_text_size;
+                if(myTree) { myTree.nodePadding(tree_node_padding) };
                 callback(nodes);
             });
           } else {
@@ -555,7 +564,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 .attr("y",10);
             var allmks = newmks.merge(mks);
             allmks.attr("transform",(d,i)=>`translate(15,${i*25})`)
-            console.log(marker_data);
+            // console.log(marker_data);
             allmks.select(".marker-bg").attr("width",d=>marker_data.__widths[0]);
             allmks.select("text")
                 .attr("x",d=>marker_data.__widths[0]/2)
