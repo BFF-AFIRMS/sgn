@@ -114,6 +114,12 @@ $t->while_logged_in_as("curator", sub {
     # Check parents of new_test_cross_P001
     $t->click_ok("$text_xpath \@id='parent_expander_new_test_crossP001']", 'xpath', 'Expand parents of new_test_crossP001');
     $t->find_element_ok("$text_xpath text()='test_accession5']", 'xpath', 'test_accession5');
+
+    # Check marker data
+    $t->find_element_ok("$text_xpath \@id='test_accession1_species_data_value' and text()='Solanum lycopersicum']", 'xpath', 'test_accession1 has species');
+    $t->find_element_ok("$text_xpath \@id='test_accession1_synonym_data_value' and text()='test_accession1_synonym1']", 'xpath', 'test_accession1 has synonym1');
+    $t->find_element_ok("$text_xpath \@id='test_accession2_synonym_data_value' and text()='test_accession2_synonym1']", 'xpath', 'test_accession2 has synonym1');
+    $t->find_element_ok("$text_xpath \@id='test_accession2_synonym_data_value' and text()='test_accession2_synonym2']", 'xpath', 'test_accession2 has synonym2');
 });
 
 $t->driver->quit();
