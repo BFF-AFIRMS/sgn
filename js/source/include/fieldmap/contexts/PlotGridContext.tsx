@@ -5,6 +5,7 @@ import { FieldMapContextProps, GridBounds } from '../types';
 import { useModals } from './ModalsContext';
 import { useView } from './ViewContext';
 import { derivePlotGrid } from '../utils/derivePlotGrid';
+import { applyToPoint, rotatePlotMatrix, transposePlotMatrix } from '../utils/transforms';
 
 export interface AxisOrientation {
     readonly x: { source: 'x' | 'y'; reversed: boolean };
@@ -302,15 +303,21 @@ export const PlotGridProvider: React.FC<FieldMapContextProps> = ({ trialId, auth
             x: prev.y,
             y: prev.x
         }));
+        const toTransposed = transposePlotMatrix();
         setPlotObject(current => {
             const transposed: Record<string, Plot> = {};
             for (const [id, plot] of Object.entries(current)) {
+                const { x, y } = applyToPoint(toTransposed, {
+                    x: Number(plot.observationUnitPosition.positionCoordinateX),
+                    y: Number(plot.observationUnitPosition.positionCoordinateY)
+                });
+
                 transposed[id] = {
                     ...plot,
                     observationUnitPosition: {
                         ...plot.observationUnitPosition,
-                        positionCoordinateX: plot.observationUnitPosition.positionCoordinateY,
-                        positionCoordinateY: plot.observationUnitPosition.positionCoordinateX
+                        positionCoordinateX: x,
+                        positionCoordinateY: y
                     }
                 };
             }
@@ -326,19 +333,21 @@ export const PlotGridProvider: React.FC<FieldMapContextProps> = ({ trialId, auth
             y: {source: prev.x.source, reversed: !axisOrientation.x.reversed}
         }));
         setNorthArrowAngle(prev => (prev + 90) % 360);
-        const { minCol, maxCol } = bounds;
+        const toRotated = rotatePlotMatrix(bounds);
         setPlotObject(current => {
             const rotated: Record<string, Plot> = {};
             for (const [id, plot] of Object.entries(current)) {
-                const oldX = Number(plot.observationUnitPosition.positionCoordinateX);
-                const oldY = Number(plot.observationUnitPosition.positionCoordinateY);
+                const { x, y } = applyToPoint(toRotated, {
+                    x: Number(plot.observationUnitPosition.positionCoordinateX),
+                    y: Number(plot.observationUnitPosition.positionCoordinateY)
+                });
 
                 rotated[id] = {
                     ...plot,
                     observationUnitPosition: {
                         ...plot.observationUnitPosition,
-                        positionCoordinateX: oldY,
-                        positionCoordinateY: maxCol - oldX + minCol
+                        positionCoordinateX: x,
+                        positionCoordinateY: y
                     }
                 };
             }
