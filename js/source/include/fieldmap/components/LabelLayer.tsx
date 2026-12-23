@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { usePlotGrid } from '../contexts/PlotGridContext';
 import { useLayoutConfig } from '../contexts/LayoutConfigContext';
 import { findLevelCode, plotNumberOf } from '../utils/levels';
+import { applyToPoint, cellToSvgMatrix } from '../utils/transforms';
 
 interface LabelLayerProps { }
 
@@ -22,47 +23,48 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
         labelSize,
     } = useLayoutConfig();
 
+    const toSvg = useMemo(
+        () => cellToSvgMatrix(renderBounds, invertCols, invertRows),
+        [renderBounds, invertCols, invertRows]
+    );
+
+    const gridWidth = renderBounds.numCols * 52;
+    const gridHeight = renderBounds.numRows * 52;
+
     return (
         <g style={{ pointerEvents: 'none' }}>
             {/* Column Axis Values (Top and Bottom) */}
-            {Array.from({ length: bounds.numCols }).map((_, axisIdx) => {
-                const colCoord = axisOrientation.x.reversed !== invertCols ? bounds.maxCol - axisIdx : bounds.minCol + axisIdx;
-                const colIdx = invertCols ? (renderBounds.maxCol - bounds.maxCol) + axisIdx : (bounds.minCol - renderBounds.minCol) + axisIdx;
-                const displayX = colIdx * 52 + 25;
+            {Array.from({ length: bounds.numCols }, (_, i) => bounds.minCol + i).map(col => {
+                const label = axisOrientation.x.reversed ? bounds.minCol + bounds.maxCol - col : col;
+                const displayX = applyToPoint(toSvg, { x: col, y: bounds.minRow }).x + 25;
+
                 return (
-                    <React.Fragment key={`col-lbl-grp-${colIdx}`}>
+                    <React.Fragment key={`col-lbl-grp-${col}`}>
                         <text x={displayX} y={-10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
-                            {colCoord}
+                            {label}
                         </text>
                         <text x={displayX} y={renderBounds.numRows * 52 + 20} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
-                            {colCoord}
+                            {label}
                         </text>
                     </React.Fragment>
                 );
             })}
 
             {/* Secondary Column Axis Values (Top and Bottom) */}
-            {transformedSecondaryAxis?.xValues?.length && Array.from({ length: bounds.numCols }).map((_, axisIdx) => {
-                const colCoord = bounds.minCol + axisIdx;
-                const colIdx = colCoord - renderBounds.minCol;
-                const displayX = (invertCols ? renderBounds.numCols - colIdx - 1 : colIdx) * 52 + 25;
-
-                const isDataCol = colCoord >= bounds.minCol && colCoord <= bounds.maxCol;
-                if (!isDataCol) {
-                    return null;
-                }
-
-                const axisValue = transformedSecondaryAxis.xValues?.[axisIdx];
+            {transformedSecondaryAxis?.xValues?.length && Array.from({ length: bounds.numCols }, (_, i) => bounds.minCol + i).map(column => {
+                const axisValue = transformedSecondaryAxis.xValues?.[column - bounds.minCol];
                 if (axisValue === undefined) {
                     return null;
                 }
 
+                const displayX = applyToPoint(toSvg, { x: column, y: bounds.minRow }).x + 25;
+
                 return (
-                    <React.Fragment key={`sec-col-lbl-grp-${colIdx}`}>
+                    <React.Fragment key={`sec-col-lbl-grp-${column}`}>
                         <text x={displayX} y={-26} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {axisValue}
                         </text>
-                        <text x={displayX} y={renderBounds.numRows * 52 + 36} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
+                        <text x={displayX} y={gridHeight + 36} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {axisValue}
                         </text>
                     </React.Fragment>
@@ -96,50 +98,37 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
             )}
 
             {/* Row Axis Values (Left and Right) */}
-            {Array.from({ length: bounds.numRows }).map((_, axisIdx) => {
-                const rowCoord = axisOrientation.y.reversed !== invertRows ? bounds.minRow + axisIdx : bounds.maxRow - axisIdx;
-                const rowIdx = invertRows ? (bounds.minRow - renderBounds.minRow) + axisIdx : (renderBounds.maxRow - bounds.maxRow) + axisIdx;
-                const displayY = rowIdx * 52 + 30;
-
-                const isDataRow = rowCoord >= bounds.minRow && rowCoord <= bounds.maxRow;
-                if (!isDataRow) {
-                    return null;
-                }
+            {Array.from({ length: bounds.numRows }, (_, i) => bounds.minRow + i).map((row) => {
+                const label = axisOrientation.y.reversed ? bounds.minRow + bounds.maxRow - row : row;
+                const displayY = applyToPoint(toSvg, { x: bounds.minCol, y: row }).y + 30;
 
                 return (
-                    <React.Fragment key={`row-lbl-grp-${rowIdx}`}>
+                    <React.Fragment key={`row-lbl-grp-${row}`}>
                         <text x={-20} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
-                            {rowCoord}
+                            {label}
                         </text>
                         <text x={renderBounds.numCols * 52 + 20} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
-                            {rowCoord}
+                            {label}
                         </text>
                     </React.Fragment>
                 );
             })}
 
             {/* Secondary Row Axis Values (Left and Right) */}
-            {transformedSecondaryAxis?.yValues?.length && gridMatrix.map((_, rowIdx) => {
-                const rowCoord = renderBounds.minRow + rowIdx;
-                const displayY = invertRows ? rowIdx : renderBounds.numRows - rowIdx - 1;
-
-                const isDataRow = rowCoord >= bounds.minRow && rowCoord <= bounds.maxRow;
-                if (!isDataRow) {
-                    return null;
-                }
-
-                const axisIdx = rowCoord - bounds.minRow;
-                const axisValue = transformedSecondaryAxis.yValues?.[axisIdx];
+            {transformedSecondaryAxis?.yValues?.length && Array.from({ length: bounds.numRows }, (_, i) => bounds.minRow + i).map(row => {
+                const axisValue = transformedSecondaryAxis.yValues?.[row - bounds.minRow];
                 if (axisValue === undefined) {
                     return null;
                 }
 
+                const displayY = applyToPoint(toSvg, { x: bounds.minCol, y: row }).y + 30;
+
                 return (
-                    <React.Fragment key={`sec-row-lbl-grp-${rowIdx}`}>
-                        <text x={-40} y={displayY * 52 + 30} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
+                    <React.Fragment key={`sec-row-lbl-grp-${row}`}>
+                        <text x={-40} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {axisValue}
                         </text>
-                        <text x={renderBounds.numCols * 52 + 40} y={displayY * 52 + 30} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
+                        <text x={gridWidth + 40} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {axisValue}
                         </text>
                     </React.Fragment>
@@ -151,8 +140,8 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
                 <>
                     <text
                         x={-60}
-                        y={(renderBounds.numRows * 52) / 2}
-                        transform={`rotate(-90, -60, ${(renderBounds.numRows * 52) / 2})`}
+                        y={gridHeight / 2}
+                        transform={`rotate(-90, -60, ${gridHeight / 2})`}
                         textAnchor="middle"
                         fontSize="12"
                         fontWeight="bold"
@@ -161,9 +150,9 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
                         {transformedSecondaryAxis.yLabel}
                     </text>
                     <text
-                        x={renderBounds.numCols * 52 + 60}
-                        y={(renderBounds.numRows * 52) / 2}
-                        transform={`rotate(90, ${renderBounds.numCols * 52 + 60}, ${(renderBounds.numRows * 52) / 2})`}
+                        x={gridWidth + 60}
+                        y={gridHeight / 2}
+                        transform={`rotate(90, ${gridWidth + 60}, ${gridHeight / 2})`}
                         textAnchor="middle"
                         fontSize="12"
                         fontWeight="bold"
@@ -175,54 +164,51 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
             )}
 
             {/* Individual Plot Labels */}
-            {gridMatrix.map((row, rIdx) => {
-                const displayY = invertRows ? rIdx : renderBounds.numRows - rIdx - 1;
-                return row.map((plot, cIdx) => {
-                    if (plot.type !== 'data' || plot.additionalInfo?.isObsolete) {
-                        return null;
-                    }
+            {gridMatrix.map(row => row.map(plot => {
+                if (plot.type !== 'data' || plot.additionalInfo?.isObsolete) {
+                    return null;
+                }
 
-                    const displayXIdx = invertCols ? renderBounds.numCols - cIdx - 1 : cIdx;
-                    const plotX = displayXIdx * 52;
-                    const plotY = displayY * 52;
+                const coordKey = `${plot.observationUnitPosition?.positionCoordinateX}-${plot.observationUnitPosition?.positionCoordinateY}`;
+                const isOverlapping = !!overlappingPlots[coordKey];
+                if (isOverlapping) {
+                    return null;
+                }
 
-                    const coordKey = `${plot.observationUnitPosition?.positionCoordinateX}-${plot.observationUnitPosition?.positionCoordinateY}`;
-                    const isOverlapping = !!overlappingPlots[coordKey];
-                    if (isOverlapping) {
-                        return null;
-                    }
+                let labelText = plotNumberOf(plot.observationUnitPosition) || '';
+                if (labelVar === 'germplasm') {
+                    labelText = plot.germplasmName || plot.crossName || plot.additionalInfo?.familyName || '';
+                    if (labelText === 'Filler') labelText = '';
+                } else if (labelVar === 'block') {
+                    labelText = findLevelCode(plot.observationUnitPosition?.observationLevelRelationships, 'block') || '';
+                } else if (labelVar === 'family_name') {
+                    labelText = plot.additionalInfo?.familyName || '';
+                } else if (labelVar === 'cross_name') {
+                    labelText = plot.crossName || '';
+                }
 
-                    let labelText = plotNumberOf(plot.observationUnitPosition) || '';
-                    if (labelVar === 'germplasm') {
-                        labelText = plot.germplasmName || plot.crossName || plot.additionalInfo?.familyName || '';
-                        if (labelText === 'Filler') labelText = '';
-                    } else if (labelVar === 'block') {
-                        labelText = findLevelCode(plot.observationUnitPosition?.observationLevelRelationships, 'block') || '';
-                    } else if (labelVar === 'family_name') {
-                        labelText = plot.additionalInfo?.familyName || '';
-                    } else if (labelVar === 'cross_name') {
-                        labelText = plot.crossName || '';
-                    }
+                if (!labelText) {
+                    return null;
+                }
 
-                    if (!labelText) {
-                        return null;
-                    }
+                const column = Number(plot.observationUnitPosition.positionCoordinateX);
+                const plotRow = Number(plot.observationUnitPosition.positionCoordinateY);
+                const { x: plotX, y: plotY } = applyToPoint(toSvg, { x: column, y: plotRow });
 
-                    return (
-                        <text
-                            key={`plot-lbl-${plot.observationUnitDbId}`}
-                            x={plotX + 25}
-                            y={plotY + (labelVar === 'germplasm' ? (Number(plot.observationUnitPosition.positionCoordinateX) % 2 ? 20 : 40) : 30)}
-                            textAnchor="middle"
-                            fill="#000"
-                            fontSize={labelSize}
-                            fontWeight="bold"
-                        >
-                            {labelText}
-                        </text>
-                    );
-                });
-            })}
+                return (
+                    <text
+                        key={`plot-lbl-${plot.observationUnitDbId}`}
+                        x={plotX + 25}
+                        y={plotY + (labelVar === 'germplasm' ? (column % 2 ? 20 : 40) : 30)}
+                        textAnchor="middle"
+                        fill="#000"
+                        fontSize={labelSize}
+                        fontWeight="bold"
+                    >
+                        {labelText}
+                    </text>
+                );
+            }))}
         </g>
     );
 };
