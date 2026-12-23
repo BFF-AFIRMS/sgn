@@ -267,6 +267,7 @@ EOSQL
 		secondary_x_axis_label secondary_y_axis_label
 		secondary_x_axis_values secondary_y_axis_values
 		x_axis_orientation y_axis_orientation
+		fieldmap_overlays_json
 	)) {
 		my $cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, $cvterm_name, 'project_property');
 		next unless $cvterm;

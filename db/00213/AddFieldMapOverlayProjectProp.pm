@@ -13,7 +13,7 @@ see the perldoc of parent class for more details.
 
 =head1 DESCRIPTION
 
-This patch adds the 'field_map_overlay' cvterm to the 'project_property' cv.
+This patch adds the 'fieldmap_overlays_json' cvterm to the 'project_property' cv.
 
 =head1 AUTHOR
 
@@ -34,7 +34,7 @@ use Moose;
 use Bio::Chado::Schema;
 extends 'CXGN::Metadata::Dbpatch';
 
-has '+description' => ( default => 'Adds the field_map_overlay cvterm to the project_property cv.' );
+has '+description' => ( default => 'Adds the fieldmap_overlays_json cvterm to the project_property cv.' );
 
 sub patch {
     my $self=shift;
@@ -44,7 +44,7 @@ sub patch {
     print STDOUT "\nExecuting the SQL commands.\n";
 
     my $schema = Bio::Chado::Schema->connect( sub { $self->dbh->clone } );
-	$schema->resultset("Cv::Cvterm")->create_with({ name => 'field_map_overlay', cv => 'project_property' });
+	$schema->resultset("Cv::Cvterm")->create_with({ name => 'fieldmap_overlays_json', cv => 'project_property' });
 
     print "You're done!\n";
 }

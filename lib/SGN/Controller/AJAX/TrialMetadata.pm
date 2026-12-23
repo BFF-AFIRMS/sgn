@@ -6957,4 +6957,86 @@ sub axis_orientation_POST {
 
 }
 
+
+sub fieldmap_overlays : Chained('trial') PathPart('fieldmap_overlays') Args(0) ActionClass('REST') {};
+
+sub fieldmap_overlays_GET {
+    my $self = shift;
+    my $c = shift;
+    my $schema = $c->stash->{schema};
+    my $trial_id = $c->stash->{trial_id};
+
+    my $cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, 'fieldmap_overlays_json', 'project_property');
+    if (!$cvterm) {
+        $c->stash->{rest} = { error => "fieldmap_overlays_json cvterm not found. Has the db patch been run?" };
+        return;
+    }
+
+    my $prop = $schema->resultset("Project::Projectprop")->find({
+        project_id => $trial_id,
+        type_id => $cvterm->cvterm_id()
+    });
+
+    $c->stash->{rest} = { overlays => $prop ? $prop->value() : undef };
+}
+
+sub fieldmap_overlays_POST {
+    my $self = shift;
+    my $c = shift;
+
+    if ($self->privileges_denied($c)) {
+        $c->stash->{rest} = { error => "You have insufficient access privileges to edit this trial." };
+        return;
+    }
+
+    my $schema = $c->stash->{schema};
+    my $trial_id = $c->stash->{trial_id};
+    my $overlays = $c->req->param('overlays');
+
+    my $cvterm = SGN::Model::Cvterm->get_cvterm_row($schema, 'fieldmap_overlays_json', 'project_property');
+    if (!$cvterm) {
+        $c->stash->{rest} = { error => "fieldmap_overlays_json cvterm not found. Has the db patch been run?" };
+        return;
+    }
+
+    my $prop = $schema->resultset("Project::Projectprop")->find({
+        project_id => $trial_id,
+        type_id => $cvterm->cvterm_id()
+    });
+
+    my $value;
+    if (defined $overlays && $overlays ne '') {
+        my $decoded = eval { decode_json($overlays) };
+        if ($@ || ref($decoded) ne 'ARRAY') {
+            $c->stash->{rest} = { error => "Fieldmap overlays must be a JSON array." };
+            return;
+        }
+        foreach my $overlay (@$decoded) {
+            if (ref($overlay) ne 'HASH' || !defined $overlay->{type} || ref($overlay->{type})) {
+                $c->stash->{rest} = { error => "Every fieldmap overlay must be an object with a type." };
+                return;
+            }
+        }
+        # An empty array means the trial's overlays were all removed
+        $value = @$decoded ? encode_json($decoded) : undef;
+    }
+
+    if (defined $value) {
+        if ($prop) {
+            $prop->update({ value => $value });
+        } else {
+            $schema->resultset("Project::Projectprop")->create({
+                project_id => $trial_id,
+                type_id => $cvterm->cvterm_id(),
+                value => $value,
+                rank => 0
+            });
+        }
+    } elsif ($prop) {
+        $prop->delete();
+    }
+
+    $c->stash->{rest} = { success => 1 };
+}
+
 1;
