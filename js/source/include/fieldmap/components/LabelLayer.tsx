@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { usePlotGrid } from '../contexts/PlotGridContext';
 import { useLayoutConfig } from '../contexts/LayoutConfigContext';
 import { findLevelCode, plotNumberOf } from '../utils/levels';
-import { applyToPoint, cellToSvgMatrix } from '../utils/transforms';
+import { CELL_SIZE, applyToPoint, cellToSvgMatrix } from '../utils/transforms';
 
 interface LabelLayerProps { }
 
@@ -28,8 +28,8 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
         [renderBounds, invertCols, invertRows]
     );
 
-    const gridWidth = renderBounds.numCols * 52;
-    const gridHeight = renderBounds.numRows * 52;
+    const gridWidth = renderBounds.numCols * CELL_SIZE;
+    const gridHeight = renderBounds.numRows * CELL_SIZE;
 
     return (
         <g style={{ pointerEvents: 'none' }}>
@@ -43,7 +43,7 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
                         <text x={displayX} y={-10} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {label}
                         </text>
-                        <text x={displayX} y={renderBounds.numRows * 52 + 20} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
+                        <text x={displayX} y={renderBounds.numRows * CELL_SIZE + 20} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {label}
                         </text>
                     </React.Fragment>
@@ -75,7 +75,7 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
             {transformedSecondaryAxis?.xLabel && (
                 <>
                     <text
-                        x={(renderBounds.numCols * 52) / 2}
+                        x={(renderBounds.numCols * CELL_SIZE) / 2}
                         y={-42}
                         textAnchor="middle"
                         fontSize="12"
@@ -85,8 +85,8 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
                         {transformedSecondaryAxis.xLabel}
                     </text>
                     <text
-                        x={(renderBounds.numCols * 52) / 2}
-                        y={renderBounds.numRows * 52 + 52}
+                        x={(renderBounds.numCols * CELL_SIZE) / 2}
+                        y={renderBounds.numRows * CELL_SIZE + CELL_SIZE}
                         textAnchor="middle"
                         fontSize="12"
                         fontWeight="bold"
@@ -107,7 +107,7 @@ export const LabelLayer: React.FC<LabelLayerProps> = ({ }) => {
                         <text x={-20} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {label}
                         </text>
-                        <text x={renderBounds.numCols * 52 + 20} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
+                        <text x={renderBounds.numCols * CELL_SIZE + 20} y={displayY} textAnchor="middle" fontSize="11" fontWeight="bold" fill="#000">
                             {label}
                         </text>
                     </React.Fragment>
