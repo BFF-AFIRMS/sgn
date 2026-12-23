@@ -231,6 +231,19 @@ sub search {
             $additional_info = {"additionalProps" => \%additional};
         }
 
+        foreach my $rel (('family', 'cross')) {
+            if (
+                defined $_->{$rel . '_name'} && $_->{$rel . '_name'} ne ''
+                && defined $_->{$rel . '_id'} && $_->{$rel . '_id'} ne ''
+            ) {
+                $additional_info->{$rel . 'Name'} = $_->{$rel . '_name'};
+                $additional_info->{$rel . 'DbId'} = $_->{$rel . '_id'};
+            }
+        }
+        if (defined $_->{'cross_type'} && $_->{'cross_type'} ne ''){
+            $additional_info->{'crossType'} = $_->{'cross_type'};
+        }
+
 	my $default_PUI = $main_production_site_url."/stock/".$_->{stock_id}."/view";
         #Populating data
         push @data, {
@@ -399,12 +412,16 @@ sub germplasm_pedigree {
         my @membership_info = ();
         my $cross_cvterm = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'cross', 'stock_type')->cvterm_id();
 
-        if ($stock_type eq $cross_cvterm){
+        my $cross_member_of_type_id = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, "cross_member_of", "stock_relationship")->cvterm_id();
+        my $offspring_of_type_id = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, "offspring_of", "stock_relationship")->cvterm_id();
+        my $cross_experiment_type_id =  SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'cross_experiment', 'experiment_type')->cvterm_id();
+        my $family_name_type_id = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, "family_name", "stock_type")->cvterm_id();
+        my $project_year_cvterm_id =  SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'project year', 'project_property')->cvterm_id();
+        my $crossing_trial_cvterm_id =  SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'crossing_trial', 'project_type')->cvterm_id();
 
-            my $cross_member_of_type_id = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, "cross_member_of", "stock_relationship")->cvterm_id();
-            my $cross_experiment_type_id =  SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'cross_experiment', 'experiment_type')->cvterm_id();
-            my $family_name_type_id = SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, "family_name", "stock_type")->cvterm_id();
-            my $project_year_cvterm_id =  SGN::Model::Cvterm->get_cvterm_row($self->bcs_schema, 'project year', 'project_property')->cvterm_id();
+        my $h;
+
+        if ($stock_type == $cross_cvterm){
 
             my $q = "SELECT project.project_id, project.name, project.description, stock.stock_id, stock.uniquename, year.value
                 FROM nd_experiment_stock
@@ -416,13 +433,30 @@ sub germplasm_pedigree {
                 LEFT JOIN stock ON (stock_relationship.object_id = stock.stock_id) AND stock.type_id = ?
                 WHERE nd_experiment_stock.stock_id = ? AND year.type_id = ?";
 
-            my $h = $self->bcs_schema->storage->dbh()->prepare($q);
+            $h = $self->bcs_schema->storage->dbh()->prepare($q);
             $h->execute($cross_experiment_type_id, $cross_member_of_type_id, $family_name_type_id, $stock_id, $project_year_cvterm_id);
+        } elsif ($stock_type == $accession_cvterm) {
 
+            my $q = "select
+                cross_proj.project_id as crossing_experiment_id, cross_proj.name as crossing_experiment_name, cross_proj.description as description,
+                family_name.stock_id as family_id, family_name.uniquename as family_name, cross_proj_year.value as year
+                from stock
+                join stock_relationship as cross_rel on (cross_rel.subject_id = stock.stock_id and cross_rel.type_id = ?)
+                join stock as cross_parent on (cross_rel.object_id = cross_parent.stock_id)
+                join stock_relationship as family_rel on (family_rel.subject_id = cross_rel.object_id and family_rel.type_id = ?)
+                join stock as family_name on (family_rel.object_id = family_name.stock_id)
+                join nd_experiment_stock as cross_exp on (cross_parent.stock_id = cross_exp.stock_id)
+                join nd_experiment_project as cross_proj_rel on (cross_proj_rel.nd_experiment_id = cross_exp.nd_experiment_id)
+                join project as cross_proj using (project_id)
+                join projectprop as cross_proj_type on (cross_proj_rel.project_id = cross_proj_type.project_id and cross_proj_type.type_id = ?)
+                join projectprop as cross_proj_year on (cross_proj_rel.project_id = cross_proj_year.project_id and cross_proj_year.type_id = ?)
+                where stock.stock_id = ?";
 
-            while (my ($crossing_experiment_id, $crossing_experiment_name, $description, $family_id, $family_name, $year) = $h->fetchrow_array()){
-                push @membership_info, [$crossing_experiment_id, $crossing_experiment_name, $description, $family_id, $family_name, $year]
-            }
+            $h = $self->bcs_schema->storage->dbh()->prepare($q);
+            $h->execute($offspring_of_type_id, $cross_member_of_type_id, $crossing_trial_cvterm_id, $project_year_cvterm_id, $stock_id);
+        }
+        while (my ($crossing_experiment_id, $crossing_experiment_name, $description, $family_id, $family_name, $year) = $h->fetchrow_array()){
+            push @membership_info, [$crossing_experiment_id, $crossing_experiment_name, $description, $family_id, $family_name, $year]
         }
 
         #Add parents:

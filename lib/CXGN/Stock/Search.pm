@@ -744,16 +744,28 @@ ORDER BY organism_id ASC;";
     my $stock_query = "SELECT stock.stock_id, stock.uniquename, stock.organism_id,
                mother.uniquename AS female_parent, father.uniquename AS male_parent, m_rel.value AS cross_type,
 --               props.stock_synonym, props.donor, props.\"donor institute\", props.\"donor PUI\",
-		 family.uniquename AS family_name,
+		 population.uniquename AS population_name,
 		 to_char(stock.create_date, 'YYYY-MM-DD'),
-		 cvterm.name, stockprop.value
+		 cvterm.name, stockprop.value,
+         cross_parent.uniquename as cross_name,
+         cross_parent.stock_id as cross_id,
+         family_name.uniquename as family_name,
+         family_name.stock_id as family_id
         FROM stock
         LEFT JOIN stock_relationship m_rel ON (stock.stock_id = m_rel.object_id AND m_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'female_parent'))
         LEFT JOIN stock mother ON (m_rel.subject_id = mother.stock_id)
         LEFT JOIN stock_relationship f_rel ON (stock.stock_id = f_rel.object_id AND f_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'male_parent'))
         LEFT JOIN stock father ON (f_rel.subject_id = father.stock_id)
-        LEFT JOIN stock_relationship family_rel ON (stock.stock_id = family_rel.subject_id AND family_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'member_of'))
-        LEFT JOIN stock family ON (family_rel.object_id = family.stock_id)
+        -- Population
+        LEFT JOIN stock_relationship population_rel ON (stock.stock_id = population_rel.subject_id AND population_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'member_of'))
+        LEFT JOIN stock population ON (population_rel.object_id = population.stock_id)
+        -- Cross membership
+        LEFT JOIN stock_relationship cross_rel ON (stock.stock_id = cross_rel.subject_id AND cross_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'offspring_of'))
+        LEFT JOIN stock cross_parent ON (cross_rel.object_id = cross_parent.stock_id)
+        -- Family membership
+        LEFT JOIN stock_relationship family_rel ON (cross_parent.stock_id = family_rel.subject_id AND family_rel.type_id = (SELECT cvterm_id FROM cvterm WHERE name = 'cross_member_of'))
+        LEFT JOIN stock family_name ON (family_rel.object_id = family_name.stock_id)
+        -- Stockprops
         LEFT JOIN stockprop on(stock.stock_id=stockprop.stock_id)
 	LEFT JOIN cvterm ON(stockprop.type_id=cvterm.cvterm_id)
         WHERE stock.stock_id = ANY (?);";
@@ -763,15 +775,21 @@ ORDER BY organism_id ASC;";
     # Add additional organism and stock properties to the result hash for each stock
 
     while (my @r = $sth->fetchrow_array()) {
+
         my $stock_id = $r[0];
         my $organism_id = $r[2];
         my $mother = $r[3] || 'NA';
         my $father = $r[4] || 'NA';
 	my $rel_type = $r[5] || 'NA';
-	my $family_name = $r[6] || undef; # not NA because of test
+	my $population_name = $r[6] || undef; # not NA because of test
 	my $create_date = $r[7] || undef; # not NA because it ends up in acquisition date...
 	my $prop_name = $r[8];
 	my $prop_value = $r[9];
+	my $cross_name = $r[10];
+	my $cross_id = $r[11];
+	my $family_name = $r[12];
+	my $family_id = $r[13];
+
 	print STDERR "PROCESSING PROP NAME $prop_name (VALUE $prop_value)\n";
 	# my @synonyms = sort keys %{$syn_json};
 
@@ -835,7 +853,12 @@ ORDER BY organism_id ASC;";
 
 
 	$result_hash{$stock_id}{PUI} = join(",", @puis);
-	$result_hash{$stock_id}{population_name} = $family_name;
+        $result_hash{$stock_id}{population_name} = $population_name;
+        $result_hash{$stock_id}{cross_name} = $cross_name;
+        $result_hash{$stock_id}{cross_id} = $cross_id;
+        $result_hash{$stock_id}{cross_type} = $rel_type;
+        $result_hash{$stock_id}{family_name} = $family_name;
+        $result_hash{$stock_id}{family_id} = $family_id;
         $result_hash{$stock_id}{create_date} = $create_date;
     }
 
