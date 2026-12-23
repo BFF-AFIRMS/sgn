@@ -119,6 +119,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                         'mother_id':mother,
                         'father_id':father,
                         'name':ped_pro_germId[1].germplasmName,
+                        'is_graft': ped_pro_germId[0].additionalInfo?.isGraft,
                         'children':ped_pro_germId[1].progeny.filter(Boolean).map(function(d){
                             return d.germplasmDbId;
                         })
@@ -258,6 +259,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `group_expander_${d.parents[0].value.name}`;})
               .html("&#xe092;")
               .attr('fill',"white");
             //create expander handles on nodes
@@ -282,6 +284,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `child_expander_${d.value.name}`;})
               .html("&#xe094;")
               .attr('fill',"white");
             child_expander.on("click",function(d){
@@ -314,6 +317,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("font-weight","bold")
               .attr('text-anchor',"middle")
               .attr('class', 'glyphicon')
+              .attr('id', function(d){ return `parent_expander_${d.value.name}`;})
               .html("&#xe093;")
               .attr('fill',"white");
             parent_expander.on("click",function(d){
@@ -338,7 +342,8 @@ function PedigreeViewer(server,auth,version,urlFunc){
               .attr("ry",20)
               .attr("x",-110);
             nodeNodes.append('rect').classed("node-name-wrapper",true)
-              .attr('fill',"white")
+              .attr('id', function(d){ return `${d.value.name}_rect`})
+              .attr('fill', function(d){ return d.value.is_graft ? 'black' : 'white'; })
               .attr('stroke',"grey")
               .attr('stroke-width',2)
               .attr("width",200)
@@ -366,7 +371,7 @@ function PedigreeViewer(server,auth,version,urlFunc){
                 .text(function(d){
                   return d.value.name;
                 })
-                .attr('fill',"black");
+                .attr('fill',function(d){ return d.value.is_graft ? 'white' : 'black'; })
               nodeNodes.filter(function(d){return d.url===undefined;})
                 .append('text').classed('node-name-text',true)
                 .attr('y',15)
@@ -452,6 +457,16 @@ function PedigreeViewer(server,auth,version,urlFunc){
               })
               .attr('fill','none')
               .attr('stroke',link_color)
+              //.attr('id', function(d){return d.id})
+              .attr('id', function(d){
+                if (d.type === "parent->mid"){
+                  return `${d.source.value.name}->mid`;
+                } else if (d.type === "mid->child") {
+                  return `mid->${d.sink.value.name}`;
+                } else {
+                  return d.id;
+                }
+              })
               .attr('opacity',function(d){
                 if (d.type=="parent->mid") return 0.7;
                 return 0.999;
