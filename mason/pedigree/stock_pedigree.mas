@@ -257,6 +257,11 @@ $stock_id
                         if (familyName){
                             nodeData.push({name: "familyName",  values: [{value: familyName, color:"#ffc6c2"}]})
                         }
+                        // Cross name as light  blue
+                        const crossName = data.additionalInfo?.crossName ?? '';
+                        if (crossName){
+                            nodeData.push({name: "crossName",  values: [{value: crossName, color:"#c2fffe"}]})
+                        }
                         // Cross type as light  blue
                         const crossType = data.additionalInfo?.crossType ?? '';
                         if (crossType && crossType !== 'NA'){

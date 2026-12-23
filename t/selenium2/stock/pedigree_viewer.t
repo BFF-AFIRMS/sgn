@@ -186,9 +186,11 @@ $t->while_logged_in_as("curator", sub {
     $t->find_element_ok("$text_xpath \@id='test_accession4_crossType_data_value' and text()='biparental']", 'xpath', 'test_accession4 has crossType biparental');
     $t->find_element_ok("$text_xpath \@id='test_accession5_crossType_data_value' and text()='open']", 'xpath', 'test_accession5 has crossType open');
 
-    # Check marker data: familyName
+    # Check marker data: familyName and crossName
     $t->find_element_ok("$text_xpath \@id='new_test_crossP001_familyName_data_value' and text()='test_family1']", 'xpath', 'new_test_crossP001 has familyName test_family1');
     $t->find_element_ok("$text_xpath \@id='new_test_crossP002_familyName_data_value' and text()='test_family1']", 'xpath', 'new_test_crossP002 has familyName test_family1');
+    $t->find_element_ok("$text_xpath \@id='new_test_crossP001_crossName_data_value' and text()='new_test_cross']", 'xpath', 'new_test_crossP001 has crossName new_test_cross');
+    $t->find_element_ok("$text_xpath \@id='new_test_crossP002_crossName_data_value' and text()='new_test_cross']", 'xpath', 'new_test_crossP002 has crossName new_test_cross');
 });
 
 $t->driver->quit();
