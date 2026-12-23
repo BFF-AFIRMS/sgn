@@ -5,7 +5,7 @@ $preferred_species => ""
 $list_id => undef
 $editable_stock_props => {}
 $editable_stock_props_definitions => {}
-$show_grafting_interface => ''
+$show_grafting_interface => 0
 </%args>
 
 <& /util/import_javascript.mas, classes => [ 'bootstrap_min.js', 'jquery.iframe-post-form','CXGN.List','CXGN.BreedersToolbox.Accessions', 'CXGN.BreedersToolbox.UploadPedigrees', 'CXGN.BreedersToolbox.UploadGrafts', 'CXGN.BreedersToolbox.UploadRenameAccessions', 'CXGN.BreedersToolbox.DerivedAccessions'] &>
@@ -30,7 +30,7 @@ $show_grafting_interface => ''
 
 </br>
 <button class="btn btn-default" name="add_accessions_link">Add Accessions Or Upload Accession Info</button> <button class="btn btn-default" id="upload_pedigrees_link">Upload Pedigree File</button> <button class="btn btn-default" id="upload_rename_accessions_link" name="upload_rename_accessions_link">Rename Accessions</button>
-% if (<%$show_grafting_interface%>) {
+% if ($show_grafting_interface) {
     <button class="btn btn-default" id="upload_grafts_link" >Upload Grafts</button>
 % }
 </br>

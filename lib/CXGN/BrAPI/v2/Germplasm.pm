@@ -370,22 +370,20 @@ sub germplasm_pedigree {
             $h = $self->bcs_schema()->storage->dbh()->prepare($q);
             $h->execute($cvterm_female_parent, $accession_cvterm, $cvterm_male_parent, $male_parent_stock_id);
         }
-        else {
-            $h = $self->bcs_schema()->storage->dbh()->prepare($q);
-            $h->execute($cvterm_female_parent, $accession_cvterm, $cvterm_male_parent);
-        }
 
         my @siblings = ();
         my $cross_plan;
 
-        while (my($female_parent_id, $female_parent_name, $male_parent_id, $male_parent_name, $progeny_id, $progeny_name, $cross_type) = $h->fetchrow_array()){
-             if ($progeny_id ne $stock_id){
-                push @siblings, {
-                    germplasmDbId => qq|$progeny_id|,
-                    germplasmName => $progeny_name
-                };
+        if ($h){
+            while (my($female_parent_id, $female_parent_name, $male_parent_id, $male_parent_name, $progeny_id, $progeny_name, $cross_type) = $h->fetchrow_array()){
+                if ($progeny_id ne $stock_id){
+                    push @siblings, {
+                        germplasmDbId => qq|$progeny_id|,
+                        germplasmName => $progeny_name
+                    };
+                }
+                $cross_plan = $cross_type;
             }
-            $cross_plan = $cross_type;
         }
 
         #Cross information
