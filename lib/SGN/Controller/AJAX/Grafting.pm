@@ -314,6 +314,8 @@ sub _get_grafts_from_file {
 	
 	$scion =~ s/^\s+|\s+$//g;     # trim whitespace from front and end..
 	$rootstock =~ s/^\s+|\s+$//g; # trim also
+	$uniquename =~ s/^\s+|\s+$//g; # trim also
+
 	push @grafts, [ $uniquename, $scion, $rootstock ];
     }
 
